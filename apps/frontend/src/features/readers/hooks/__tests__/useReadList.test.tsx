@@ -68,8 +68,9 @@ describe("useReadList", () => {
     act(() => {
       result.current.retry();
     });
-    await waitFor(() => expect(result.current.hasError).toBe(false));
-    expect(result.current.passages).toHaveLength(2);
+    // `hasError` clears as the retry starts, so wait for the texts themselves.
+    await waitFor(() => expect(result.current.passages).toHaveLength(2));
+    expect(result.current.hasError).toBe(false);
   });
 
   it("reports an empty level when it has no texts", async () => {

@@ -43,8 +43,9 @@ export class SegmenterService {
   /**
    * Lazy-load word index from database on first use.
    * Uses a promise guard to prevent concurrent initialization.
+   * Await it before `segment` or `enrichSentences`, which read the index synchronously.
    */
-  private async init(): Promise<void> {
+  async init(): Promise<void> {
     if (this.initialized) return;
     if (this.initPromise) return this.initPromise;
 

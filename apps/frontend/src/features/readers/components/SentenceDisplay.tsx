@@ -58,16 +58,16 @@ function SentenceWordButton({
   const { text, lang } = useHanzi();
   const shown = text(glyph);
   return (
-    <span className="inline-block whitespace-nowrap">
+    <span className="sentence-unit whitespace-nowrap">
       <Button
-        variant="ghost"
+        variant="secondary"
         size="md"
         className="sentence-word"
         onClick={(event) => onWordOpen(glyph, event.currentTarget.getBoundingClientRect())}
       >
         {lang ? <span lang={lang}>{shown}</span> : shown}
       </Button>
-      {tail && <span className="whitespace-nowrap">{tail}</span>}
+      {tail && <span className="sentence-word--punct whitespace-nowrap">{tail}</span>}
     </span>
   );
 }
@@ -97,7 +97,10 @@ export const SentenceDisplay = memo(function SentenceDisplay({
       data-sentence-index={sentence.index}
       aria-current={isActive ? "step" : undefined}
     >
-      <div className="sentence-display__text font-xl lh-normal" lang={lang || undefined}>
+      <div
+        className="sentence-display__text flex flex-wrap justify-center gap-xs"
+        lang={lang || undefined}
+      >
         {units.map((unit, idx) =>
           unit.kind === "word" ? (
             <SentenceWordButton
@@ -107,10 +110,7 @@ export const SentenceDisplay = memo(function SentenceDisplay({
               onWordOpen={onWordOpen}
             />
           ) : (
-            <span
-              key={`punct-${idx}`}
-              className="sentence-word--punct text-primary whitespace-nowrap"
-            >
+            <span key={`punct-${idx}`} className="sentence-word--punct whitespace-nowrap">
               {unit.text}
             </span>
           ),

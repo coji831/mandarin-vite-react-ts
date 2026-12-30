@@ -10,10 +10,14 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { renderWithProviders } from "src/test-utils";
 import { TypingPage } from "../learn/readers/TypingPage";
-import { fetchPassageDetail, fetchPassages } from "features/readers/services/passageService";
-import { fetchWordLookup } from "features/readers/services/wordLookupService";
-import { useReadLevelStore } from "features/readers/stores/readLevelStore";
-import type { PassageDetailApiResponse, PassageSummary } from "features/readers/types/api";
+import {
+  fetchPassageDetail,
+  fetchPassages,
+  fetchWordLookup,
+  useReadLevelStore,
+  type PassageDetailApiResponse,
+  type PassageSummary,
+} from "features/readers";
 
 vi.mock("features/readers/services/passageService", () => ({
   fetchPassages: vi.fn(),

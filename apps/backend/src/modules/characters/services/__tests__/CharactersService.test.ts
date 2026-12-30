@@ -383,11 +383,43 @@ describe("CharactersService", () => {
 
     it("should return empty components for undecomposed characters", async () => {
       mockRepository.findDecomposition.mockResolvedValue([]);
-      mockRepository.findByGlyph.mockResolvedValue(mockFullCharacter);
+      mockRepository.findByGlyph.mockResolvedValue({ ...mockFullCharacter, radicals: [] });
 
       const result = await service.getDecomposition("一");
 
       expect(result.components).toEqual([]);
+    });
+
+    it("lists the character's own radical before its stored components", async () => {
+      mockRepository.findDecomposition.mockResolvedValue(mockDecompositionComponents);
+      mockRepository.findRadicalGlyphs.mockResolvedValue([]);
+      mockRepository.findByGlyph.mockResolvedValue(mockFullCharacter);
+
+      const result = await service.getDecomposition("好");
+
+      expect(result.components[0]).toEqual({
+        glyph: "女",
+        type: "radical",
+        meaning: "woman",
+        isRadical: true,
+      });
+      expect(result.components).toHaveLength(3);
+    });
+
+    it("flags a component written as a variant of the radical instead of adding it twice", async () => {
+      mockRepository.findDecomposition.mockResolvedValue(mockDecompositionComponents);
+      mockRepository.findRadicalGlyphs.mockResolvedValue([]);
+      mockRepository.findByGlyph.mockResolvedValue(mockFullCharacter);
+      mockRepository.findRadicalsByIds.mockResolvedValue([
+        { id: "rad_0085", glyph: "水", meaning: "water", variants: ["氵"] },
+      ]);
+
+      const result = await service.getDecomposition("河");
+
+      expect(result.components.map((c) => [c.glyph, c.isRadical])).toEqual([
+        ["氵", true],
+        ["可", false],
+      ]);
     });
   });
 

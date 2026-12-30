@@ -78,7 +78,7 @@ export function ReadersPage() {
     setIsAuthenticated(isAuthenticated);
   }, [isAuthenticated, setIsAuthenticated]);
 
-  const { passage, isLoading, hasError, retry } = usePassageDetail(passageId ?? null);
+  const { passage, isLoading, hasError, failure, retry } = usePassageDetail(passageId ?? null);
 
   // Each open starts with "Show pinyin" and "Show meaning" off, and restores the saved sentence once.
   useEffect(() => {
@@ -183,16 +183,14 @@ export function ReadersPage() {
     });
   };
 
-  // The paper register is the reading surface. Loading and error stay on the instrument plane.
-  const isReadingContent = passage !== null && !hasError;
-
   return (
-    <PageShell archetype="detail" surface={isReadingContent ? "paper" : "instrument"}>
+    <PageShell archetype="detail">
       <PageStack size="default">
         <ReadingView
           passage={passage}
           isLoading={isLoading}
           hasError={hasError}
+          failure={failure}
           onRetry={retry}
           onBack={handleBack}
           showPinyin={pinyinVisible}
@@ -219,6 +217,7 @@ export function ReadersPage() {
             glyph={popover.glyph}
             onClose={closePopover}
             recordReveal={isAuthenticated}
+            isGuest={!isAuthenticated}
             renderExplain={(wordId) =>
               passage ? (
                 <ExplainSlot
@@ -236,6 +235,7 @@ export function ReadersPage() {
             isOpen
             glyph={characterSheet.glyph}
             source={characterSheet.source}
+            isGuest={!isAuthenticated}
             onClose={handleCloseCharacter}
           />
         )}

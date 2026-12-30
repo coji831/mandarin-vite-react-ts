@@ -67,6 +67,7 @@ export type { ReadersMode } from "./stores";
 // Services
 export { fetchPassages, fetchPassageDetail, fetchPassageAudio } from "./services/passageService";
 export { fetchCharacterDecomposition } from "./services/characterDecompositionService";
+export { fetchWordLookup } from "./services/wordLookupService";
 export { readingProgressService } from "./services/readingProgressService";
 
 // Types
@@ -78,3 +79,4 @@ export type {
   SentenceAudioMap,
   PassageAudioResponse,
 } from "./types";
+export type { PassageDetailApiResponse } from "./types/api";

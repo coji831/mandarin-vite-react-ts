@@ -83,6 +83,10 @@ Screens owned: `read` `read-guest` `read-empty` `read-loading` `read-error` `rea
 - 2026-12-30: Cause of the 54-5 stall: the 54-5 frontend-engineer subagent stalled on a shell command that ran `find /` with `-path "*@coji831/spine-react*" -name package.json -maxdepth 8` (a whole-disk search) plus a grep, to locate the spine-react package and TextInput usage. The owner stopped that command by hand. The subagent then delivered its final report. Its commit 12ef991c is on the branch.
 - 2026-12-30: The 54-5 story doc's Commits line is set to 12ef991c.
 - 2026-12-30: The owner paused the build after 54-5, then allowed all stories to commit. Story 54-6 is committed as 463f2f1d "feat(epic-54): read step in the daily run"; 54-7 as 57e825a7 "feat(epic-54): screen check for the reading screens" and 2983bc65 "feat(epic-54): reachability and keyboard walk in the screen check".
+- 2026-12-30: A wireframe audit of b9bfae8d found the build not ready to merge. Fixed with the owner's approval:
+  typing words in clean-Hanzi mode, the radical part of a character, the guest sign-in line, the missing and
+  offline text states, the reader, typing and list layouts, four lint errors, three `check` gates and a flaky test.
+  The three gates were not failing on `main`.
 - 2026-12-30: Lesson: subagents must not run whole-disk searches; locate packages with the repo's node_modules paths only.
 
 ## Verification (at close)

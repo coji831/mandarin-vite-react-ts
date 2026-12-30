@@ -80,6 +80,7 @@ describe("ReadersService", () => {
     };
 
     mockSegmenterService = {
+      init: vi.fn(async () => {}),
       segment: vi.fn(),
       getHskProfile: vi.fn(),
       enrichSentences: vi.fn(),
@@ -398,14 +399,22 @@ describe("ReadersService", () => {
       expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
     });
 
-    it("clean_hanzi: no word-level pinyin, sentence pinyin kept, and no ruby or rt key anywhere in the payload", async () => {
+    it("loads the word index before reading cached segments", async () => {
+      await service.getPassage("passage-1");
+
+      expect(mockSegmenterService.init.mock.invocationCallOrder[0]).toBeLessThan(
+        mockSegmenterService.enrichSentences.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("clean_hanzi: word and sentence pinyin kept, no pills, and no ruby or rt key anywhere in the payload", async () => {
       mockLearnerTrack.getTrack.mockResolvedValue("standard_hsk");
 
       const result = await service.getPassage("passage-1", "user-1");
 
       expect(result.mode).toBe("clean_hanzi");
       for (const word of allWords(result.enrichedSentences)) {
-        expect(Object.keys(word)).not.toContain("pinyin");
+        expect(typeof word.pinyin).toBe("string");
       }
       expect(result.enrichedSentences.every((s) => typeof s.pinyin === "string")).toBe(true);
       const keys = collectKeys(result);
@@ -441,7 +450,7 @@ describe("ReadersService", () => {
       expect(mockPivotSignal.isPivotReached).toHaveBeenCalledWith("user-1");
       expect(result.mode).toBe("clean_hanzi");
       for (const word of allWords(result.enrichedSentences)) {
-        expect(Object.keys(word)).not.toContain("pinyin");
+        expect(typeof word.pinyin).toBe("string");
       }
       expect(pillEligibleIds(result.enrichedSentences)).toEqual([]);
     });
@@ -532,7 +541,7 @@ describe("ReadersService", () => {
       }
     });
 
-    it("generatePassage serves the same server-derived mode and omits clean_hanzi word pinyin", async () => {
+    it("generatePassage serves the same server-derived mode and keeps word pinyin", async () => {
       mockLearnerTrack.getTrack.mockResolvedValue("standard_hsk");
       mockRepository.countUserGenerated.mockResolvedValue(0);
       mockRepository.getUserCharacterCoverage.mockResolvedValue([]);
@@ -546,7 +555,7 @@ describe("ReadersService", () => {
 
       expect(result.mode).toBe("clean_hanzi");
       for (const word of allWords(result.enrichedSentences)) {
-        expect(Object.keys(word)).not.toContain("pinyin");
+        expect(typeof word.pinyin).toBe("string");
       }
     });
   });

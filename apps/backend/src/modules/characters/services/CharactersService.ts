@@ -169,13 +169,9 @@ export class CharactersService {
    */
   async getDecomposition(glyph: string): Promise<DecompositionResponse> {
     const components = await this.repository.findDecomposition(glyph);
-
-    if (components.length === 0) {
-      // Check if the character itself exists
-      const exists = await this.repository.findByGlyph(glyph);
-      if (!exists) {
-        throw new CharacterNotFoundError(glyph);
-      }
+    const character = await this.repository.findByGlyph(glyph);
+    if (!character && components.length === 0) {
+      throw new CharacterNotFoundError(glyph);
     }
 
     // A part is a radical when its glyph is one of the curated Kangxi radicals.
@@ -189,6 +185,26 @@ export class CharactersService {
       meaning: cc.component.meaning,
       isRadical: radicalGlyphs.has(cc.component.glyph),
     }));
+
+    // The character's own radical is stored apart from its components (你: 亻 and 尔).
+    const radicalIds = (character?.radicals ?? []).map((r) => r.radicalId);
+    const radicals =
+      radicalIds.length > 0 ? await this.repository.findRadicalsByIds(radicalIds) : [];
+    for (const radical of radicals) {
+      if (radical.glyph === glyph) continue;
+      const forms = [radical.glyph, ...(radical.variants ?? [])];
+      const listed = mappedComponents.find((part) => forms.includes(part.glyph));
+      if (listed) {
+        listed.isRadical = true;
+        continue;
+      }
+      mappedComponents.unshift({
+        glyph: radical.glyph,
+        type: "radical",
+        meaning: radical.meaning,
+        isRadical: true,
+      });
+    }
 
     return { glyph, components: mappedComponents };
   }

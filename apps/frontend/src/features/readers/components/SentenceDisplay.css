@@ -6,18 +6,28 @@
 
 .sentence-display__text {
   overflow-wrap: anywhere;
-  /* reading prose — closest sanctioned tier is --lh-relaxed (1.6) */
-  line-height: var(--lh-relaxed);
 }
 
-/* Word buttons clear 44px high (the spine control height) on both axes. The button
-   inherits the sentence type so the text reads as prose, not as a control. */
+/* A word and the punctuation that follows it wrap together. */
+.sentence-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Words are outlined tiles in large Hanzi, centred, as drawn. They clear 44px on both axes. */
 .sentence-display .sentence-word {
   min-height: var(--sp-control-height);
   min-width: var(--sp-control-height);
   padding-inline: var(--space-xs);
-  font-size: inherit;
-  line-height: inherit;
+  font-family: var(--font-hanzi);
+  font-size: var(--font-3xl);
+}
+
+.sentence-word--punct {
+  align-self: center;
+  font-family: var(--font-hanzi);
+  font-size: var(--font-3xl);
 }
 
 /* ─── Audio active state ─────────────────────────────────── */
@@ -30,6 +40,8 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
+.sentence-display__pinyin,
 .sentence-display__meaning {
   overflow-wrap: anywhere;
+  text-align: center;
 }

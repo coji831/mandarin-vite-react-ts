@@ -43,7 +43,7 @@ function ReadListCard({
   const { text, lang } = useHanzi();
   const detail = readListDetail(passage, isGuest);
   return (
-    <Box variant="card" padding="md" className="flex flex-between items-center gap-sm">
+    <Box variant="card" padding="md" className="flex-col gap-xs">
       <p className="m-0" lang={lang}>
         {text(passage.title)}
         {detail !== null && ` · ${detail}`}
@@ -138,9 +138,11 @@ export function ReadList({
         })}
       </div>
       {content}
-      <Button variant="secondary" size="md" onClick={onOpenTyping}>
-        Practise typing Pinyin
-      </Button>
+      {!hasError && !isLoading && !isEmpty && (
+        <Button variant="secondary" size="md" onClick={onOpenTyping}>
+          Practise typing Pinyin
+        </Button>
+      )}
     </div>
   );
 }

@@ -33,7 +33,7 @@ const OK: ExplainResponse = {
   explainId: "exp-1",
 };
 
-const TOGGLE_NAME = /explain this/i;
+const TOGGLE_NAME = /^explain$/i;
 
 describe("ExplainSlot", () => {
   beforeEach(() => {

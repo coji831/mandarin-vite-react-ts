@@ -57,8 +57,8 @@ function DrillBody({
 >) {
   if (current === null) return null;
   return (
-    <Box variant="card" padding="md" className="flex-col gap-md">
-      <p className="m-0 font-lg" lang="zh-Hans">
+    <div className="flex-col gap-md">
+      <p className="m-0 font-4xl text-center" lang="zh-Hans">
         {current.glyph}
       </p>
       <FormField id="typing-pinyin" label="Pinyin">
@@ -78,7 +78,7 @@ function DrillBody({
           Next
         </Button>
       )}
-    </Box>
+    </div>
   );
 }
 
@@ -107,9 +107,12 @@ export function TypingDrill(props: TypingDrillProps) {
 
   return (
     <div className="flex-col gap-md w-full">
-      <Button variant="secondary" size="md" onClick={onLeave}>
-        Back
-      </Button>
+      <div className="flex-align-center gap-sm">
+        <Button variant="secondary" size="md" onClick={onLeave}>
+          Back
+        </Button>
+        <h1 className="font-2xl fw-600 m-0 flex-1">Type the Pinyin</h1>
+      </div>
       {content}
       <Button variant="primary" size="md" onClick={onLeave}>
         Done

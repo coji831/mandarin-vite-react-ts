@@ -83,6 +83,7 @@ describe("ReadersService.recommendPassages (Epic 39 / Story 39-6)", () => {
       ),
     };
     mockSegmenterService = {
+      init: vi.fn(async () => {}),
       segment: vi.fn((text: string) => segmentByCharacter(text)),
       getHskProfile: vi.fn(async () => ({
         distribution: {},

@@ -255,6 +255,7 @@ export class ReadersService {
 
     // Step 5: Segment and compute HSK profile
     const fullText = passageResult.sentences.map((s) => s.text).join("");
+    await this.segmenterService.init();
     const segments = this.segmenterService.segment(fullText);
     const hskProfile = await this.segmenterService.getHskProfile(fullText);
 
@@ -301,6 +302,9 @@ export class ReadersService {
     content: PassageContent,
   ): Promise<{ segments: WordSegment[]; hskProfile: HskProfile }> {
     const fullText = content.sentences.map((s) => s.text).join("");
+
+    // Cached segments carry word ids only: pinyin and HSK level come from the loaded index.
+    await this.segmenterService.init();
 
     // Check cache for pre-computed segments
     const cacheKey = `passage:segments:${id}`;
@@ -370,10 +374,8 @@ export class ReadersService {
    *   eligible, since the client draws a pill only with pinyin). Eligible tokens are ranked with `Word.isFoundationalAnchor`
    *   first (ordering only, no cap); the sort is stable, so reading order holds
    *   within each class.
-   * - `clean_hanzi`: every word's `pinyin` key is removed, not blanked; word reveal
-   *   data comes only from the word lookup. The sentence `pinyin` is kept in every
-   *   mode (Epic 54 / Story 54-3): the reader's "Show pinyin" control offers it to
-   *   every learner, and the mode no longer changes the reader's look.
+   * - Word and sentence `pinyin` are served in every mode (Epic 54): the reader's "Show
+   *   pinyin" control and the typing drill are for every learner. A mode only decides pills.
    * - no mode other than `rolling_preview` carries pills.
    */
   private async buildPassageView(
@@ -410,10 +412,6 @@ export class ReadersService {
       const words: PassageViewWord[] = sentence.words.map((word, w) => {
         const rank = rankByKey.get(`${s}:${w}`) ?? null;
         const pill = { pillEligible: rank !== null, pillRank: rank };
-        if (mode === READER_MODES.CLEAN_HANZI) {
-          const { pinyin: _wordPinyin, ...withoutPinyin } = word;
-          return { ...withoutPinyin, ...pill };
-        }
         return { ...word, ...pill };
       });
       return { ...sentence, words };

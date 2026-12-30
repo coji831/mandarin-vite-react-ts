@@ -8,7 +8,7 @@ type: design
 # Feature: Readers — Design Spec
 
 **Last Updated:** 2026-10-29
-**Status:** Delivered (Epic 21 — Graded Readers MVP) · Phase D1 audio migrated to the shared `AudioManager` · reading is a route (`/read/:passageId`) on the paper register with a real completion CTA
+**Status:** Delivered (Epic 21 — Graded Readers MVP) · Phase D1 audio migrated to the shared `AudioManager` · reading is a route (`/read/:passageId`) on the dark ground with a real completion CTA
 
 ---
 
@@ -23,7 +23,7 @@ The feature folder is `features/readers/` (not `graded-readers`).
 | Route              | Component (page container)            | Purpose                                                                             |
 | ------------------ | ------------------------------------- | ----------------------------------------------------------------------------------- |
 | `/read`            | `pages/learn/readers/ReadersPage.tsx` | Library view (list archetype)                                                       |
-| `/read/:passageId` | `pages/learn/readers/ReadersPage.tsx` | One reading session (detail archetype, paper register)                              |
+| `/read/:passageId` | `pages/learn/readers/ReadersPage.tsx` | One reading session (detail archetype)                                              |
 | `/read/typing`     | `pages/learn/readers/TypingPage.tsx`  | The Pinyin typing drill (Epic 54 / Story 54-5): reads only, nothing typed is stored |
 
 `ReadersPage` (the reader) and `ReadListPage` (the list) have **no phase gate** (never called `usePhaseGate`): `/read` renders for every visitor, including a Phase-1 guest — phase is sequencing metadata only. Guests can browse the 6 demo passages read-only (no generate / sessions / bookmarks).

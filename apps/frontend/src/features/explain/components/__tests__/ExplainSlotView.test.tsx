@@ -38,7 +38,7 @@ function renderView(overrides: Partial<ExplainSlotViewProps>) {
 describe("ExplainSlotView", () => {
   it("renders collapsed by default with a disclosure wired to its panel", () => {
     renderView({});
-    const toggle = screen.getByRole("button", { name: "Explain this" });
+    const toggle = screen.getByRole("button", { name: "Explain" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(toggle.getAttribute("aria-controls")).toBe("panel-1");
     expect(document.getElementById("panel-1")).toBeNull();
@@ -47,7 +47,7 @@ describe("ExplainSlotView", () => {
   it("calls onToggle when the disclosure is pressed", () => {
     const onToggle = vi.fn();
     renderView({ onToggle });
-    fireEvent.click(screen.getByRole("button", { name: "Explain this" }));
+    fireEvent.click(screen.getByRole("button", { name: "Explain" }));
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 

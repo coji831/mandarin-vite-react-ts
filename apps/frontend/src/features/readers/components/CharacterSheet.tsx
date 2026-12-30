@@ -27,6 +27,8 @@ export type CharacterSheetProps = {
   glyph: string;
   /** The word the character was opened from, for the "From <word>" line. */
   source: WordSource;
+  /** A guest cannot save: the sheet asks them to sign in instead of to choose a goal. */
+  isGuest?: boolean;
 };
 
 export function CharacterSheet(props: CharacterSheetProps) {
@@ -44,7 +46,13 @@ function fromLine(source: WordSource, shown: string): string {
   return detail ? `From ${shown} (${detail})` : `From ${shown}`;
 }
 
-function CharacterSheetContent({ isOpen, onClose, glyph, source }: CharacterSheetProps) {
+function CharacterSheetContent({
+  isOpen,
+  onClose,
+  glyph,
+  source,
+  isGuest = false,
+}: CharacterSheetProps) {
   const location = useLocation();
   const { text, lang } = useHanzi();
   const lookup = useWordLookup(glyph);
@@ -57,7 +65,8 @@ function CharacterSheetContent({ isOpen, onClose, glyph, source }: CharacterShee
   const shownGlyph = text(glyph);
   const isSaving = save.state === "saving";
   const isSaved = save.state === "saved";
-  const needsTrack = word !== null && word.saveDimension === null;
+  const needsSignIn = isGuest && word !== null && word.saveDimension === null;
+  const needsTrack = !isGuest && word !== null && word.saveDimension === null;
   const noCard = lookup.status === "missing";
   const radicalParts = decomposition.parts.filter((part) => part.isRadical);
 
@@ -77,7 +86,7 @@ function CharacterSheetContent({ isOpen, onClose, glyph, source }: CharacterShee
               {`Parts: ${decomposition.parts.map((part) => partLabel(part, text)).join(", ")}`}
             </p>
             {radicalParts.length > 0 && (
-              <div className="flex-wrap gap-sm">
+              <div className="flex-col gap-sm">
                 {radicalParts.map((part, index) => (
                   <Button key={`${part.glyph}-${index}`} asChild variant="secondary" size="md">
                     <Link to={library_radicals}>{partLabel(part, text)}</Link>
@@ -149,6 +158,15 @@ function CharacterSheetContent({ isOpen, onClose, glyph, source }: CharacterShee
           <p role="alert" className="font-xs text-secondary text-center m-0">
             <TextLink asChild>
               <Link to={login_page}>Sign in to save this character</Link>
+            </TextLink>
+          </p>
+        )}
+        {needsSignIn && (
+          <p className="font-xs text-secondary text-center m-0">
+            <TextLink asChild>
+              <Link to={login_page} state={{ from: location.pathname + location.search }}>
+                Sign in to save this character
+              </Link>
             </TextLink>
           </p>
         )}

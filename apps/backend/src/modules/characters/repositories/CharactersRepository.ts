@@ -118,12 +118,19 @@ export class CharactersRepository {
    */
   async findRadicalsByIds(
     ids: string[],
-  ): Promise<Array<{ id: string; glyph: string; meaning: string }>> {
+  ): Promise<Array<{ id: string; glyph: string; meaning: string; variants: string[] }>> {
     if (ids.length === 0) return [];
-    return prisma.radical.findMany({
+    const rows = await prisma.radical.findMany({
       where: { id: { in: ids } },
-      select: { id: true, glyph: true, meaning: true },
+      select: { id: true, glyph: true, meaning: true, variants: true },
     });
+    // `variants` is a JSON column: keep only the string forms.
+    return rows.map((row) => ({
+      ...row,
+      variants: Array.isArray(row.variants)
+        ? row.variants.filter((form): form is string => typeof form === "string")
+        : [],
+    }));
   }
 
   /**

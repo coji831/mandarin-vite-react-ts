@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2026-12-29 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-30 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 
@@ -12,7 +12,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 7 | 5 | 21 | 33 | 33 |
-| A2 Frontend Pages | 31 | 0 | 0 | 31 | 31 |
+| A2 Frontend Pages | 32 | 0 | 0 | 32 | 32 |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | 13 |
 | A4 Backend Modules | 24 | 11 | 1 | 36 | 36 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
@@ -65,7 +65,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a2"></a>
 
-## A2 — Frontend Pages (31)  ·  score 31/31 documented · 0 partial · 0 undocumented
+## A2 — Frontend Pages (32)  ·  score 32/32 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -73,6 +73,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | /library | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /read | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /read/:passageId | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /read/typing | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /library/radicals | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /library/grammar | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /library/idioms | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |

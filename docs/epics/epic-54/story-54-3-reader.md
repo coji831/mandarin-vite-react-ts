@@ -59,11 +59,20 @@ suite was not run (no `TEST_DATABASE_URL` in this shell).
 ## Status
 
 - Commits: the story commit on `epic-54-reading` (SHA set by `epic:close`)
-- Completed: the reader at `/read/:passageId` follows the `reader`, `reader-loading` and `reader-error` frames. Every word is a button at least 44px high; punctuation stays with the word before it. "Show meaning" reveals translations; "Play" / "Pause" and "Slower" drive the shared audio and highlight the sentence being played. "Show pinyin" is one control, off at each open. "Finish reading" is the only completion (signed-in marks it, a guest returns); a failed save keeps the reader. Opening a word records the pinyin reveal for a signed-in learner, and the word sheet keeps Explain. The scroll position is still saved as the current sentence. The pinyin pills, pivot panel, Stop, per-sentence play, coachmark, generation, bookmarks, readiness panel and handwriting badge are off the reader screen. The backend serves sentence pinyin in every mode (word pinyin stays out of `clean_hanzi`).
+- Completed: the reader at `/read/:passageId` follows the `reader`, `reader-loading` and `reader-error` frames. Every word is a button at least 44px high; punctuation stays with the word before it. "Show meaning" reveals translations; "Play" / "Pause" and "Slower" drive the shared audio and highlight the sentence being played. "Show pinyin" is one control, off at each open. "Finish reading" is the only completion (signed-in marks it, a guest returns); a failed save keeps the reader. Opening a word records the pinyin reveal for a signed-in learner, and the word sheet keeps Explain. The scroll position is still saved as the current sentence. The pinyin pills, pivot panel, Stop, per-sentence play, coachmark, generation, bookmarks, readiness panel and handwriting badge are off the reader screen. The backend serves sentence pinyin in every mode (word pinyin stayed out of `clean_hanzi` until the audit fix below).
 - Differences from the frames: the HSK badge in the header is not shown (the frame has none); "Finish reading" is always offered (the frame shows it unconditionally; the old reader offered it only at the last sentence); the Show meaning control keeps its label and reports state with `aria-expanded`; the controls sit below the sentence list, which the single-sentence frame does not show; the loading frame is a plain "Loading…" card, not a skeleton; the speed pills are not on the reader (the frame has none).
 - Not done / limitations:
-  - The `not found` ("This text is not available.", "Back to Read") and `offline` states from the screen table have no frame. They are not built: a failed load shows the `reader-error` frame. Needs an owner answer before they are added.
   - The character sheet and its frames belong to 54-4; the reader opens the existing `WordSheet` only.
   - No Storybook story for `ReadingView` or `SentenceDisplay` (neither had one); the page and component tests cover the states.
   - Not walked on a real backend or a phone; the disposable-database integration suite and `e2e:screens` were not run.
   - The readers store keeps its coachmark slice (no longer read by any component); removing it is left for a later cleanup.
+
+## Audit fixes (2026-12-30, owner approved)
+
+- Word `pinyin` is served in every mode, so "Practise typing Pinyin" has words for clean-Hanzi learners.
+- The reader is on the dark ground, not the paper register, with large centred word buttons and the
+  buttons laid out as the `reader` frame draws them.
+- A missing text shows "This text is not available." and "Back to Read"; an offline load says so.
+- "Explain this" is now a full-width "Explain" button.
+- The word index is loaded before cached segments are used, so words keep their pinyin and HSK level
+  after a server restart.

@@ -1,7 +1,7 @@
 /**
  * @file ReadingView.tsx
- * @description The reader (Epic 54 / Story 54-3): one text, sentence by sentence, on the paper
- * register. Presentational: the page owns data, audio and the word sheet and passes them in.
+ * @description The reader (Epic 54 / Story 54-3): one text, sentence by sentence, on the dark
+ * ground of the wireframe. Presentational: the page owns data, audio and the word sheet and passes them in.
  *
  * Frames: `reader` (Back, Show pinyin, words, Show meaning, Play / Pause, Slower, Finish reading),
  * `reader-loading` (Back, "Loading…") and `reader-error` (Back, "This text could not be loaded."
@@ -14,8 +14,8 @@
 import { Alert, Box, Button, Switch } from "@coji831/spine-react";
 import { useHanzi } from "shared/hooks";
 import { useReadingPosition } from "../hooks/useReadingPosition";
+import type { PassageLoadFailure } from "../hooks/usePassageDetail";
 import { SentenceDisplay, type SentenceData } from "./SentenceDisplay";
-import "./ReadingView.css";
 
 export interface PassageDetail {
   id: string;
@@ -33,6 +33,8 @@ export type ReadingViewProps = {
   passage: PassageDetail | null;
   isLoading: boolean;
   hasError: boolean;
+  /** Why the load failed; picks the notice. Read only when `hasError` is true. */
+  failure?: PassageLoadFailure | null;
   onRetry: () => void;
   onBack: () => void;
 
@@ -68,7 +70,11 @@ export type ReadingViewProps = {
 
 export function ReadingView(props: ReadingViewProps) {
   const { passage, isLoading, hasError } = props;
-  if (hasError) return <ReadingErrorState onBack={props.onBack} onRetry={props.onRetry} />;
+  if (hasError) {
+    return (
+      <ReadingErrorState failure={props.failure} onBack={props.onBack} onRetry={props.onRetry} />
+    );
+  }
   if (isLoading || !passage) return <ReadingLoadingState onBack={props.onBack} />;
   return <ReadingBody {...props} passage={passage} />;
 }
@@ -80,7 +86,7 @@ function ReadingLoadingState({ onBack }: { onBack: () => void }) {
         <Button variant="secondary" size="md" onClick={onBack}>
           Back
         </Button>
-        <h1 className="reading-view__title font-xl fw-600 m-0 flex-1">Read</h1>
+        <h1 className="font-2xl fw-600 m-0 flex-1">Read</h1>
       </div>
       <Box variant="card" padding="md">
         <p className="font-sm m-0">Loading…</p>
@@ -89,18 +95,38 @@ function ReadingLoadingState({ onBack }: { onBack: () => void }) {
   );
 }
 
-function ReadingErrorState({ onBack, onRetry }: { onBack: () => void; onRetry: () => void }) {
+function ReadingErrorState({
+  failure,
+  onBack,
+  onRetry,
+}: {
+  failure: PassageLoadFailure | null | undefined;
+  onBack: () => void;
+  onRetry: () => void;
+}) {
+  const notFound = failure === "not-found";
   return (
     <div className="w-full flex-col gap-md">
       <div className="flex-align-center gap-sm">
         <Button variant="secondary" size="md" onClick={onBack}>
           Back
         </Button>
-        <h1 className="reading-view__title font-xl fw-600 m-0 flex-1">Read</h1>
+        <h1 className="font-2xl fw-600 m-0 flex-1">Read</h1>
       </div>
-      <Alert tone="neutral" title="This text could not be loaded.">
-        <Button variant="primary" size="md" className="w-full" onClick={onRetry}>
-          Try again
+      <Alert
+        tone="neutral"
+        title={notFound ? "This text is not available." : "This text could not be loaded."}
+      >
+        {failure === "offline" && (
+          <p className="m-0">You are offline. Texts load when you are back online.</p>
+        )}
+        <Button
+          variant="primary"
+          size="md"
+          className="w-full"
+          onClick={notFound ? onBack : onRetry}
+        >
+          {notFound ? "Back to Read" : "Try again"}
         </Button>
       </Alert>
     </div>
@@ -138,15 +164,12 @@ function ReadingBody({
   });
 
   return (
-    <div className="reading-view--paper w-full flex-col gap-md p-lg radius-md">
+    <div className="w-full flex-col gap-md">
       <div className="flex-align-center gap-sm shrink-0">
         <Button variant="secondary" size="md" onClick={onBack}>
           Back
         </Button>
-        <h1
-          lang={lang || undefined}
-          className="reading-view__title overflow-hidden font-xl fw-600 m-0 flex-1"
-        >
+        <h1 lang={lang || undefined} className="overflow-hidden font-2xl fw-600 m-0 flex-1">
           {text(passage.title)}
         </h1>
       </div>
@@ -172,7 +195,7 @@ function ReadingBody({
         )}
       </div>
 
-      <div className="flex-align-center flex-wrap gap-sm">
+      <div className="flex-col gap-sm">
         <Button
           variant="secondary"
           size="md"
@@ -182,23 +205,27 @@ function ReadingBody({
         >
           Show meaning
         </Button>
-        <Button
-          variant="secondary"
-          size="md"
-          onClick={onTogglePlay}
-          disabled={isAudioLoading || passage.sentences.length === 0}
-          loading={isAudioLoading}
-        >
-          {isPlaying ? "Pause" : "Play"}
-        </Button>
-        <Button
-          variant="secondary"
-          size="md"
-          onClick={onSlower}
-          disabled={isAudioLoading || passage.sentences.length === 0}
-        >
-          Slower
-        </Button>
+        <div className="flex gap-sm">
+          <Button
+            variant="secondary"
+            size="md"
+            className="flex-1"
+            onClick={onTogglePlay}
+            disabled={isAudioLoading || passage.sentences.length === 0}
+            loading={isAudioLoading}
+          >
+            {isPlaying ? "Pause" : "Play"}
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            className="flex-1"
+            onClick={onSlower}
+            disabled={isAudioLoading || passage.sentences.length === 0}
+          >
+            Slower
+          </Button>
+        </div>
       </div>
 
       <p className="font-sm text-secondary m-0">The sentence being played is highlighted.</p>

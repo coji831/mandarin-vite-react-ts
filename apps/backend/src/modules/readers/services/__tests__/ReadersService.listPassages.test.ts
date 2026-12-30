@@ -89,6 +89,7 @@ describe("ReadersService.listPassages (Epic 54 / Story 54-2)", () => {
       ),
     };
     mockSegmenterService = {
+      init: vi.fn(async () => {}),
       segment: vi.fn((text: string) => segmentByCharacter(text)),
       getHskProfile: vi.fn(),
       enrichSentences: vi.fn(),

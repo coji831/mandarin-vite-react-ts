@@ -45,6 +45,8 @@ export type WordSheetProps = {
    * per Hanzi. Only the reader passes it; the session run's sheet has no character buttons.
    */
   onOpenCharacter?: (character: string, source: WordSource) => void;
+  /** A guest cannot save: the sheet asks them to sign in instead of to choose a goal. */
+  isGuest?: boolean;
 };
 
 const HANZI = /\p{Script=Han}/u;
@@ -60,6 +62,7 @@ function WordSheetContent({
   recordReveal = false,
   renderExplain,
   onOpenCharacter,
+  isGuest = false,
 }: WordSheetProps) {
   const location = useLocation();
   const sheet = useWordSheet(glyph);
@@ -71,7 +74,8 @@ function WordSheetContent({
   const title = word?.pinyin ? `${shownGlyph} ${word.pinyin}` : shownGlyph;
   const isSaving = save.state === "saving";
   const isSaved = save.state === "saved";
-  const needsTrack = word !== null && word.saveDimension === null;
+  const needsSignIn = isGuest && word !== null && word.saveDimension === null;
+  const needsTrack = !isGuest && word !== null && word.saveDimension === null;
   const characters = Array.from(glyph).filter((ch) => HANZI.test(ch));
   const source: WordSource = { glyph, pinyin: word?.pinyin ?? null, gloss: word?.gloss ?? null };
 
@@ -165,6 +169,15 @@ function WordSheetContent({
         )}
         {word && renderExplain && renderExplain(word.wordId)}
 
+        {needsSignIn && (
+          <p className="font-xs text-secondary text-center m-0">
+            <TextLink asChild>
+              <Link to={login_page} state={{ from: location.pathname + location.search }}>
+                Sign in to save this word
+              </Link>
+            </TextLink>
+          </p>
+        )}
         {needsTrack && (
           <p className="font-xs text-secondary text-center m-0">
             <TextLink asChild>
