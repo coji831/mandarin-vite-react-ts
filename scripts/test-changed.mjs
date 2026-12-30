@@ -90,6 +90,13 @@ if (change.files.length === 0) {
   process.exit(0);
 }
 
+// Markdown and the Playwright walks are in no vitest project, so they select nothing and would fall
+// through to the full suite below. CSS stays in: an `@import` edit can change a test (vitest#12120).
+if (change.files.every((file) => /\.md$|\/e2e\//.test(file))) {
+  console.log(`test-changed: only docs or e2e files changed in ${workspace} — no tests to run`);
+  process.exit(0);
+}
+
 console.log(
   `test-changed: ${change.files.length} file(s) changed in ${workspace} — running affected tests`,
 );
