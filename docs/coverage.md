@@ -11,7 +11,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 7 | 5 | 21 | 33 | 33 |
+| A1 Frontend Features | 8 | 4 | 21 | 33 | 33 |
 | A2 Frontend Pages | 32 | 0 | 0 | 32 | 32 |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | 13 |
 | A4 Backend Modules | 24 | 11 | 1 | 36 | 36 |
@@ -25,7 +25,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a1"></a>
 
-## A1 — Frontend Features (33)  ·  score 7/33 documented · 5 partial · 21 undocumented
+## A1 — Frontend Features (33)  ·  score 8/33 documented · 4 partial · 21 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | progress | ✅ | — | **undocumented** | **write features/progress/docs/design.md** | module-boundaries |
 | quiz | ✅ | apps/frontend/src/features/quiz/docs/design.md | documented | — | module-boundaries |
 | radicals | ✅ | apps/frontend/src/features/radicals/docs/design.md | **partial** ⚠️ review (last-verified 2026-07-08 > 6 weeks) | — | module-boundaries |
-| readers | ✅ | apps/frontend/src/features/readers/docs/design.md | **partial** ⚠️ review (last-verified 2026-10-29 > 6 weeks) | — | module-boundaries |
+| readers | ✅ | apps/frontend/src/features/readers/docs/design.md | documented | — | module-boundaries |
 | review | ✅ | apps/frontend/src/features/review/docs/design.md | documented | — | module-boundaries |
 | script-preference | ✅ | apps/frontend/src/features/script-preference/docs/design.md | documented | — | module-boundaries |
 | session | ✅ | — | **undocumented** | **write features/session/docs/design.md** | module-boundaries |
@@ -324,37 +324,36 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 39 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
 | 40 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
 | 41 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
-| 42 | readers | A1 | apps/frontend/src/features/readers/docs/design.md | — | — |
-| 43 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 44 | activity | A4 | apps/backend/docs/design.md | — | — |
-| 45 | audit | A4 | apps/backend/docs/design.md | — | — |
-| 46 | bridge | A4 | apps/backend/docs/design.md | — | — |
-| 47 | carryover-weight | A4 | apps/backend/docs/design.md | — | — |
-| 48 | curriculum-hsk-admin | A4 | apps/backend/docs/design.md | — | — |
-| 49 | pivot | A4 | apps/backend/docs/design.md | — | — |
-| 50 | release-flags | A4 | apps/backend/docs/design.md | — | — |
-| 51 | retrieval | A4 | apps/backend/docs/design.md | — | — |
-| 52 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
-| 53 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
-| 54 | telemetry | A4 | apps/backend/docs/design.md | — | — |
-| 55 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 56 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 57 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 58 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 59 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 60 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 61 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 62 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 63 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 64 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 65 | tools/ | A9 | — | — | — |
-| 66 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 67 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 68 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 69 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 70 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 71 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 72 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 42 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
+| 43 | activity | A4 | apps/backend/docs/design.md | — | — |
+| 44 | audit | A4 | apps/backend/docs/design.md | — | — |
+| 45 | bridge | A4 | apps/backend/docs/design.md | — | — |
+| 46 | carryover-weight | A4 | apps/backend/docs/design.md | — | — |
+| 47 | curriculum-hsk-admin | A4 | apps/backend/docs/design.md | — | — |
+| 48 | pivot | A4 | apps/backend/docs/design.md | — | — |
+| 49 | release-flags | A4 | apps/backend/docs/design.md | — | — |
+| 50 | retrieval | A4 | apps/backend/docs/design.md | — | — |
+| 51 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
+| 52 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
+| 53 | telemetry | A4 | apps/backend/docs/design.md | — | — |
+| 54 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 55 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 56 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 57 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 58 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 59 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 60 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 61 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 62 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 63 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 64 | tools/ | A9 | — | — | — |
+| 65 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 66 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 67 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 68 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 69 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 70 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 71 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
 
 ## Flags
 
@@ -364,7 +363,6 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)
 - ⚠️ A1 radicals: review (2026-07-08 > 6 weeks)
-- ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)
 - ⚠️ A10 conventions/backend: review (2026-09-03 > 6 weeks)
