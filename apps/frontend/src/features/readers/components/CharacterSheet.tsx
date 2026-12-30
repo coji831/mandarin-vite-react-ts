@@ -7,7 +7,7 @@
  *
  * Save saves the one-character word when the dictionary has it; when it has no row, Save is
  * disabled with "No card for this character yet" (`char-nosave`). The data comes from the hooks
- * only: the lookup and save of the word sheet, the decomposition, and the session's audio.
+ * only: the lookup and save of the word sheet, the decomposition, and the shared run audio.
  */
 import { Button, Skeleton, TextLink } from "@coji831/spine-react";
 import { Link, useLocation } from "react-router-dom";
