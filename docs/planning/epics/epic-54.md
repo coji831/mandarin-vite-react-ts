@@ -3,7 +3,7 @@ purpose: "Epic 54 plan: reading with tappable words, meanings, word and characte
 status: ratified
 last-verified: 2026-12-29
 type: planning
-epic-status: planned
+epic-status: in-progress
 dependencies: [50]
 ---
 
