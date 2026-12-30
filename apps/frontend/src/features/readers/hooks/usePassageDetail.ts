@@ -9,6 +9,7 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { fetchPassageDetail } from "../services/passageService";
+import { isOfflineFailure } from "../services/wordLookupService";
 import { isReaderMode } from "../constants/readerMode";
 import type {
   PassageDetail,
@@ -63,6 +64,7 @@ function transformPassageResponse(data: PassageDetailApiResponse | null): Passag
       index: s.index,
       text: s.text,
       pinyin: s.pinyin,
+      translation: s.translation ?? null,
       words: s.words.map(mapWord),
     })),
   };
@@ -72,20 +74,28 @@ function transformPassageResponse(data: PassageDetailApiResponse | null): Passag
 // Hook
 // ---------------------------------------------------------------------------
 
+/** Why a text could not be shown: no such text, no connection, or any other failure. */
+export type PassageLoadFailure = "not-found" | "offline" | "error";
+
+function loadFailure(error: unknown): PassageLoadFailure {
+  if ((error as { status?: number }).status === 404) return "not-found";
+  return isOfflineFailure(error) ? "offline" : "error";
+}
+
 export function usePassageDetail(id: string | null) {
   const [passage, setPassage] = useState<PassageDetail | null>(null);
   const [isLoading, setIsLoading] = useState(() => id !== null);
-  const [hasError, setHasError] = useState(false);
+  const [failure, setFailure] = useState<PassageLoadFailure | null>(null);
 
   const load = useCallback(async () => {
     if (!id) return;
     setIsLoading(true);
-    setHasError(false);
+    setFailure(null);
     try {
       const data = await fetchPassageDetail(id);
       setPassage(transformPassageResponse(data));
-    } catch {
-      setHasError(true);
+    } catch (error) {
+      setFailure(loadFailure(error));
     } finally {
       setIsLoading(false);
     }
@@ -95,5 +105,5 @@ export function usePassageDetail(id: string | null) {
     if (id) load();
   }, [id, load]);
 
-  return { passage, isLoading, hasError, retry: load };
+  return { passage, isLoading, hasError: failure !== null, failure, retry: load };
 }

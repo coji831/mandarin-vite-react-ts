@@ -1,7 +1,7 @@
 /**
  * @file features/session/components/RunFrame.tsx
  * @description The frame of every daily-run screen (Epic 51 / Story 51-6): Close (`secondary`, top left) to the Today
- *   address, "Step n of 4" top right, the `Progress` bar under them, the body, "Skip this" above the main button, and
+ *   address, "Step n of total" top right, the `Progress` bar under them, the body, "Skip this" above the main button, and
  *   the main button full width at the bottom. The tabs are hidden on this route (`tabs.ts`, `sessionOnly`).
  */
 import type { ReactNode } from "react";
@@ -10,7 +10,14 @@ import { Progress } from "@coji831/spine-react";
 import { Button, PageShell, PageStack } from "shared/components";
 import { dashboard_page } from "shared/constants";
 import { RUN_COPY } from "../constants/runCopy";
-import { runProgressPercent, runStepNumber, runStepTotal, type RunStep } from "../utils/runStep";
+import {
+  FULL_RUN_SHAPE,
+  runProgressPercent,
+  runStepNumber,
+  runStepTotal,
+  type RunShape,
+  type RunStep,
+} from "../utils/runStep";
 import "./RunFrame.css";
 
 export type RunMainAction = {
@@ -29,8 +36,8 @@ export type RunFrameProps = {
   actions?: ReactNode;
   /** True when the body places its own bottom row after a `run-frame__push`. */
   bodyPushes?: boolean;
-  /** False for an everyday run, which has no write step. */
-  writes?: boolean;
+  /** The parts of the run on screen; the step number counts them (Story 54-6). Full by default. */
+  shape?: RunShape;
   children: ReactNode;
 };
 
@@ -48,7 +55,7 @@ export function RunFrame({
   main,
   actions,
   bodyPushes,
-  writes = true,
+  shape = FULL_RUN_SHAPE,
   children,
 }: RunFrameProps) {
   const navigate = useNavigate();
@@ -60,11 +67,11 @@ export function RunFrame({
             {RUN_COPY.close}
           </Button>
           <p className="font-sm text-secondary m-0">
-            {`${RUN_COPY.stepPrefix} ${runStepNumber(step, writes)} ${RUN_COPY.stepOf} ${runStepTotal(writes)}`}
+            {`${RUN_COPY.stepPrefix} ${runStepNumber(step, shape)} ${RUN_COPY.stepOf} ${runStepTotal(shape)}`}
           </p>
         </div>
 
-        <Progress value={runProgressPercent(step, writes)} aria-label={RUN_COPY.progressLabel} />
+        <Progress value={runProgressPercent(step, shape)} aria-label={RUN_COPY.progressLabel} />
 
         <h1
           className={

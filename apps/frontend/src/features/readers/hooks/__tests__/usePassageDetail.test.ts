@@ -43,6 +43,7 @@ const EXPECTED_TRANSFORMED = {
       index: 0,
       text: "你好。",
       pinyin: "nǐ hǎo.",
+      translation: null,
       words: [
         {
           glyph: "你",
@@ -175,6 +176,20 @@ describe("usePassageDetail", () => {
 
     expect(result.current.hasError).toBe(true);
     expect(result.current.passage).toBeNull();
+  });
+
+  it("tells a missing text and an offline load apart from other failures", async () => {
+    mockFetchPassageDetail.mockRejectedValueOnce(
+      Object.assign(new Error("Not found"), { status: 404 }),
+    );
+    const missing = renderHook(() => usePassageDetail("gone"));
+    await waitFor(() => expect(missing.result.current.failure).toBe("not-found"));
+
+    mockFetchPassageDetail.mockRejectedValueOnce(
+      Object.assign(new Error("Network Error"), { code: "ERR_NETWORK" }),
+    );
+    const offline = renderHook(() => usePassageDetail("p1"));
+    await waitFor(() => expect(offline.result.current.failure).toBe("offline"));
   });
 
   it("retries successfully after error", async () => {

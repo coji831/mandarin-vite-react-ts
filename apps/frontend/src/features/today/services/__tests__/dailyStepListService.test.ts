@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "src/mocks/server";
-import { fetchDailyStepList } from "../dailyStepListService";
+import { fetchDailyStepList, localTzOffsetMinutes } from "../dailyStepListService";
 
 const DAILY_STEPS_URL = "http://localhost:3001/api/v1/assistant/daily-steps";
 
@@ -35,6 +35,23 @@ describe("fetchDailyStepList", () => {
     expect(stepList.totalEstimateMinutes).toBe(12);
     expect(stepList.steps).toHaveLength(2);
     expect(stepList.steps[0]).toEqual({ kind: "review_due", count: 14, estimateMinutes: 8 });
+  });
+
+  it("sends the device's offset as tzOffsetMinutes (Story 54-6)", async () => {
+    let offset: string | null = null;
+    server.use(
+      http.get(DAILY_STEPS_URL, ({ request }) => {
+        offset = new URL(request.url).searchParams.get("tzOffsetMinutes");
+        return HttpResponse.json({
+          success: true,
+          data: { steps: [], totalEstimateMinutes: 0 },
+        });
+      }),
+    );
+
+    await fetchDailyStepList();
+
+    expect(offset).toBe(String(localTzOffsetMinutes()));
   });
 
   it("rejects when the server responds with an error", async () => {

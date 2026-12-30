@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor, act } from "@testing-library/react";
-import type { WordLookupResponse } from "../../../readers/types/api";
+import type { WordLookupResponse } from "features/readers";
 import { useWordSheet } from "../useWordSheet";
 
 const mocks = vi.hoisted(() => ({
@@ -21,8 +21,9 @@ vi.mock("../../../readers/services/wordLookupService", async (importOriginal) =>
   return { ...actual, fetchWordLookup: mocks.fetchWordLookup, saveWord: mocks.saveWord };
 });
 
-vi.mock("shared/hooks", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("shared/hooks")>();
+// useRunAudio (shared) reads useAudioItemPlayback from its own folder, so mock the module itself.
+vi.mock("shared/hooks/useAudioItemPlayback", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("shared/hooks/useAudioItemPlayback")>();
   return {
     ...actual,
     useAudioItemPlayback: () => ({

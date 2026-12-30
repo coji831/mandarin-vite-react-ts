@@ -81,6 +81,19 @@ describe("WordSheet", () => {
     ).toBeInTheDocument();
   });
 
+  it("asks a guest to sign in, not to choose a goal", () => {
+    setSheet({ saveAllowed: false, word: { ...mocksWord(), saveDimension: null } });
+    render(
+      <MemoryRouter>
+        <WordSheet isOpen isGuest glyph="你" onClose={vi.fn()} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: "Sign in to save this word" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Choose your learning goal to save words" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows Saved, disabled, and the review-queue status after a save", () => {
     setSheet({ save: { state: "saved", save: vi.fn() } });
     renderSheet();

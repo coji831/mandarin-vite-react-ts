@@ -31,6 +31,8 @@ export interface EnrichedSentence {
   index: number;
   text: string;
   pinyin: string;
+  /** English translation of the sentence; null when the passage has none (generated passages). */
+  translation: string | null;
   words: EnrichedWord[];
 }
 
@@ -60,6 +62,16 @@ export interface PassageRecord {
   updatedAt: Date;
 }
 
+/**
+ * One item of `GET /v1/readers/passages` (Epic 54 / Story 54-2). `knownShare` is the
+ * share of the passage's Hanzi word tokens whose word is in the caller's studied set
+ * (0-1), or `null` for a guest. `completed` is true once the caller finished the text.
+ */
+export interface PassageListItem extends PassageRecord {
+  knownShare: number | null;
+  completed: boolean;
+}
+
 /** Passage content JSON structure. */
 export interface PassageContent {
   sentences: PassageSentence[];
@@ -70,6 +82,8 @@ export interface PassageContent {
 export interface PassageSentence {
   index: number;
   text: string;
+  /** English translation; absent on passages seeded before translations existed. */
+  translation?: string | null;
 }
 
 /**
@@ -80,6 +94,7 @@ export interface PassageSentence {
  *
  * `pinyin` is ABSENT, not null, in `clean_hanzi` (Epic 39 / Story 39-2 prerequisite):
  * reveal data comes only from the on-demand word lookup, never from the passage.
+ * The sentence `pinyin` is served in every mode (Epic 54 / Story 54-3).
  */
 export interface PassageViewWord extends Omit<EnrichedWord, "pinyin"> {
   pinyin?: string | null;
@@ -120,8 +135,8 @@ export interface WordSaveData {
 }
 
 /**
- * A sentence as served (Epic 39 / Story 39-2). `pinyin` is ABSENT, not empty, in
- * `clean_hanzi`: the server omits the key rather than leaving it for CSS to hide.
+ * A sentence as served (Epic 39 / Story 39-2). `pinyin` is present in every mode (Epic 54 /
+ * Story 54-3); the optional type keeps a passage without it readable.
  */
 export interface PassageViewSentence extends Omit<EnrichedSentence, "pinyin" | "words"> {
   pinyin?: string;

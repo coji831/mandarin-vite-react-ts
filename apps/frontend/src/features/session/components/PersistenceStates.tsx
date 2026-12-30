@@ -8,14 +8,15 @@ import { useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
 import { login_page, session_page } from "shared/constants";
 import { RUN_COPY } from "../constants/runCopy";
+import type { RunShape } from "../utils/runStep";
 import { RunFrame } from "./RunFrame";
 
-export function SignInEndedView({ writes }: { writes: boolean }) {
+export function SignInEndedView({ shape }: { shape: RunShape }) {
   const navigate = useNavigate();
   return (
     <RunFrame
       step="front"
-      writes={writes}
+      shape={shape}
       main={{
         label: RUN_COPY.signInAndContinue,
         onClick: () => navigate(login_page, { state: { from: session_page } }),

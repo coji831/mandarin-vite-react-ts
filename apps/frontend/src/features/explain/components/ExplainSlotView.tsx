@@ -74,13 +74,13 @@ export function ExplainSlotView(props: ExplainSlotViewProps) {
   return (
     <section className="flex-col gap-sm" aria-label="Explain">
       <Button
-        variant="ghost"
+        variant="secondary"
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={onToggle}
-        className="explain-slot__toggle self-start"
+        className="explain-slot__toggle w-full"
       >
-        {expanded ? "Hide explanation" : "Explain this"}
+        {expanded ? "Hide explanation" : "Explain"}
       </Button>
 
       {expanded && (

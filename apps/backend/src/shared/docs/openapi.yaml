@@ -394,6 +394,7 @@ components:
           enum:
             - review_due
             - new_words
+            - read
         count:
           type: integer
           minimum: 1
@@ -4039,7 +4040,8 @@ paths:
         - Characters
       description: |
         Returns the decomposition tree — constituent components with types.
-        Public.
+        Each component carries `isRadical`, true when the part is a curated Kangxi radical
+        (Epic 54 / Story 54-4). Public.
       parameters:
         - name: glyph
           in: path
@@ -4054,6 +4056,24 @@ paths:
             application/json:
               schema:
                 type: object
+                properties:
+                  glyph:
+                    type: string
+                  components:
+                    type: array
+                    items:
+                      type: object
+                      required: [glyph, type, meaning, isRadical]
+                      properties:
+                        glyph:
+                          type: string
+                        type:
+                          type: string
+                        meaning:
+                          type: string
+                          nullable: true
+                        isRadical:
+                          type: boolean
         "400":
           description: Invalid character glyph (VALIDATION_ERROR)
           content:
@@ -4881,7 +4901,8 @@ paths:
                       sentences:
                         type: array
                         description: |
-                          Each sentence omits `pinyin` in `clean_hanzi`. Each word carries
+                          Each sentence carries `translation` (English; null for a generated passage).
+                          Each sentence carries `pinyin` in every mode. Each word omits `pinyin` in `clean_hanzi`, and carries
                           `pillEligible` (true only in `rolling_preview` on an audio_spoken-mastered word)
                           and `pillRank` (pill order; anchors first; null when not eligible).
                       segments:
@@ -6184,7 +6205,25 @@ paths:
         only when its rule-scheduled count is above zero. `estimateMinutes` is a fixed value per step kind, and
         `totalEstimateMinutes` is their plain sum. The counts come from the same rule as the daily plan, with no model
         call and no quota. A guest gets the empty list with no read.
+
+        The `read` step (Epic 54 Story 54-6) is listed, with count 1, when the caller has an unfinished curated HSK 1
+        text and has finished none today. "Today" is the caller's local day from `tzOffsetMinutes`.
+      parameters:
+        - name: tzOffsetMinutes
+          in: query
+          required: false
+          description: Minutes east of UTC for the caller's local day. Missing is 0. A value outside -840 to 840 is a 400 VALIDATION_ERROR.
+          schema:
+            type: integer
+            minimum: -840
+            maximum: 840
       responses:
+        "400":
+          description: tzOffsetMinutes is not a whole number of minutes from -840 to 840 (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "200":
           description: The daily step list; the empty list when nothing is due or the caller is a guest
           content:

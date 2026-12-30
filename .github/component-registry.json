@@ -463,14 +463,6 @@
       "description": "Character chips for a word's constituent characters. Each chip is the shared Chip component (interactive, surface variant) — glyph + pinyin + meaning — and opens the Character Detail Hub via openHub.",
       "importPath": "features/word-hub/components"
     },
-    "ImeDrill": {
-      "description": "Pinyin-IME drill on the Fast Casual track (Epic 40 / Story 40-7). Container over useImeDrill rendering the presentational ImeDrillView; candidates are spine Chip components (interactive, active sets aria-pressed), feedback is text in a polite live region.",
-      "importPath": "features/readers/components/ImeDrill",
-      "storybook": {
-        "storyFile": "apps/frontend/src/features/readers/components/ImeDrill.stories.tsx",
-        "states": ["default", "loading", "error", "empty", "edge"]
-      }
-    },
     "PivotReadiness": {
       "description": "Readiness diagnostic on /learn/foundations/reference (Epic 40 / Story 40-7). One sentence from pivot-status, Empty when the ratio is null, never a score. Container over usePivotStatus rendering the presentational PivotReadinessView; a refresh failure shows the last known status with a neutral notice, and only a browser-offline state says offline.",
       "importPath": "features/readers/components/PivotReadiness",
@@ -479,12 +471,28 @@
         "states": ["default", "loading", "error", "empty", "edge"]
       }
     },
-    "PivotPreviewPanel": {
-      "description": "One-time clean-hanzi preview on the reading route (Epic 40 / Story 40-6). Confirm, dismiss, status-load error and acknowledge-error states; presentational, props only.",
-      "importPath": "features/readers/components/PivotPreviewPanel",
+    "CharacterSheet": {
+      "description": "The character sheet of the reader (Epic 54 / Story 54-4): one character of a tapped word in the shared Sheet, with its parts (a radical part links to the radical library), Play and Save. Container over useWordLookup, useSaveWord, useCharacterDecomposition and the shared useRunAudio; the word sheet's Character buttons open it.",
+      "importPath": "features/readers/components/CharacterSheet",
       "storybook": {
-        "storyFile": "apps/frontend/src/features/readers/components/PivotPreviewPanel.stories.tsx",
-        "states": ["default", "loading", "error", "edge"]
+        "storyFile": "apps/frontend/src/features/readers/components/CharacterSheet.stories.tsx",
+        "states": ["default", "no-card", "no-parts", "loading", "error"]
+      }
+    },
+    "ReadList": {
+      "description": "The read list at /read (Epic 54 / Story 54-2): HSK 1-6 chips, text cards with the known share (signed-in) or title only (guest), and loading, error, offline and empty-level states. Props only; the page wires the data.",
+      "importPath": "features/readers/components/ReadList",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/readers/components/ReadList.stories.tsx",
+        "states": ["signed-in", "guest", "loading", "error", "error-offline", "empty-level"]
+      }
+    },
+    "TypingDrill": {
+      "description": "The Pinyin typing drill at /read/typing (Epic 54 / Story 54-5): one Hanzi word, a Pinyin field, Show answer (pinyin and meaning), Next (hidden on the last word), Back and Done. Practice only: nothing typed is checked or stored. Props only; useTypingDrill holds the state.",
+      "importPath": "features/readers/components/TypingDrill",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/readers/components/TypingDrill.stories.tsx",
+        "states": ["word", "answer-shown", "last-word", "loading", "error", "no-words"]
       }
     },
     "ChatTranscript": {

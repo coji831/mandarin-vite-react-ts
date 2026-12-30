@@ -17,7 +17,10 @@ vi.mock("../../../../shared/infrastructure/database/client.js", () => {
     findFirst: vi.fn(),
     findMany: vi.fn(),
   };
-  return { prisma: { word, passage } };
+  const readingSession = {
+    findMany: vi.fn(),
+  };
+  return { prisma: { word, passage, readingSession } };
 });
 
 import { prisma } from "../../../../shared/infrastructure/database/client.js";
@@ -54,6 +57,33 @@ function findFirstOver(rows: WordFixture[]) {
     return matched[0] ?? null;
   };
 }
+
+describe("ReadersRepository.findCompletedPassageIds (Epic 54 / Story 54-2)", () => {
+  it("returns only the caller's finished passage ids", async () => {
+    const session = (passageId: string) => ({
+      id: `session-${passageId}`,
+      passageId,
+      userId: "user-a",
+      currentSentence: 0,
+      completed: true,
+      startedAt: new Date("2026-07-01"),
+      completedAt: new Date("2026-07-02"),
+      lastAccessedAt: new Date("2026-07-02"),
+    });
+    vi.mocked(prisma.readingSession.findMany).mockResolvedValueOnce([
+      session("p-1"),
+      session("p-3"),
+    ]);
+
+    const ids = await new ReadersRepository().findCompletedPassageIds("user-a");
+
+    expect(ids).toEqual(["p-1", "p-3"]);
+    expect(prisma.readingSession.findMany).toHaveBeenCalledWith({
+      where: { userId: "user-a", completed: true },
+      select: { passageId: true },
+    });
+  });
+});
 
 describe("ReadersRepository word reads (Epic 39 / Stories 39-3, 39-6)", () => {
   let repository: ReadersRepository;

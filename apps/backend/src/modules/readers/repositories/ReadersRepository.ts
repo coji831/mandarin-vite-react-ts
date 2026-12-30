@@ -303,6 +303,32 @@ export class ReadersRepository {
   }
 
   /**
+   * The ids of the passages the user has finished (Epic 54 / Story 54-2). Only "Finish
+   * reading" sets `completed`; opening or reading a sentence does not.
+   */
+  async findCompletedPassageIds(userId: string): Promise<string[]> {
+    const rows = await prisma.readingSession.findMany({
+      where: { userId, completed: true },
+      select: { passageId: true },
+    });
+    return rows.map((row) => row.passageId);
+  }
+
+  /**
+   * The passages the user has finished with the time each was finished (Epic 54 / Story 54-6). Only "Finish reading"
+   * sets `completed`, so only completed sessions are returned. `completedAt` is null for a row that has none.
+   */
+  async findCompletedPassageRows(
+    userId: string,
+  ): Promise<Array<{ passageId: string; completedAt: Date | null }>> {
+    const rows = await prisma.readingSession.findMany({
+      where: { userId, completed: true },
+      select: { passageId: true, completedAt: true },
+    });
+    return rows.map((row) => ({ passageId: row.passageId, completedAt: row.completedAt }));
+  }
+
+  /**
    * Count the user's reading sessions touched in `[from, to)`. Read-only;
    * consumed by the speaking guardrail (Epic 37).
    */

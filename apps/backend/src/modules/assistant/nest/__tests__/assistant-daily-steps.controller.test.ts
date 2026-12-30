@@ -5,7 +5,7 @@
  *   mapping, and the optional-auth guard. The service is a fake; its rule is covered by DailyStepListService.test.ts.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { HttpException, InternalServerErrorException } from "@nestjs/common";
+import { BadRequestException, HttpException, InternalServerErrorException } from "@nestjs/common";
 import type { Request } from "express";
 import type { DailyStepList } from "@mandarin/shared-types";
 import { OptionalAuthGuard } from "../../../../nest/guards/optional-auth.guard.js";
@@ -55,7 +55,7 @@ describe("AssistantNestController GET /v1/assistant/daily-steps (Story 51-2)", (
   it("returns the { success, data } envelope from the service", async () => {
     getStepList.mockResolvedValueOnce(STEP_LIST);
 
-    const result = await controller.dailyStepList(authedRequest("user-1"));
+    const result = await controller.dailyStepList(undefined, authedRequest("user-1"));
 
     expect(result).toEqual({ success: true, data: STEP_LIST });
   });
@@ -63,25 +63,46 @@ describe("AssistantNestController GET /v1/assistant/daily-steps (Story 51-2)", (
   it("passes the registered learner's identity to the service", async () => {
     getStepList.mockResolvedValueOnce(STEP_LIST);
 
-    await controller.dailyStepList(authedRequest("user-1"));
+    await controller.dailyStepList(undefined, authedRequest("user-1"));
 
-    expect(getStepList).toHaveBeenCalledWith(expect.objectContaining({ userId: "user-1" }));
+    expect(getStepList).toHaveBeenCalledWith(expect.objectContaining({ userId: "user-1" }), 0);
   });
 
   it("passes a guest's identity to the service with no userId", async () => {
     getStepList.mockResolvedValueOnce({ steps: [], totalEstimateMinutes: 0 });
 
-    const result = await controller.dailyStepList(guestRequest());
+    const result = await controller.dailyStepList(undefined, guestRequest());
 
-    expect(getStepList).toHaveBeenCalledWith(expect.objectContaining({ userId: null }));
+    expect(getStepList).toHaveBeenCalledWith(expect.objectContaining({ userId: null }), 0);
     expect(result.data).toEqual({ steps: [], totalEstimateMinutes: 0 });
+  });
+
+  it("passes tzOffsetMinutes to the service and defaults it to 0 (Story 54-6)", async () => {
+    getStepList.mockResolvedValue(STEP_LIST);
+
+    await controller.dailyStepList("540", authedRequest("user-1"));
+    expect(getStepList).toHaveBeenLastCalledWith(expect.anything(), 540);
+
+    await controller.dailyStepList(undefined, authedRequest("user-1"));
+    expect(getStepList).toHaveBeenLastCalledWith(expect.anything(), 0);
+  });
+
+  it("answers 400 VALIDATION_ERROR for a tzOffsetMinutes outside -840 to 840 (Story 54-6)", async () => {
+    let caught: unknown;
+    try {
+      await controller.dailyStepList("841", authedRequest("user-1"));
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(BadRequestException);
+    expect(getStepList).not.toHaveBeenCalled();
   });
 
   it("maps an unexpected service failure to 500 LOAD_ERROR", async () => {
     getStepList.mockRejectedValueOnce(new Error("db down"));
 
     const caught = await controller
-      .dailyStepList(authedRequest("user-1"))
+      .dailyStepList(undefined, authedRequest("user-1"))
       .catch((error: unknown) => error);
 
     expect(caught).toBeInstanceOf(InternalServerErrorException);

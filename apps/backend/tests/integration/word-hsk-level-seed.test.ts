@@ -28,9 +28,9 @@ const junction: HskRow[] = JSON.parse(
 );
 
 describe("WordHskLevel seed (Story 27-6)", () => {
-  it("holds one row per (word, level) — 10,943 words + 99 multi-level tags", () => {
-    expect(words).toHaveLength(10943);
-    expect(junction).toHaveLength(11042);
+  it("holds one row per (word, level) — 10,959 words + 99 multi-level tags", () => {
+    expect(words).toHaveLength(10959);
+    expect(junction).toHaveLength(11058);
 
     const pairs = new Set(junction.map((row) => `${row.wordId}:${row.hskLevel}`));
     expect(pairs.size).toBe(junction.length);
@@ -51,7 +51,7 @@ describe("WordHskLevel seed (Story 27-6)", () => {
   it("tags every word at least once at a level from 1 to 9", () => {
     const tagged = new Set(junction.map((row) => row.wordId));
 
-    expect(tagged.size).toBe(10943);
+    expect(tagged.size).toBe(10959);
     expect(junction.every((row) => row.hskLevel >= 1 && row.hskLevel <= 9)).toBe(true);
   });
 });

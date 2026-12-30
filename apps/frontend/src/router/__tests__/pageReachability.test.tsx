@@ -18,6 +18,7 @@ import {
   createRoutesFromElements,
   matchPath,
   MemoryRouter,
+  Navigate,
   useLocation,
   type RouteObject,
 } from "react-router-dom";
@@ -103,7 +104,7 @@ import {
 import MainRoutes from "../Router";
 import { LegacyRedirect } from "../LegacyRedirect";
 
-/** Every page address the router serves: no redirects, no catch-all. */
+/** Every page address the router serves: no redirects (legacy or placeholder), no catch-all. */
 function pageRoutes(): string[] {
   const paths: string[] = [];
   const collect = (routes: RouteObject[]) => {
@@ -111,7 +112,7 @@ function pageRoutes(): string[] {
       const element = route.element as { type?: unknown } | undefined;
       if (route.index) paths.push("/");
       else if (route.path && route.path !== "/" && route.path !== "*") {
-        if (element?.type !== LegacyRedirect) paths.push(route.path);
+        if (element?.type !== LegacyRedirect && element?.type !== Navigate) paths.push(route.path);
       }
       if (route.children) collect(route.children);
     }
@@ -171,7 +172,14 @@ const ACTIONS: Record<string, (found: (path: string) => void) => Promise<void>> 
     found(pathname);
   },
   "/read": async (found) => {
-    const card = screen.queryByRole("button", { name: /First passage/ });
+    // The typing drill (Story 54-5) opens from a button on the list, not from a link.
+    const typing = screen.queryByRole("button", { name: "Practise typing Pinyin" });
+    if (typing) {
+      await click(typing);
+      found(pathname);
+      await visit("/read");
+    }
+    const card = screen.queryByRole("button", { name: /Open .*First passage/ });
     if (!card) return;
     await click(card);
     found(pathname);
@@ -219,7 +227,7 @@ const STATIC_ROUTES = new Set(pageRoutes().filter((path) => !path.includes(":"))
 
 /**
  * An address that is a page of its own never counts for a param route:
- * `/read/made-for-you` does not show that the passage page is reachable.
+ * `/read/typing` (the typing placeholder) lands on the list, so it never shows the passage page.
  */
 const reaches = (route: string, path: string) =>
   matchPath(route, path) !== null && (path === route || !STATIC_ROUTES.has(path));

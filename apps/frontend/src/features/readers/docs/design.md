@@ -1,14 +1,14 @@
 ---
 purpose: Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave
 status: active
-last-verified: 2026-10-29
+last-verified: 2026-12-30
 type: design
 ---
 
 # Feature: Readers — Design Spec
 
 **Last Updated:** 2026-10-29
-**Status:** Delivered (Epic 21 — Graded Readers MVP) · Phase D1 audio migrated to the shared `AudioManager` · reading is a route (`/read/:passageId`) on the paper register with a real completion CTA
+**Status:** Delivered (Epic 21 — Graded Readers MVP) · Phase D1 audio migrated to the shared `AudioManager` · reading is a route (`/read/:passageId`) on the dark ground with a real completion CTA
 
 ---
 
@@ -20,29 +20,27 @@ The feature folder is `features/readers/` (not `graded-readers`).
 
 ## Layout & Routes
 
-| Route              | Component (page container)            | Purpose                                                |
-| ------------------ | ------------------------------------- | ------------------------------------------------------ |
-| `/read`            | `pages/learn/readers/ReadersPage.tsx` | Library view (list archetype)                          |
-| `/read/:passageId` | `pages/learn/readers/ReadersPage.tsx` | One reading session (detail archetype, paper register) |
+| Route              | Component (page container)            | Purpose                                                                             |
+| ------------------ | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| `/read`            | `pages/learn/readers/ReadersPage.tsx` | Library view (list archetype)                                                       |
+| `/read/:passageId` | `pages/learn/readers/ReadersPage.tsx` | One reading session (detail archetype)                                              |
+| `/read/typing`     | `pages/learn/readers/TypingPage.tsx`  | The Pinyin typing drill (Epic 54 / Story 54-5): reads only, nothing typed is stored |
 
-`ReadersPage` has **no phase gate** (never called `usePhaseGate`): `/read` renders for every visitor, including a Phase-1 guest — phase is sequencing metadata only. Guests can browse the 6 demo passages read-only (no generate / sessions / bookmarks).
+`ReadersPage` (the reader) and `ReadListPage` (the list) have **no phase gate** (never called `usePhaseGate`): `/read` renders for every visitor, including a Phase-1 guest — phase is sequencing metadata only. Guests can browse the 6 demo passages read-only (no generate / sessions / bookmarks).
 
 ## Components
 
-| Component           | Source                             | Notes                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ReaderLibrary`     | `components/ReaderLibrary.tsx`     | HSK filter pills + passage card grid (3/2/1-col responsive); loading/error/empty/filtered-empty states                                                                                                                                                                                                                                                                              |
-| `PassageCard`       | `components/PassageCard.tsx`       | HSK badge, title, word count, bookmark toggle, completion checkmark (no known-word percentage — `knownWordRatio` is a stored constant, not a measurement)                                                                                                                                                                                                                           |
-| `ReadingView`       | `components/ReadingView.tsx`       | Sentence-by-sentence layout; integrates `AudioControlBar` + `SentenceDisplay`; drives `useAutoSaveProgress`; observes reading POSITION against the viewport and reveals `Finish reading` only at the last sentence                                                                                                                                                                  |
-| `SentenceDisplay`   | `components/SentenceDisplay.tsx`   | Per-sentence row (highlighted text + pinyin); per-sentence play button (shared `Icon`) routes `play(index, "single")` through the shared AudioManager; active highlight from the shared `audioStore`                                                                                                                                                                                |
-| `WordPopover`       | `components/WordPopover.tsx`       | Glance-tier word reveal: pinyin with tone numbers, gloss and TTS replay from `useWordLookup`; one-tap Save through `useSaveWord` (`POST /v1/readers/words/:wordId/save`, no body; `saveDimension` from the lookup only enables Save; guest sees sign-in prompt; 401 shows a sign-in link); `View Details` opens the LexicalHub; audio pauses while open                             |
-| `ReaderCoachmark`   | `components/ReaderCoachmark.tsx`   | First-visit tip "Tap any character for Pinyin & audio" above the first sentence; dismissal persisted via `readingStore` (Story 39-5)                                                                                                                                                                                                                                                |
-| `ImeDrill`          | `components/ImeDrill.tsx`          | Pinyin-IME drill on the Fast Casual track (Epic 40 / Story 40-7). Container over `useImeDrill`, rendering the presentational `ImeDrillView` (Storybook surface): Pinyin prompt, `Chip` candidates from the character's homophones, each pick checked by `POST /v1/study/typing/verify`; text feedback in a live region                                                              |
-| `PivotReadiness`    | `components/PivotReadiness.tsx`    | Readiness diagnostic on `/library/foundations/reference` (Epic 40 / Story 40-7). Container over `usePivotStatus`, rendering the presentational `PivotReadinessView` (Storybook surface). One sentence from pivot-status, Empty when the ratio is null, never a score. A failed refresh shows the last known status with a neutral notice; only a browser-offline state says offline |
-| `PivotPreviewPanel` | `components/PivotPreviewPanel.tsx` | One-time clean-hanzi preview on the reading route (Epic 40 / Story 40-6): confirm (`Switch to clean hànzi`), dismiss (`Not yet`, writes nothing), status-load error with retry, and acknowledge-error with retry. Presentational, props only                                                                                                                                        |
-| `usePivotStatus`    | `hooks/usePivotStatus.ts`          | Pivot status from `GET /v1/progression/pivot-status` (Epic 40 / Story 40-6). States `idle`/`loading`/`ready`/`error`; only `ready` reports `pivoted` or the preview. Acknowledgment is a POST followed by a status refresh; a failed acknowledgment is `acknowledgeFailed`, separate from the status state                                                                          |
-| `useImeDrill`       | `hooks/useImeDrill.ts`             | State for `ImeDrill` (Epic 40 / Story 40-7): loads homophones, builds the drill with the pure helpers in `utils/imeDrill.ts`, checks a pick with the server only (`is_correct` is never decided client-side); `outcome` is `idle`/`correct`/`wrong`/`error`                                                                                                                         |
-| `AudioControlBar`   | `components/AudioControlBar/`      | Play/pause, speed (0.75x/1x/1.25x), progress indicator; reads the SHARED presentational `audioStore` snapshot directly                                                                                                                                                                                                                                                              |
+| Component          | Source                           | Notes                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ReadingView`      | `components/ReadingView.tsx`     | The reader (Epic 54 / Story 54-3): Back, Show pinyin (Switch), sentences, Show meaning, Play / Pause, Slower, Finish reading. Presentational; loading and error frames inside it. Observes reading POSITION against the viewport.                                                                                                                                                   |
+| `CharacterSheet`   | `components/CharacterSheet.tsx`  | The character sheet of the reader (Epic 54 / Story 54-4): one character in the shared `Sheet`, "From <word>", the parts (a radical part links to `/library/radicals`), Play and Save. Save uses the one-character word lookup; no row gives "No card for this character yet". Parts come from `useCharacterDecomposition`.                                                          |
+| `SentenceDisplay`  | `components/SentenceDisplay.tsx` | One sentence: every word a button at least 44px high (`--sp-control-height`) that opens the word sheet; punctuation stays with the word before it; pinyin and translation lines controlled by the page; the playing sentence is highlighted.                                                                                                                                        |
+| `useFinishPassage` | `hooks/useFinishPassage.ts`      | "Finish reading": the only action that marks a text finished (`POST /v1/readers/sessions/:id/complete`, signed-in only). A failed save keeps the reader in place.                                                                                                                                                                                                                   |
+| `ReadList`         | `components/ReadList.tsx`        | The read list at `/read` (Epic 54 / 54-2): HSK 1-6 chips, text cards (signed-in: "Title · N% known", guest: title, finished: "Title · Read"), loading, error (offline copy), and empty-level states with "Show an easier level"; props only                                                                                                                                         |
+| `TypingDrill`      | `components/TypingDrill.tsx`     | The typing drill at `/read/typing` (Epic 54 / 54-5): one Hanzi word, Pinyin field, Show answer (pinyin, then meaning), Next (hidden on the last word), Back and Done; loading, error and no-words states; props only                                                                                                                                                                |
+| `useTypingDrill`   | `hooks/useTypingDrill.ts`        | Drill state and reads (Epic 54 / 54-5): the level words from GET passages and GET passages/:id, the meaning from GET words/:glyph on first reveal only; no write                                                                                                                                                                                                                    |
+| `PivotReadiness`   | `components/PivotReadiness.tsx`  | Readiness diagnostic on `/library/foundations/reference` (Epic 40 / Story 40-7). Container over `usePivotStatus`, rendering the presentational `PivotReadinessView` (Storybook surface). One sentence from pivot-status, Empty when the ratio is null, never a score. A failed refresh shows the last known status with a neutral notice; only a browser-offline state says offline |
+| `usePivotStatus`   | `hooks/usePivotStatus.ts`        | Pivot status from `GET /v1/progression/pivot-status` (Epic 40 / Story 40-6). States `idle`/`loading`/`ready`/`error`; only `ready` reports `pivoted` or the preview. Acknowledgment is a POST followed by a status refresh; a failed acknowledgment is `acknowledgeFailed`, separate from the status state                                                                          |
 
 ## Audio Flow (shared AudioManager + Behavior Contract)
 
@@ -65,13 +63,14 @@ TTS is **on-demand**, not batch pre-generated (Tier-1 GCS batch pre-gen is NOT i
 
 | Service                  | Source                               | Purpose                                                                  |
 | ------------------------ | ------------------------------------ | ------------------------------------------------------------------------ |
-| `passageService`         | `services/passageService.ts`         | `fetchPassages()`, `fetchPassage(id)`, `fetchPassageAudio(id)`           |
+| `passageService`         | `services/passageService.ts`         | `fetchPassages()`, `fetchPassageDetail(id)`, `fetchPassageAudio(id)`     |
 | `readingProgressService` | `services/readingProgressService.ts` | Sessions (GET/PUT), `completePassage`, bookmarks (list/add/remove/check) |
 
 ## Data Flow
 
 ```
-ReaderLibrary / ReadingView (ReadersPage)
+ReadListPage → useReadList → ReadList (/read)
+ReadersPage → ReadingView (/read/:passageId); WordSheet (features/session) for a tapped word; CharacterSheet for one character of it (Epic 54 / Story 54-4)
   ├── passageService.fetchPassages()  → GET /v1/readers/passages (optionalAuth; guests see 6 demos)
   ├── passageService.fetchPassage(id) → GET /v1/readers/passages/:id (pre-segmented sentences)
   ├── buildPassageAudioBehavior → useAudioManager({ behavior }) → shared AudioManager (pure transport)
@@ -84,7 +83,7 @@ ReaderLibrary / ReadingView (ReadersPage)
   │                                    POST /v1/readers/sessions/:passageId/complete
   │                                    GET|POST /v1/readers/bookmarks
   │                                    GET|DELETE /v1/readers/bookmarks/by-passage/:passageId
-  └── openHub(entityRef)              → shared/hub-entry → LexicalHub (word→character→radical)
+  └── useFinishPassage                → POST /v1/readers/sessions/:passageId/complete (signed-in only)
 ```
 
 Reading progress: Zustand (`readingStore`) updates immediately → debounced (2s) backend sync → `beforeunload`/unmount final save. Guest state is ephemeral (in-memory only), except the coachmark dismissal, which persists for guests too (Story 39-5).
@@ -92,6 +91,6 @@ Reading progress: Zustand (`readingStore`) updates immediately → debounced (2s
 ## Dependencies
 
 - `@mandarin/shared-constants` — `ROUTE_PATTERNS.readers*` route patterns
-- `shared/hub-entry` — `openHub()` for inline word lookup (LexicalHub)
-- `shared/components` — `ErrorScreen`, `LoadingScreen`, `FilterChip`, shared `Button`, etc.
+- No dependency on `features/session`. The page (`pages/learn/readers/ReadersPage.tsx`) imports `WordSheet` from `features/session` for a tapped word and wires it to the reader; the Explain slot rides in it, and the character buttons are an optional `onOpenCharacter` the reader passes
+- `@coji831/spine-react` — `Button`, `Alert`, `Box`, `Switch` imported at the call site
 - Phase: sequencing metadata only — the readers route is **not** phase-gated (guests at Phase 1 render it like any other learner)

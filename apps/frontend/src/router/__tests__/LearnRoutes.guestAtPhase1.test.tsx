@@ -36,8 +36,8 @@ vi.mock("../../pages/learn/phonetic-clusters/PhoneticClustersPage", () => ({
   PhoneticClustersPage: () => <div>PhoneticClustersPage page</div>,
 }));
 
-vi.mock("../../features/readers", () => ({
-  ReadersPage: () => <div>ReadersPage page</div>,
+vi.mock("../../pages/learn/readers/ReadListPage", () => ({
+  ReadListPage: () => <div>ReadListPage page</div>,
 }));
 
 const PHASE_GATE_URL = "http://localhost:3001/api/v1/progression/phase-gate";
@@ -47,7 +47,7 @@ const ROUTES = [
   { path: "/library/foundations", page: FOUNDATIONS_PAGE },
   { path: "/library/radicals", page: "RadicalsPage page" },
   { path: "/library/sounds", page: "PhoneticClustersPage page" },
-  { path: "/read", page: "ReadersPage page" },
+  { path: "/read", page: "ReadListPage page" },
 ];
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));

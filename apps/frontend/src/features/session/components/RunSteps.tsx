@@ -8,14 +8,13 @@ import { useState, type ReactNode } from "react";
 import { Alert } from "@coji831/spine-react";
 import type { SessionRunItem } from "@mandarin/shared-types";
 import { Button } from "shared/components";
-import { SentenceDisplay } from "../../readers";
-import type { SentenceData } from "../../readers/components/SentenceDisplay";
-import { PLAYBACK_SPEEDS } from "../../readers/constants";
+import { useAudioStore } from "shared/store";
+import { PLAYBACK_SPEEDS, SentenceDisplay, type SentenceData } from "features/readers";
 import type { Rating } from "../../review/types";
 import { RUN_COPY } from "../constants/runCopy";
 import { readPinyin, toneNames } from "../utils/pinyinMarks";
 import { missTip } from "../utils/missTip";
-import { useRunAudio } from "../hooks/useRunAudio";
+import { useRunAudio } from "shared/hooks";
 import type { RatingStatus } from "../hooks/useSessionRun";
 import type { RunPassage } from "../services/runService";
 import { WordSheet } from "./WordSheet";
@@ -117,8 +116,9 @@ export function MissBody({ item, saved }: { item: SessionRunItem; saved: boolean
 }
 
 /**
- * The read step shows the first library passage (stub: replaced by epic 54, which owns the passage source). "Show
- * meaning" reveals the sentence pinyin, since the passage has no sentence translation (stub: replaced by epic 54).
+ * The read step shows the run's text (Epic 54 / Story 54-6): its first sentence, the learner's share of known words, and
+ * "Show meaning", which reveals the sentence's English translation. The translation control is left out when the text
+ * has no translation.
  */
 export function ReadBody({
   passage,
@@ -132,6 +132,7 @@ export function ReadBody({
 }) {
   const [showMeaning, setShowMeaning] = useState(false);
   const [openGlyph, setOpenGlyph] = useState<string | null>(null);
+  const playingIndex = useAudioStore((s) => s.currentIndex);
 
   if (!passage || !passage.sentence) {
     return (
@@ -141,23 +142,32 @@ export function ReadBody({
     );
   }
   const sentence: SentenceData = passage.sentence;
-  const knownPercent =
-    passage.knownWordRatio === null ? null : Math.round(passage.knownWordRatio * 100);
+  const knownPercent = passage.knownShare === null ? null : Math.round(passage.knownShare * 100);
 
   return (
     <section className="flex-col gap-sm">
       {knownPercent === null ? null : (
         <p className="font-sm text-secondary m-0">{`${knownPercent}% ${RUN_COPY.wordsKnownSuffix}`}</p>
       )}
-      <SentenceDisplay sentence={sentence} onPopoverOpen={(glyph) => setOpenGlyph(glyph)} />
-      <Button
-        variant="secondary"
-        aria-expanded={showMeaning}
-        onClick={() => setShowMeaning((open) => !open)}
-      >
-        {RUN_COPY.showMeaning}
-      </Button>
-      {showMeaning ? <p className="font-sm text-secondary m-0">{sentence.pinyin ?? ""}</p> : null}
+      <SentenceDisplay
+        sentence={sentence}
+        isActive={playingIndex === sentence.index}
+        showPinyin={false}
+        showMeaning={false}
+        onWordOpen={(glyph) => setOpenGlyph(glyph)}
+      />
+      {passage.translation === null ? null : (
+        <>
+          <Button
+            variant="secondary"
+            aria-expanded={showMeaning}
+            onClick={() => setShowMeaning((open) => !open)}
+          >
+            {RUN_COPY.showMeaning}
+          </Button>
+          {showMeaning ? <p className="font-sm text-secondary m-0">{passage.translation}</p> : null}
+        </>
+      )}
       {rated !== null && rated !== "sending" ? (
         <p className="font-sm text-secondary m-0">{RUN_COPY.answerSaved}</p>
       ) : null}

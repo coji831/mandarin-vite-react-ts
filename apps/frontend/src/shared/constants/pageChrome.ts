@@ -97,7 +97,6 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/start", exact: true, archetype: "wizard" }, // StartPage (Epic 52 / 52-2)
   { path: "/start/tone", exact: true, archetype: "wizard" }, // ToneGatePage: listening practice (Epic 52 52-3)
   { path: "/read", exact: true, archetype: "overview" }, // ReadersPage (the list)
-  { path: "/read/made-for-you", exact: true, archetype: "detail" }, // MadeForYouPage (Epic 44 44-07)
   { path: "/read/", archetype: "detail" }, // ReaderPage (a reading session is Focus)
   { path: "/speak", exact: true, archetype: "detail" }, // SpeakingPage (Epic 31 31-7)
   { path: "/speak/prompt", exact: true, archetype: "detail" }, // SpeakingPromptPage (Epic 37 37-6)

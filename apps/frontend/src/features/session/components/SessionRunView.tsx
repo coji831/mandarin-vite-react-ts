@@ -43,7 +43,7 @@ export function SessionRunView() {
   // A held rating ends the sign-in and wins over the load state: the sign-out reloads the run as a guest, and that
   // reload can fail or be pending while the expired screen must show (51-9).
   if (run.sessionExpired) {
-    return <SignInEndedView writes={run.writes} />;
+    return <SignInEndedView shape={run.shape} />;
   }
   if (run.loadStatus !== "ready") {
     return (
@@ -75,7 +75,7 @@ export function SessionRunView() {
   if (run.ratingStatus === "kept" && run.ratedItem) {
     return (
       <RunFrame
-        writes={run.writes}
+        shape={run.shape}
         step="answer"
         main={{ label: RUN_COPY.tryAgain, onClick: run.retryRating }}
       >
@@ -88,7 +88,7 @@ export function SessionRunView() {
 
   const frame = frameFor(run);
   return (
-    <RunFrame writes={run.writes} {...frame.props}>
+    <RunFrame shape={run.shape} {...frame.props}>
       {frame.body}
     </RunFrame>
   );

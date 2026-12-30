@@ -35,8 +35,10 @@ export type WordApiResponse = {
 export type SentenceApiResponse = {
   index: number;
   text: string;
-  /** Absent (not empty) in `clean_hanzi`. */
+  /** Sentence pinyin; present in every mode (Epic 54 / Story 54-3). */
   pinyin?: string;
+  /** English translation; null when the passage has none (Epic 54 / Story 54-1). */
+  translation?: string | null;
   words: WordApiResponse[];
 };
 
@@ -52,6 +54,22 @@ export type WordLookupResponse = {
   toneNumbers: number[];
   gloss: string | null;
   saveDimension: SkillDimension | null;
+};
+
+/**
+ * One item of GET /v1/readers/passages?hskLevel= (Epic 54 / Story 54-2). `knownShare` is
+ * the 0-1 share of Hanzi word tokens the caller knows (studied words only), `null` for a
+ * guest. `completed` is true once the caller finished the text.
+ */
+export type PassageSummary = {
+  id: string;
+  title: string;
+  hskLevel: number;
+  wordCount?: number;
+  /** The stored 0-1 ratio from generation time. Not a learner measure; see `knownShare`. */
+  knownWordRatio?: number;
+  knownShare: number | null;
+  completed: boolean;
 };
 
 /** Raw response body for GET /v1/readers/passages/:id (inner data shape). */
@@ -119,4 +137,21 @@ export type CharacterHomophonesResponse = {
 /** Response body for POST /v1/study/typing/verify (Epic 40 / Story 40-3, unwrapped). */
 export type TypingVerifyResponse = {
   is_correct: boolean;
+};
+
+/**
+ * One part of GET /v1/characters/:glyph/decomposition (Epic 54 / Story 54-4). `isRadical` is
+ * true when the part is a curated Kangxi radical; such a part links to the radical library.
+ */
+export type CharacterComponentApiResponse = {
+  glyph: string;
+  type: string;
+  meaning: string | null;
+  isRadical: boolean;
+};
+
+/** Response body for GET /v1/characters/:glyph/decomposition (unwrapped from `data`). */
+export type CharacterDecompositionResponse = {
+  glyph: string;
+  components: CharacterComponentApiResponse[];
 };

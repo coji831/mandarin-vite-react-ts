@@ -149,6 +149,7 @@ describe("ReadersService.saveWord (Epic 39 / Story 39-3 save path)", () => {
     mockLearnerTrack = { getTrack: vi.fn(async () => null) };
 
     mockSegmenterService = {
+      init: vi.fn(async () => {}),
       segment: vi.fn(() => []),
       getHskProfile: vi.fn(async () => ({
         distribution: {},

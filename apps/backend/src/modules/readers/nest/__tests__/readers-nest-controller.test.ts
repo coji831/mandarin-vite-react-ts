@@ -84,6 +84,7 @@ describe("ReadersNestController", () => {
         index: 0,
         text: "你好。",
         pinyin: "nǐ hǎo",
+        translation: "Hello.",
         words: [{ glyph: "你好", wordId: "w1", hskLevel: 2, pinyin: "nǐhǎo", isKnown: false }],
       },
     ],
@@ -482,6 +483,8 @@ describe("ReadersNestController", () => {
       // raw `content` is stripped by formatPassageResponse
       expect((result.data as unknown as Record<string, unknown>).content).toBeUndefined();
       expect(result.data.sentences).toEqual(mockPassageResult.enrichedSentences);
+      // Epic 54 / Story 54-1: each sentence keeps its translation on the wire.
+      expect(result.data.sentences[0].translation).toBe("Hello.");
       expect(result.data.segments).toEqual(mockPassageResult.segments);
       expect(result.data.hskProfile).toEqual(mockPassageResult.hskProfile);
     });

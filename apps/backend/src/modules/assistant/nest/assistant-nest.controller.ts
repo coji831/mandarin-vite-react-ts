@@ -33,6 +33,7 @@ import {
   Inject,
   InternalServerErrorException,
   Post,
+  Query,
   Req,
   ServiceUnavailableException,
   UnauthorizedException,
@@ -62,6 +63,7 @@ import { AssistantFeedbackService } from "../services/AssistantFeedbackService.j
 import { GenerateContentService } from "../services/GenerateContentService.js";
 import { DailyPlanService } from "../services/DailyPlanService.js";
 import { DailyStepListService } from "../services/DailyStepListService.js";
+import { parseDailyStepTzOffset } from "../types/daily-step-list.js";
 import { ExplainGenerationError } from "../types/explain.js";
 import { FEEDBACK_EXPLAIN_ID_MAX_LENGTH, FEEDBACK_NOTE_MAX_LENGTH } from "../types/feedback.js";
 import {
@@ -387,9 +389,22 @@ export class AssistantNestController {
    */
   @Get("daily-steps")
   @UseGuards(OptionalAuthGuard)
-  async dailyStepList(@Req() req: Request): Promise<DailyStepListEnvelope> {
+  async dailyStepList(
+    @Query("tzOffsetMinutes") rawOffset: unknown,
+    @Req() req: Request,
+  ): Promise<DailyStepListEnvelope> {
+    const tzOffsetMinutes = parseDailyStepTzOffset(rawOffset);
+    if (tzOffsetMinutes === null) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Failed to validate daily step list: tzOffsetMinutes must be -840 to 840",
+      });
+    }
     try {
-      const data = await this.dailyStepListService.getStepList(buildAIUsageContext(req));
+      const data = await this.dailyStepListService.getStepList(
+        buildAIUsageContext(req),
+        tzOffsetMinutes,
+      );
       return { success: true, data };
     } catch (err) {
       if (err instanceof HttpException) {

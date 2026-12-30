@@ -13,6 +13,3 @@
 }
 
 /* The read step has its own "Play" at the bottom, so the shared sentence's button is not drawn here. */
-.run-frame .sentence-display__play-btn {
-  display: none;
-}

@@ -40,6 +40,7 @@ The story's AC is true against the code, the Tier 1 gates pass (`quality-gates`)
 **"commit allowed"** — an ambiguous "go ahead" is not permission. Then make the one commit.
 
 Before the last handoff: walk client-server changes on a real backend as each user kind; run `check`, `lint`,
-`format:check`, backend `test:integration` and, for screen changes, `e2e:screens`. Report any not run.
+`format:check`, and tests scoped to the change (`test:changed:*`, `SCREEN=`; full suites at epic close).
+Report any not run.
 
 Hand off to the next story, or to `epic-close` when this was the epic's last.

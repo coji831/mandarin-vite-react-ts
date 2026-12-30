@@ -12,45 +12,37 @@
  *   now builds the passage `AudioBehavior` contract (buildPassageAudioBehavior).
  */
 export {
-  PassageCard,
-  ReaderLibrary,
+  ReadList,
   SentenceDisplay,
   ReadingView,
-  WordPopover,
-  AudioControlBar,
-  PivotPreviewPanel,
-  ImeDrill,
   PivotReadiness,
+  CharacterSheet,
+  TypingDrill,
 } from "./components";
 export type {
-  PivotPreviewPanelProps,
-  PassageCardProps,
-  ReaderLibraryProps,
-  PassageSummary,
+  ReadListProps,
   SentenceDisplayProps,
   ReadingViewProps,
-  ReadingSurface,
   PassageDetail,
-  AudioControlBarProps,
 } from "./components";
-
-// Page component — imported directly, not through components barrel
-export { ReadersPage } from "../../pages/learn/readers/ReadersPage";
 
 // Hooks
 export {
   usePassages,
   usePassageDetail,
-  useGeneratePassage,
   useAutoSaveProgress,
   useRecommendations,
   RECOMMENDATION_LIMIT,
+  useFinishPassage,
   usePivotStatus,
-  useImeDrill,
   useWordLookup,
+  useSaveWord,
+  useRecordReveal,
+  useReadList,
+  useCharacterDecomposition,
+  useTypingDrill,
 } from "./hooks";
-export { pickDrillGlyph } from "./utils/imeDrill";
-export type { UsePivotStatusResult, UseImeDrillResult } from "./hooks";
+export type { UseWordLookupResult, UseSaveWordResult } from "./hooks";
 
 // Audio (Phase 0: readers-owned passage resolver — shared/audio stays feature-free)
 export * from "./audio";
@@ -64,23 +56,28 @@ export {
   useReadingStore,
   useRecommendationDismissStore,
   RECOMMENDATION_DISMISS_STORAGE_KEY,
+  useReadLevelStore,
+  READ_LEVEL_STORAGE_KEY,
 } from "./stores";
+export { READ_LEVELS, DEFAULT_READ_LEVEL, orderReadList, readListDetail } from "./utils/readList";
+export { pickTypingWords, TYPING_WORD_LIMIT } from "./utils/typingDrill";
+export type { TypingWord } from "./utils/typingDrill";
 export type { ReadersMode } from "./stores";
 
 // Services
-export {
-  fetchPassages,
-  fetchPassageDetail,
-  generatePassage,
-  fetchPassageAudio,
-} from "./services/passageService";
+export { fetchPassages, fetchPassageDetail, fetchPassageAudio } from "./services/passageService";
+export { fetchCharacterDecomposition } from "./services/characterDecompositionService";
+export { fetchWordLookup } from "./services/wordLookupService";
 export { readingProgressService } from "./services/readingProgressService";
 
 // Types
 export type { SentenceData } from "./components";
 export type {
+  PassageSummary,
   AudioSource,
   SentenceAudioResult,
   SentenceAudioMap,
   PassageAudioResponse,
 } from "./types";
+export type { PassageDetailApiResponse, WordLookupResponse } from "./types/api";
+export type { WordSource } from "./types";

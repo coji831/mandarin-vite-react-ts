@@ -515,7 +515,7 @@ const OPTIONAL_USER_ID_SIGNATURES: OptionalUserIdRow[] = [
     declares: "userId?: string",
     disposition:
       "guest-safe-no-user-scope:src/modules/readers/services/ReadersService.ts#listPassages",
-    evidence: "const passages = await this.repository.findPassages(hskLevel, userId);",
+    evidence: "const visible = await this.repository.findPassages(hskLevel, userId);",
   },
   {
     // The visibility predicate (identity fix, Epic 39): shared rows only without a userId,

@@ -55,14 +55,14 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2026-12-29 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2026-12-30 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
 Generated full tree — every tracked leaf (purpose · status · link), nested layer → small branch. `review` = stale > 6 weeks (machine override); scanned .md leaves must carry YAML front-matter (purpose/status/last-verified) — absence is a hard `check:system-map` failure; HTML leaves use a `<!-- last-verified: -->` marker.
 
 - [Layer 1 · Product / Business — review · 5 leaves](#layer-1)
-- [Layer 2 · Planning — review · 39 leaves](#layer-2)
+- [Layer 2 · Planning — review · 40 leaves](#layer-2)
 - [Layer 3 · Architecture / Decisions — planned · 8 leaves](#layer-3)
 - [Layer 4 · Design System — review · 10 leaves](#layer-4)
 - [Layer 5 · Docs / Guides — review · 134 leaves](#layer-5)
@@ -88,7 +88,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 
 </details>
 
-<details id="layer-2"><summary>Layer 2 · Planning — review · 39 leaves</summary>
+<details id="layer-2"><summary>Layer 2 · Planning — review · 40 leaves</summary>
 
 #### Planning
 
@@ -134,6 +134,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Epic 51 plan: one Start that runs what is due, under the Today tab | completed | [docs/planning/epics/epic-51.md](planning/epics/epic-51.md) |
 | Epic 52 plan: a first visit that gives value, then a skippable goal and tone check | ratified | [docs/planning/epics/epic-52.md](planning/epics/epic-52.md) |
 | Epic 53 plan: Progress counts what the learner did, and past exams and quizzes are listed | ratified | [docs/planning/epics/epic-53.md](planning/epics/epic-53.md) |
+| Epic 54 plan: reading with tappable words, meanings, word and character sheets, and Pinyin typing | ratified | [docs/planning/epics/epic-54.md](planning/epics/epic-54.md) |
 
 #### Business requirements
 
@@ -186,7 +187,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Shared-component registry — the machine-checked catalog | green | [.github/component-registry.json](../.github/component-registry.json) |
-| Page route→archetype→story consistency ledger — 31/31 conform · 0/31 diverges (0 doc-only) | green | [.github/page-inventory.json](../.github/page-inventory.json) |
+| Page route→archetype→story consistency ledger — 32/32 conform · 0/32 diverges (0 doc-only) | green | [.github/page-inventory.json](../.github/page-inventory.json) |
 
 </details>
 
@@ -395,7 +396,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Design spec for the goal-router wizard (unrouted since Epic 52 story 52-2, previously at /start) — four steps, shared decision matrix, guest local storage + sign-in handoff, read-only loop previews | active | [apps/frontend/src/features/goal-router/docs/design.md](../apps/frontend/src/features/goal-router/docs/design.md) |
 | Quiz feature design spec: layout, strategy architecture, components, tokens and visual acceptance | active | [apps/frontend/src/features/quiz/docs/design.md](../apps/frontend/src/features/quiz/docs/design.md) |
 | Design spec for the radicals browser, trees, and detail views (phase 2/3) | **review** | [apps/frontend/src/features/radicals/docs/design.md](../apps/frontend/src/features/radicals/docs/design.md) |
-| Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | **review** | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
+| Design spec for graded readers — passage library, sentence-by-sentence reading, per-sentence audio, progress autosave | active | [apps/frontend/src/features/readers/docs/design.md](../apps/frontend/src/features/readers/docs/design.md) |
 | Design spec for strategy-pattern SRS review sessions — flip-card practice across content types | active | [apps/frontend/src/features/review/docs/design.md](../apps/frontend/src/features/review/docs/design.md) |
 | Design doc for the simplified / traditional display preference — settings card, identity sync and where conversion applies | active | [apps/frontend/src/features/script-preference/docs/design.md](../apps/frontend/src/features/script-preference/docs/design.md) |
 | Design spec for the telemetry feature: the admin KPI reports page at /admin/telemetry, the KpiReport contract it renders, and its guard, state and export behaviour (Epic 47, Stories 47-9 and 47-10) | active | [apps/frontend/src/features/telemetry/docs/design.md](../apps/frontend/src/features/telemetry/docs/design.md) |
@@ -484,8 +485,8 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 7 | 5 | 21 | 33 | [coverage.md](coverage.md#a1) |
-| A2 Frontend Pages | 31 | 0 | 0 | 31 | [coverage.md](coverage.md#a2) |
+| A1 Frontend Features | 8 | 4 | 21 | 33 | [coverage.md](coverage.md#a1) |
+| A2 Frontend Pages | 32 | 0 | 0 | 32 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 24 | 11 | 1 | 36 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
@@ -503,7 +504,6 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)
 - ⚠️ A1 radicals: review (2026-07-08 > 6 weeks)
-- ⚠️ A1 readers: review (2026-10-29 > 6 weeks)
 - ⚠️ A3 components: review (2026-08-18 > 6 weeks)
 - ⚠️ A10 conventions/api-client: review (2026-08-07 > 6 weeks)
 - ⚠️ A10 conventions/backend: review (2026-09-03 > 6 weeks)

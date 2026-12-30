@@ -30,6 +30,7 @@ interface OpenApiSpec {
     {
       get?: {
         tags?: string[];
+        parameters?: Array<{ name: string }>;
         responses?: Record<string, { content?: Record<string, { schema?: OpenApiSchema }> }>;
       };
     }
@@ -67,10 +68,16 @@ describe("OpenAPI daily step list route (Story 51-2)", () => {
     ]);
   });
 
-  it("closes the step kinds to review_due and new_words", () => {
+  it("closes the step kinds to review_due, new_words and read (Story 54-6)", () => {
     const step = spec.components?.schemas?.DailyStep;
     expect(step?.required).toEqual(["kind", "count", "estimateMinutes"]);
-    expect(step?.properties?.kind?.enum).toEqual(["review_due", "new_words"]);
+    expect(step?.properties?.kind?.enum).toEqual(["review_due", "new_words", "read"]);
+  });
+
+  it("takes the optional tzOffsetMinutes query and answers 400 for a bad one (Story 54-6)", () => {
+    const params = operation?.parameters ?? [];
+    expect(params.map((p) => p.name)).toEqual(["tzOffsetMinutes"]);
+    expect(responseSchema("400")).toEqual({ $ref: "#/components/schemas/ErrorEnvelope" });
   });
 
   it("uses the error envelope on the 500 response", () => {

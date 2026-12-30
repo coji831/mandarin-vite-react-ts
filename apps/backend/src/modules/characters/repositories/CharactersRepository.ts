@@ -118,12 +118,35 @@ export class CharactersRepository {
    */
   async findRadicalsByIds(
     ids: string[],
-  ): Promise<Array<{ id: string; glyph: string; meaning: string }>> {
+  ): Promise<Array<{ id: string; glyph: string; meaning: string; variants: string[] }>> {
     if (ids.length === 0) return [];
-    return prisma.radical.findMany({
+    const rows = await prisma.radical.findMany({
       where: { id: { in: ids } },
-      select: { id: true, glyph: true, meaning: true },
+      select: { id: true, glyph: true, meaning: true, variants: true },
     });
+    // `variants` is a JSON column: keep only the string forms.
+    return rows.map((row) => ({
+      ...row,
+      variants: Array.isArray(row.variants)
+        ? row.variants.filter((form): form is string => typeof form === "string")
+        : [],
+    }));
+  }
+
+  /**
+   * Of the given glyphs, return those that are curated Kangxi radicals (Radical table).
+   * Backs the `isRadical` flag on the decomposition response.
+   *
+   * @param glyphs - Component glyphs to test (e.g. ["口", "马"])
+   * @returns The subset of `glyphs` that are radicals; empty when none are
+   */
+  async findRadicalGlyphs(glyphs: string[]): Promise<string[]> {
+    if (glyphs.length === 0) return [];
+    const rows = await prisma.radical.findMany({
+      where: { glyph: { in: glyphs } },
+      select: { glyph: true },
+    });
+    return rows.map((r) => r.glyph);
   }
 
   /**

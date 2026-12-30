@@ -374,14 +374,14 @@ Rules:
 
 **Policy (A.2/A.3 — precision-minimal refinement, corrected 2026-12-13):** the amber family is **`--shadow-xp-glow` only**, and it is spent on XP-completion celebration (sole read: `ExampleCharCell.css:42`). **Resting elevation is `none`**: the six elevation shadows moved to `none` on 2026-10-24 (`tokens.elevation` above), so there is no neutral shadow family left to assign, and `--shadow-md/lg/sm`, `--shadow-elevated-1..3` and `--surface-border-subtle` are **retired names** recorded in `tools/spine-token-names.json`.
 
-| Surface                                                           | Elevation                                                  | Hairline?       |
-| ----------------------------------------------------------------- | ---------------------------------------------------------- | --------------- |
-| Browse cards (Box `dark`/`card`, quick-access tiles, focal cards) | **none**                                                   | ✅ `--hairline` |
-| Dropdown menu, WordPopover, `box-elevated`, `card-raised`         | **none**                                                   | ✅ `--hairline` |
-| Modal surface, future toasts                                      | **none**                                                   | ✅ `--hairline` |
-| Focus-task surfaces (Review/Quiz task cards)                      | **none** (flat — ADR-004)                                  | ✅ `--hairline` |
-| Hover-lift (`.hover-lift`, `.hover-lift-md`, `.hover-lift-sm`)    | **none** — `translateY(-2px)`, and the rules set no shadow | —               |
-| XP completion (`.progress-fill[100%]`, `ExampleCharCell`)         | amber `--shadow-xp-glow`                                   | —               |
+| Surface                                                                 | Elevation                                                  | Hairline?       |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------- | --------------- |
+| Browse cards (Box `dark`/`card`, quick-access tiles, focal cards)       | **none**                                                   | ✅ `--hairline` |
+| Dropdown menu, WordSheet, CharacterSheet, `box-elevated`, `card-raised` | **none**                                                   | ✅ `--hairline` |
+| Modal surface, future toasts                                            | **none**                                                   | ✅ `--hairline` |
+| Focus-task surfaces (Review/Quiz task cards)                            | **none** (flat — ADR-004)                                  | ✅ `--hairline` |
+| Hover-lift (`.hover-lift`, `.hover-lift-md`, `.hover-lift-sm`)          | **none** — `translateY(-2px)`, and the rules set no shadow | —               |
+| XP completion (`.progress-fill[100%]`, `ExampleCharCell`)               | amber `--shadow-xp-glow`                                   | —               |
 
 The hairline column is `--hairline` for Mandarin's own CSS (`globals.css`) and `--sp-hairline` inside spine's components; both are the same role, and `.border-surface-subtle` emits the former.
 
@@ -471,19 +471,18 @@ Two inline token styles are used in **exactly one feature** each. Per the
 SHARED-ONLY-IF-CROSS-FEATURE rule they stay local (no shared component), but are
 documented here as known patterns:
 
-### Bookmark ★ / ☆ (readers library only)
+### Bookmark ★ / ☆ (retired with the readers library)
 
-`PassageCard.tsx` — bookmarked state renders `★` with `.text-warning`; the
-add-bookmark affordance renders `☆` with `.text-tertiary op-50 hover-op-100`.
-Semantics: toggle indicator, not a shared "star badge". The Radicals feature's `★`
-is a different semantic (recommended / mastered marker) and is not reused.
+Epic 54 / Story 54-2 removed the library grid (`PassageCard`) that drew the bookmark
+star. The read list (`ReadList`) shows a text's title, share and "Read" only. The
+Radicals feature's `★` is a different semantic and was never shared with readers.
 
-### Completion ✓ (readers library only)
+### Completion (readers read list)
 
-`PassageCard.tsx` — completed passages render `✓` with `.text-success` and
-`aria-label="Completed"`. Other features' `text-success` (quiz pass/fail,
-review results, foundations correct-answer) are conditional correctness states,
-not the library completion indicator — not reused.
+The read list says "Read" after a text's title when the learner finished it (Epic 54 /
+Story 54-2). This is text, not a `✓` glyph, so no icon token is involved. Other
+features' `text-success` (quiz pass/fail, review results, foundations correct-answer)
+are conditional correctness states and are not reused here.
 
 If a second feature ever needs a bookmark-star or completion-check indicator,
 promote it to a shared `Badge`/icon variant at that time (update registry +

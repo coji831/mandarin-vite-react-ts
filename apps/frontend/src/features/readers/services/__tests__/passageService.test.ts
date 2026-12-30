@@ -5,12 +5,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import {
-  fetchPassages,
-  fetchPassageDetail,
-  generatePassage,
-  fetchPassageAudio,
-} from "../passageService";
+import { fetchPassages, fetchPassageDetail, fetchPassageAudio } from "../passageService";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
@@ -114,44 +109,6 @@ describe("passageService", () => {
       mockGet.mockRejectedValue(new Error("Network error"));
 
       await expect(fetchPassageDetail("p1")).rejects.toThrow("Network error");
-    });
-  });
-
-  describe("generatePassage", () => {
-    it("generates a passage with no HSK level", async () => {
-      mockPost.mockResolvedValue({ data: { data: { id: "new-id" } } });
-
-      const result = await generatePassage();
-
-      expect(result).toEqual({ id: "new-id" });
-      expect(mockPost).toHaveBeenCalledWith("/v1/readers/generate", {}, { timeout: 30000 });
-    });
-
-    it("generates a passage with HSK level", async () => {
-      mockPost.mockResolvedValue({ data: { data: { id: "new-id" } } });
-
-      const result = await generatePassage(3);
-
-      expect(result).toEqual({ id: "new-id" });
-      expect(mockPost).toHaveBeenCalledWith(
-        "/v1/readers/generate",
-        { hskLevel: 3 },
-        { timeout: 30000 },
-      );
-    });
-
-    it("falls back to response.data when data wrapper missing", async () => {
-      mockPost.mockResolvedValue({ data: { id: "new-id" } });
-
-      const result = await generatePassage();
-
-      expect(result).toEqual({ id: "new-id" });
-    });
-
-    it("throws on network error", async () => {
-      mockPost.mockRejectedValue(new Error("Generation failed"));
-
-      await expect(generatePassage()).rejects.toThrow("Generation failed");
     });
   });
 

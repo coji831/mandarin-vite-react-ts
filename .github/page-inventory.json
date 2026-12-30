@@ -54,7 +54,7 @@
     },
     {
       "route": "/read",
-      "component": "ReadersPage",
+      "component": "ReadListPage",
       "archetype": "list",
       "mode": "browse",
       "chrome": {
@@ -66,6 +66,40 @@
         "measure": "list",
         "gutter": "default",
         "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/read/:passageId",
+      "component": "ReadersPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": null
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/read/typing",
+      "component": "TypingPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": null
       },
       "status": "conforms"
     },
@@ -438,23 +472,6 @@
       "anatomy": {
         "shell": "PageShell",
         "measure": "reports",
-        "gutter": "default",
-        "header": "PageHeader"
-      },
-      "status": "conforms"
-    },
-    {
-      "route": "/read/made-for-you",
-      "component": "MadeForYouPage",
-      "archetype": "detail",
-      "mode": "focus",
-      "chrome": {
-        "rail": "collapsed",
-        "topbar": "recessed"
-      },
-      "anatomy": {
-        "shell": "PageShell",
-        "measure": "detail",
         "gutter": "default",
         "header": "PageHeader"
       },

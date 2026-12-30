@@ -158,12 +158,20 @@ describe.skipIf(!db.available)(
         })),
       });
 
-      // Fixture passage at level 1 with `lastAccessedAt: null` so
-      // `selectPassageForGate(1)` selects it ahead of the seeded passages.
+      // Fixture passage at level 1 with `lastAccessedAt: null`. `selectPassageForGate`
+      // sorts never-accessed passages first and breaks that tie by `passageIndex` asc
+      // (ReadersRepository.findPassages). A seeded level-1 passage with a null
+      // `lastAccessedAt` therefore beats a fixture on a high index, so the fixture takes
+      // the lowest level-1 index (below every seeded row, free under the
+      // `(hskLevel, passageIndex)` unique key) and is selected whatever the seed's access state.
+      const lowestLevelOne = await prisma.passage.aggregate({
+        where: { hskLevel: 1 },
+        _min: { passageIndex: true },
+      });
       const fixture = await prisma.passage.create({
         data: {
           hskLevel: 1,
-          passageIndex: 900_000 + Math.floor(Math.random() * 100_000),
+          passageIndex: (lowestLevelOne._min.passageIndex ?? 1) - 1,
           title: `${FIXTURE_TITLE_PREFIX} ${runId}`,
           content: {
             sentences: FIXTURE_SENTENCES.map((text, index) => ({ index, text })),

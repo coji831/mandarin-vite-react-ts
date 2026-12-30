@@ -37,7 +37,7 @@ import {
   library_idioms,
   library_radicals,
   library_sounds,
-  read_made_for_you,
+  read_typing,
   read_page,
   speak_page,
   speak_prompt,
@@ -62,10 +62,11 @@ import { ToneGatePage } from "../pages/learn/tone-gate/ToneGatePage";
 import { WritingPracticePage } from "../pages/learn/writing-practice/WritingPracticePage";
 import { SpeakingPage } from "../pages/learn/speaking/SpeakingPage";
 import { SpeakingPromptPage } from "../pages/learn/speaking-prompt/SpeakingPromptPage";
-import { ReadersPage } from "../features/readers";
+import { ReadersPage } from "../pages/learn/readers/ReadersPage";
 import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTransitionPage";
 import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
-import { MadeForYouPage } from "../pages/learn/made-for-you/MadeForYouPage";
+import { ReadListPage } from "../pages/learn/readers/ReadListPage";
+import { TypingPage } from "../pages/learn/readers/TypingPage";
 import { ExamPrepPage } from "../pages/learn/exam-prep/ExamPrepPage";
 import { ExamMockPage } from "../pages/learn/exam-prep/ExamMockPage";
 import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
@@ -101,7 +102,9 @@ export const learnRoutes = (
     <Route path={library_radicals} element={<RadicalsPage />} />
     <Route path={library_grammar} element={<GrammarPage />} />
     <Route path={library_sounds} element={<PhoneticClustersPage />} />
-    <Route path={read_page} element={<ReadersPage />} />
+    <Route path={read_page} element={<ReadListPage />} />
+    {/* Pinyin typing drill (Epic 54 / Story 54-5): reads only, nothing typed is stored. */}
+    <Route path={read_typing} element={<TypingPage />} />
     {/* One reading session = one addressable surface (detail / Focus). */}
     <Route path={`${read_page}/:passageId`} element={<ReadersPage />} />
     <Route path={library_idioms} element={<ChengyuPage />} />
@@ -109,8 +112,6 @@ export const learnRoutes = (
     <Route path={hsk_bridge} element={<BridgeTransitionPage />} />
     {/* Assistant conversation panel (Epic 43 Story 43-08) — unguarded; guests are quota-capped server-side. */}
     <Route path={assistant_page} element={<AssistantPage />} />
-    {/* Made-for-You lesson (Epic 44 Story 44-07): unguarded; guests are quota-capped server-side. */}
-    <Route path={read_made_for_you} element={<MadeForYouPage />} />
     {/* HSK exam prep (Epic 46 Story 46-7): picker, timed mock, results; unguarded, guests score session-locally. */}
     <Route path={hsk_page} element={<ExamPrepPage />} />
     <Route path={test_mock} element={<ExamMockPage />} />

@@ -25,7 +25,7 @@ const test_results = "/test/results";
 
 // Read tab
 const read_page = "/read";
-const read_made_for_you = "/read/made-for-you";
+const read_typing = "/read/typing";
 
 // Speak tab
 const speak_page = "/speak";
@@ -77,7 +77,7 @@ export {
   test_mock,
   test_results,
   read_page,
-  read_made_for_you,
+  read_typing,
   speak_page,
   speak_prompt,
   hsk_page,

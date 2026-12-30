@@ -16,7 +16,7 @@ import { CacheService } from "../../../shared/infrastructure/cache/CacheService.
 import { ReviewRepository } from "../../review/index.js";
 import { ActivityStudyReads } from "../../activity/index.js";
 import { ExamAttemptTimeReader } from "../../exam-prep/index.js";
-import { ReadingSessionTimeReader } from "../../readers/index.js";
+import { ReadersRepository, ReadingSessionTimeReader } from "../../readers/index.js";
 import { StudyActivityReader } from "../../progress/index.js";
 import {
   AiModule,
@@ -266,6 +266,7 @@ import { NudgePreferenceNestController } from "./nudge-preference-nest.controlle
           reviews,
           wordPool,
           studiedSet,
+          readers: new ReadersRepository(),
           studyActivity: new StudyActivityReader({
             events: new ActivityStudyReads(),
             exams: new ExamAttemptTimeReader(),

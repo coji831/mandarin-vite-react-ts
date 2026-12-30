@@ -79,7 +79,7 @@ import {
 import type {
   PassageResponseData,
   PassageReadModel,
-  PassageRecord,
+  PassageListItem,
   PassageRecommendation,
   WordLookupData,
   WordSaveData,
@@ -138,7 +138,7 @@ export class ReadersNestController {
   async listPassages(
     @Query("hskLevel") rawLevel: unknown,
     @Req() req: Request,
-  ): Promise<{ data: PassageRecord[] }> {
+  ): Promise<{ data: PassageListItem[] }> {
     const hskLevel = rawLevel !== undefined ? Number(rawLevel) : undefined;
     const userId = req.userId;
 
