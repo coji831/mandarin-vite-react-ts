@@ -50,4 +50,5 @@ Node v26.15.1 (the repo engines field names Node 24; these runs used 26).
 **Status:** completed.
 
 - Commits: c5ee1994
+- Page header: the frame's Back and "Type the Pinyin" row is rendered by `TypingDrill` in every state, so `TypingPage` renders no `PageHeader`; a second `h1` would break the `PageHeader` contract. The page-inventory entry for `/read/typing` records `header: null` for this reason.
 - Not done / limitations: the reveal shows pinyin from the text and the meaning from the word lookup, and a failed or missing lookup omits the meaning. Spine-react has no `TextInput`, so the Pinyin field is spine `FormField` with `Input`. "Show answer" is a toggle (`aria-expanded`) where the frame shows a disclosure.

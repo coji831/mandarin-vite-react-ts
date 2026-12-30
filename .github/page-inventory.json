@@ -82,7 +82,7 @@
         "shell": "PageShell",
         "measure": "detail",
         "gutter": "default",
-        "header": "PageHeader"
+        "header": null
       },
       "status": "conforms"
     },
@@ -99,7 +99,7 @@
         "shell": "PageShell",
         "measure": "detail",
         "gutter": "default",
-        "header": "PageHeader"
+        "header": null
       },
       "status": "conforms"
     },
