@@ -3,6 +3,11 @@ import { afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
 
+// Only Node 24 is supported (.nvmrc). On Node 26 hundreds of frontend tests fail for no code reason.
+if (!process.versions.node.startsWith("24.")) {
+  throw new Error(`Tests need Node 24, this is ${process.version}. See .nvmrc.`);
+}
+
 // Node 24 + jsdom realm alignment: jsdom injects its own Blob/File/FormData while the
 // test runtime's Request/Response (undici) is Node-native. A FormData holding a jsdom
 // Blob/File fails undici's multipart parser on POST (the scoring seam tests). Align all
