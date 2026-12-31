@@ -574,14 +574,14 @@ const DUE_ITEMS = [
 const PROGRESS_SUMMARY = {
   level: 1,
   words: { total: 300, read: 180, hear: null, say: null },
-  characters: { total: 72, write: 20 },
+  characters: { total: 74, write: 20 },
   week: { days: 5, reviews: 48 },
   hasActivity: true,
 };
 const PROGRESS_EMPTY = {
   level: 1,
   words: { total: 300, read: 0, hear: null, say: null },
-  characters: { total: 72, write: 0 },
+  characters: { total: 74, write: 0 },
   week: { days: 0, reviews: 0 },
   hasActivity: false,
 };
