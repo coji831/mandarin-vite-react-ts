@@ -40,3 +40,5 @@ export { useContentBrowser } from "./useContentBrowser";
 export type { UseContentBrowserOptions } from "./useContentBrowser";
 export { useDebouncedSearchInput } from "./useDebouncedSearchInput";
 export type { UseDebouncedSearchInputResult } from "./useDebouncedSearchInput";
+export { useAppLayoutState, SIDEBAR_COLLAPSE_KEY } from "./useAppLayoutState";
+export type { UseAppLayoutStateOptions } from "./useAppLayoutState";
