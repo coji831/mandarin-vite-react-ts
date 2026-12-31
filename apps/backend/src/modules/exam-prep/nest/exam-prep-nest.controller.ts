@@ -3,12 +3,13 @@
  * @description NestJS controller for HSK mock exams (Epic 46 / Story 46-4).
  *
  * Routes (ROUTE_PATTERNS):
- *   - `examPrepMockStart`  — `POST /v1/exam-prep/mocks/start` `{ level, part, seed? }`; public, stateless.
- *   - `examPrepMockSubmit` — `POST /v1/exam-prep/mocks/submit` `{ level, part, seed, answers }`;
+ *   - `examPrepMockStart`  — `POST /v1/exam-prep/mocks/start` `{ level, seed? }`; the whole mock (40 items,
+ *     20 listening and 20 reading, one 1200-second limit); public, stateless.
+ *   - `examPrepMockSubmit` — `POST /v1/exam-prep/mocks/submit` `{ level, seed, answers }`; scores all 40 together;
  *     `OptionalAuthGuard`: a registered user's score is persisted (Story 46-5), a guest's is returned
  *     and nothing is written. A failed write still returns the score with `persistence.retryable`.
  *   - `examPrepAttempts`   — `GET /v1/exam-prep/attempts`; `RequireAuthGuard` (guest 401), the user's history.
- *   - `examPrepSummaries`  — `POST /v1/exam-prep/summaries` `{ level, part, seed, answers }`; `OptionalAuthGuard`:
+ *   - `examPrepSummaries`  — `POST /v1/exam-prep/summaries` `{ level, seed, answers }`; `OptionalAuthGuard`:
  *     a user gets the Guardian-validated LLM summary under `IAIQuota`, a guest the deterministic one (Story 46-8).
  *
  * Responses use the `{ success, data }` envelope. Invalid input fails fast with 400
@@ -138,7 +139,7 @@ export class ExamPrepNestController {
     @Inject(ExamSummaryService) private readonly summaries: ExamSummaryService,
   ) {}
 
-  /** POST /v1/exam-prep/mocks/start — assemble a mock for one `{level, part}`. */
+  /** POST /v1/exam-prep/mocks/start — assemble the whole mock (both parts, one clock) for a `{level}`. */
   @Post("mocks/start")
   @HttpCode(200)
   @UseGuards(OptionalAuthGuard, DenyAdminStudyWriteGuard)
@@ -146,15 +147,10 @@ export class ExamPrepNestController {
     const message = "Failed to start mock exam";
     if (!isRecord(body)) throw validationError(message);
     const level = parseLevel(body.level, message);
-    const part = parsePart(body.part, message);
     const seed = body.seed === undefined ? undefined : parseSeed(body.seed, message);
 
     try {
-      const data = await this.examMockService.startMock({
-        level,
-        part,
-        seed,
-      });
+      const data = await this.examMockService.startMock({ level, seed });
       return { success: true, data };
     } catch (error) {
       if (error instanceof ExamPartEmptyError) {
@@ -176,12 +172,11 @@ export class ExamPrepNestController {
     const message = "Failed to submit mock exam";
     if (!isRecord(body)) throw validationError(message);
     const level = parseLevel(body.level, message);
-    const part = parsePart(body.part, message);
     const seed = parseSeed(body.seed, message);
     const answers = parseAnswers(body.answers, message);
 
     try {
-      const score = await this.examMockService.submitMock({ level, part, seed, answers });
+      const score = await this.examMockService.submitMock({ level, seed, answers });
       const userId = req.userId;
       const persistence: ExamPersistence = userId
         ? await this.attempts.record(userId, score)
@@ -253,12 +248,11 @@ export class ExamPrepNestController {
     const message = "Failed to summarize exam result";
     if (!isRecord(body)) throw validationError(message);
     const level = parseLevel(body.level, message);
-    const part = parsePart(body.part, message);
     const seed = parseSeed(body.seed, message);
     const answers = parseAnswers(body.answers, message);
 
     try {
-      const score = await this.examMockService.submitMock({ level, part, seed, answers });
+      const score = await this.examMockService.submitMock({ level, seed, answers });
       const userId = req.userId;
       const data = userId
         ? await this.summaries.summarizeForUser(score, userId)

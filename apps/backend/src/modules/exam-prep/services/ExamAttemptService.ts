@@ -22,15 +22,20 @@ const logger = createLogger("ExamAttemptService");
 export class ExamAttemptService {
   constructor(private readonly store: ExamAttemptStore) {}
 
+  /** One stored attempt per part of the mock, so history and per-part predictions keep their shape. */
   async record(userId: string, score: MockScore): Promise<ExamPersistence> {
     try {
-      await this.store.create({
-        userId,
-        level: score.level,
-        part: score.part,
-        score: score.correct,
-        total: score.total,
-      });
+      await Promise.all(
+        score.parts.map((part) =>
+          this.store.create({
+            userId,
+            level: score.level,
+            part: part.part,
+            score: part.correct,
+            total: part.total,
+          }),
+        ),
+      );
       return { saved: true, retryable: false };
     } catch (error) {
       logger.error("Failed to save exam attempt", error);

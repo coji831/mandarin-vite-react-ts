@@ -91,18 +91,19 @@ beforeEach(() => {
 
 const SUBMIT = ROUTE_PATTERNS.examPrepMockSubmit;
 const ATTEMPTS = ROUTE_PATTERNS.examPrepAttempts;
-const body = { level: 1, part: "reading", seed: 4, answers: [] };
+const body = { level: 1, seed: 4, answers: [] };
 
 describe("POST /v1/exam-prep/mocks/submit persistence (Story 46-5)", () => {
-  it("persists exactly one attempt for an authenticated user and returns the score", async () => {
+  it("persists one attempt per part for an authenticated user and returns the whole mock's score", async () => {
     const res = await request(app.getHttpServer())
       .post(SUBMIT)
       .set("Authorization", "Bearer user-1")
       .send(body)
       .expect(200);
     expect(res.body.data.persistence).toEqual({ saved: true, retryable: false });
-    expect(res.body.data.total).toBe(20);
+    expect(res.body.data.total).toBe(40);
     expect(store.rows).toEqual([
+      { userId: "user-1", level: 1, part: "listening", score: 0, total: 20 },
       { userId: "user-1", level: 1, part: "reading", score: 0, total: 20 },
     ]);
   });
@@ -132,7 +133,7 @@ describe("POST /v1/exam-prep/mocks/submit persistence (Story 46-5)", () => {
       .send(body)
       .expect(200);
     expect(res.body.data.persistence).toEqual({ saved: false, retryable: true });
-    expect(res.body.data.total).toBe(20);
+    expect(res.body.data.total).toBe(40);
   });
 
   it("does not persist an invalid submit", async () => {
@@ -165,7 +166,12 @@ describe("GET /v1/exam-prep/attempts (Story 46-5)", () => {
       .set("Authorization", "Bearer user-1")
       .expect(200);
     expect(res.body.success).toBe(true);
-    expect(res.body.data).toHaveLength(1);
-    expect(res.body.data[0]).toMatchObject({ level: 1, part: "reading", score: 0, total: 20 });
+    expect(res.body.data).toHaveLength(2);
+    expect(res.body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ level: 1, part: "listening", score: 0, total: 20 }),
+        expect.objectContaining({ level: 1, part: "reading", score: 0, total: 20 }),
+      ]),
+    );
   });
 });

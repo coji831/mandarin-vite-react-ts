@@ -934,16 +934,13 @@ components:
 
     MockExamStartRequest:
       type: object
+      description: The whole mock (both parts). There is no `part`; a request that sends one has it ignored.
       required:
         - level
-        - part
       properties:
         level:
           type: integer
           enum: [1, 2, 3, 4, 5, 6]
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
           minimum: 0
@@ -954,16 +951,12 @@ components:
       type: object
       required:
         - level
-        - part
         - seed
         - answers
       properties:
         level:
           type: integer
           enum: [1, 2, 3, 4, 5, 6]
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
           minimum: 0
@@ -1011,11 +1004,16 @@ components:
       type: object
       required:
         - itemId
+        - part
         - prompt
         - options
       properties:
         itemId:
           type: string
+          description: Part-qualified, `listening:<word id>` or `reading:<word id>`; unique within the mock.
+        part:
+          type: string
+          enum: [listening, reading]
         prompt:
           type: object
           required:
@@ -1043,10 +1041,10 @@ components:
 
     MockExam:
       type: object
+      description: One whole mock, 40 items (20 listening then 20 reading) on one `timeLimitSeconds` clock.
       required:
         - mockId
         - level
-        - part
         - seed
         - levelLabel
         - timeLimitSeconds
@@ -1057,9 +1055,6 @@ components:
           type: string
         level:
           type: integer
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
         levelLabel:
@@ -1091,45 +1086,65 @@ components:
       required:
         - mockId
         - level
-        - part
         - seed
         - total
         - correct
         - unanswered
         - scaledScore
+        - parts
         - results
       properties:
         mockId:
           type: string
         level:
           type: integer
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
         total:
           type: integer
+          description: Items in the whole mock (40).
         correct:
           type: integer
+          description: Correct across both parts.
         unanswered:
           type: integer
         scaledScore:
           type: integer
           minimum: 0
           maximum: 100
+        parts:
+          type: array
+          description: The per-part split, listening then reading, each out of 20.
+          items:
+            type: object
+            required:
+              - part
+              - correct
+              - total
+            properties:
+              part:
+                type: string
+                enum: [listening, reading]
+              correct:
+                type: integer
+              total:
+                type: integer
         results:
           type: array
           items:
             type: object
             required:
               - itemId
+              - part
               - correct
               - selectedOptionId
               - correctOptionId
             properties:
               itemId:
                 type: string
+              part:
+                type: string
+                enum: [listening, reading]
               correct:
                 type: boolean
               selectedOptionId:
@@ -1307,16 +1322,12 @@ components:
       type: object
       required:
         - level
-        - part
         - seed
         - answers
       properties:
         level:
           type: integer
           enum: [1, 2, 3, 4, 5, 6]
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
           minimum: 0
@@ -6795,16 +6806,16 @@ paths:
 
   /v1/exam-prep/mocks/start:
     post:
-      summary: Assemble a mock exam for one HSK level and exam part
+      summary: Assemble a whole mock exam (40 items, both parts) for one HSK level
       tags:
         - Exam Prep
       description: |
-        Public: guests and signed-in learners get the same mock, nothing is persisted. Assembles a mock from
-        authored HSK words only (no LLM, no vendor call). The same `{level, part, seed}` always
+        Public: guests and signed-in learners get the same mock, nothing is persisted. Assembles one mock from
+        authored HSK words only (no LLM, no vendor call): 20 listening items then 20 reading items, one
+        `timeLimitSeconds: 1200` clock (20 minutes) for both parts. The same `{level, seed}` always
         yields the same items and option order; a missing `seed` is drawn server-side and echoed
-        back so the mock can be re-scored. The answer key is never returned. `timeLimitSeconds`
-        is 1 minute per item until a per-part published time is authored. A part with no authored
-        items answers 404 (the empty state).
+        back so the mock can be re-scored. The answer key is never returned. A level whose pool holds
+        fewer than 20 authored items for either part answers 404 (the empty state); the mock is never shortened.
       requestBody:
         required: true
         content:
@@ -6819,7 +6830,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/MockExamStartResponse"
         "400":
-          description: Invalid level, part or seed (VALIDATION_ERROR)
+          description: Invalid level or seed (VALIDATION_ERROR)
           content:
             application/json:
               schema:
@@ -6844,9 +6855,10 @@ paths:
         - Exam Prep
       description: |
         Optional auth (`OptionalAuthGuard`): guests and signed-in learners are scored the same way. The
-        mock is re-assembled from `{level, part, seed}` and scored as a pure function of the answers:
-        `scaledScore = round(correct / total * 100)`, unanswered items count as wrong. A signed-in
-        learner's attempt is persisted; a guest's score is session-local and nothing is written
+        whole mock (40 items) is re-assembled from `{level, seed}` and all answers are scored together as a
+        pure function of the answers: `scaledScore = round(correct / total * 100)`, unanswered items count as
+        wrong, and `parts` gives the per-part split (listening x of 20, reading y of 20). A signed-in
+        learner's attempt is persisted as one attempt per part; a guest's score is session-local and nothing is written
         (`persistence.saved: false, retryable: false`). If the write fails the score is still returned
         with `persistence: { saved: false, retryable: true }`, never a 500.
       requestBody:
@@ -6863,7 +6875,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/MockExamSubmitResponse"
         "400":
-          description: Invalid level, part, seed or answers (VALIDATION_ERROR)
+          description: Invalid level, seed or answers (VALIDATION_ERROR)
           content:
             application/json:
               schema:
@@ -7033,7 +7045,7 @@ paths:
       tags:
         - Exam Prep
       description: |
-        Optional auth (`OptionalAuthGuard`). The mock is re-assembled from `{level, part, seed}` and scored from
+        Optional auth (`OptionalAuthGuard`). The whole mock is re-assembled from `{level, seed}` and scored from
         `answers`; nothing is persisted. A signed-in learner gets a short model summary under the per-user daily
         AI budget (`IAIQuota` feature `exam_prep_summary`, the AI-generation bucket), validated by the summary
         Guardian. A guest, an exhausted budget, a model error or a Guardian rejection returns the deterministic
@@ -7053,7 +7065,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExamSummaryResponse"
         "400":
-          description: Invalid level, part, seed or answers (VALIDATION_ERROR)
+          description: Invalid level, seed or answers (VALIDATION_ERROR)
           content:
             application/json:
               schema:

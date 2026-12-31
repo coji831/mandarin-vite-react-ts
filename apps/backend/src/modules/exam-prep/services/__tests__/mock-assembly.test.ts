@@ -1,7 +1,7 @@
 /**
  * @file apps/backend/src/modules/exam-prep/services/__tests__/mock-assembly.test.ts
- * @description Story 46-4 AC1 and AC2 (assembly): per `{level, part}` from authored items only,
- *   deterministic for a seed, no part offered without items.
+ * @description Story 46-4 AC1 and AC2 (assembly), reworked for epic 55: one whole mock per `{level, seed}`,
+ *   20 listening then 20 reading, one 1200-second clock, from authored items only, deterministic for a seed.
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -11,34 +11,53 @@ import {
   mockIdFor,
   toMockView,
 } from "../mock-assembly.js";
-import { MOCK_ITEM_COUNT, OPTION_COUNT, type ExamItemRecord } from "../../types/index.js";
+import {
+  MOCK_ITEMS_PER_PART,
+  MOCK_ITEM_COUNT,
+  OPTION_COUNT,
+  type ExamItemRecord,
+} from "../../types/index.js";
 
 import { levelLabelFor } from "../ExamMockService.js";
 import { makePool } from "./test-pool.js";
 
 const POOL = makePool(60);
 
-describe("assembleMock (Story 46-4)", () => {
+/** The authored word id behind a part-qualified item id (`listening:w_00001` -> `w_00001`). */
+function wordIdOf(itemId: string): string {
+  return itemId.slice(itemId.indexOf(":") + 1);
+}
+
+describe("assembleMock (Story 46-4, epic 55)", () => {
   it("is deterministic for a seed: same pool and seed give an identical mock", () => {
-    const a = assembleMock(POOL, { level: 1, part: "reading", seed: 42 });
-    const b = assembleMock([...POOL].reverse(), { level: 1, part: "reading", seed: 42 });
+    const a = assembleMock(POOL, { level: 1, seed: 42 });
+    const b = assembleMock([...POOL].reverse(), { level: 1, seed: 42 });
     expect(a).not.toBeNull();
     expect(b).toEqual(a);
   });
 
   it("changes with the seed", () => {
-    const a = assembleMock(POOL, { level: 1, part: "reading", seed: 1 });
-    const b = assembleMock(POOL, { level: 1, part: "reading", seed: 2 });
+    const a = assembleMock(POOL, { level: 1, seed: 1 });
+    const b = assembleMock(POOL, { level: 1, seed: 2 });
     expect(a?.items.map((i) => i.itemId)).not.toEqual(b?.items.map((i) => i.itemId));
   });
 
-  it("draws every item from the authored pool, with unique items and four unique options", () => {
-    const mock = assembleMock(POOL, { level: 1, part: "reading", seed: 7 });
+  it("assembles 40 items: 20 listening then 20 reading, unique within each part, four options each", () => {
+    const mock = assembleMock(POOL, { level: 1, seed: 7 });
     const ids = new Set(POOL.map((p) => p.id));
     expect(mock?.items).toHaveLength(MOCK_ITEM_COUNT);
-    expect(new Set(mock?.items.map((i) => i.itemId)).size).toBe(MOCK_ITEM_COUNT);
+    const listening = mock?.items.filter((i) => i.part === "listening") ?? [];
+    const reading = mock?.items.filter((i) => i.part === "reading") ?? [];
+    expect(listening).toHaveLength(MOCK_ITEMS_PER_PART);
+    expect(reading).toHaveLength(MOCK_ITEMS_PER_PART);
+    expect(mock?.items.slice(0, MOCK_ITEMS_PER_PART).every((i) => i.part === "listening")).toBe(
+      true,
+    );
+    expect(mock?.items.slice(MOCK_ITEMS_PER_PART).every((i) => i.part === "reading")).toBe(true);
+    expect(new Set(listening.map((i) => i.itemId)).size).toBe(MOCK_ITEMS_PER_PART);
+    expect(new Set(reading.map((i) => i.itemId)).size).toBe(MOCK_ITEMS_PER_PART);
     for (const item of mock?.items ?? []) {
-      expect(ids.has(item.itemId)).toBe(true);
+      expect(ids.has(wordIdOf(item.itemId))).toBe(true);
       expect(item.options).toHaveLength(OPTION_COUNT);
       expect(new Set(item.options.map((o) => o.text)).size).toBe(OPTION_COUNT);
       expect(item.options.some((o) => o.id === item.correctOptionId)).toBe(true);
@@ -46,10 +65,15 @@ describe("assembleMock (Story 46-4)", () => {
   });
 
   it("builds reading items as word -> meaning and listening items as audio -> pinyin", () => {
-    const reading = assembleMock(POOL, { level: 2, part: "reading", seed: 3 });
-    const listening = assembleMock(POOL, { level: 2, part: "listening", seed: 3 });
-    const readItem = reading?.items[0];
-    const word = POOL.find((p) => p.id === readItem?.itemId);
+    const mock = assembleMock(POOL, { level: 2, seed: 3 });
+    const listenItem = mock?.items[0];
+    const listenWord = POOL.find((p) => p.id === wordIdOf(listenItem?.itemId ?? ""));
+    expect(listenItem?.prompt).toEqual({ kind: "audio", text: listenWord?.simplified });
+    const listenKey = listenItem?.options.find((o) => o.id === listenItem.correctOptionId);
+    expect(listenKey?.text).toBe(listenWord?.pinyin);
+
+    const readItem = mock?.items[MOCK_ITEMS_PER_PART];
+    const word = POOL.find((p) => p.id === wordIdOf(readItem?.itemId ?? ""));
     expect(readItem?.prompt).toEqual({ kind: "text", text: word?.simplified });
     const key = readItem?.options.find((o) => o.id === readItem.correctOptionId);
     expect(key?.text).toBe(
@@ -58,36 +82,38 @@ describe("assembleMock (Story 46-4)", () => {
         "; second sense " +
         Number(word?.id.slice(-5)),
     );
-
-    const listenItem = listening?.items[0];
-    const listenWord = POOL.find((p) => p.id === listenItem?.itemId);
-    expect(listenItem?.prompt).toEqual({ kind: "audio", text: listenWord?.simplified });
-    const listenKey = listenItem?.options.find((o) => o.id === listenItem.correctOptionId);
-    expect(listenKey?.text).toBe(listenWord?.pinyin);
   });
 
-  it("sets the 1200-second mock contract regardless of the item count", () => {
-    const mock = assembleMock(POOL, { level: 1, part: "reading", seed: 1, count: 5 });
-    expect(mock?.items).toHaveLength(5);
+  it("sets one 1200-second mock contract for the whole mock", () => {
+    const mock = assembleMock(POOL, { level: 1, seed: 1 });
     expect(mock?.timeLimitSeconds).toBe(1200);
     expect(mock?.timeLimitSource).toBe("mock_contract");
   });
 
-  it("never shortens a mock: a pool below the item count returns null", () => {
-    expect(assembleMock(makePool(19), { level: 1, part: "reading", seed: 1 })).toBeNull();
-    expect(
-      assembleMock(makePool(MOCK_ITEM_COUNT), { level: 1, part: "reading", seed: 1 })?.items,
-    ).toHaveLength(MOCK_ITEM_COUNT);
+  it("never shortens a mock: a part with fewer than 20 authored items returns null", () => {
+    expect(assembleMock(makePool(19), { level: 1, seed: 1 })).toBeNull();
+    expect(assembleMock(makePool(MOCK_ITEMS_PER_PART), { level: 1, seed: 1 })?.items).toHaveLength(
+      MOCK_ITEM_COUNT,
+    );
+  });
+
+  it("refuses the whole mock when only one part is short", () => {
+    const listeningShort: ExamItemRecord[] = makePool(25).map((p, index) =>
+      index < 10 ? { ...p, pinyin: " " } : p,
+    );
+    expect(countAuthoredItems(listeningShort, "listening")).toBe(15);
+    expect(countAuthoredItems(listeningShort, "reading")).toBe(25);
+    expect(assembleMock(listeningShort, { level: 1, seed: 1 })).toBeNull();
   });
 
   it("offers no part when there are no authored items", () => {
-    expect(assembleMock([], { level: 1, part: "listening", seed: 1 })).toBeNull();
+    expect(assembleMock([], { level: 1, seed: 1 })).toBeNull();
     expect(countAuthoredItems([], "reading")).toBe(0);
     expect(countAuthoredItems([], "listening")).toBe(0);
   });
 
   it("offers no part below the option count and ignores rows without an answer text", () => {
-    expect(assembleMock(makePool(3), { level: 1, part: "reading", seed: 1 })).toBeNull();
+    expect(assembleMock(makePool(3), { level: 1, seed: 1 })).toBeNull();
     const blank: ExamItemRecord[] = makePool(5).map((p) => ({ ...p, pinyin: " " }));
     expect(countAuthoredItems(blank, "listening")).toBe(0);
     expect(countAuthoredItems(blank, "reading")).toBe(5);
@@ -99,12 +125,14 @@ describe("assembleMock (Story 46-4)", () => {
   });
 
   it("never exposes the answer key in the learner view", () => {
-    const mock = assembleMock(POOL, { level: 1, part: "reading", seed: 9 });
+    const mock = assembleMock(POOL, { level: 1, seed: 9 });
     expect(mock).not.toBeNull();
     if (!mock) return;
     const view = toMockView(mock, levelLabelFor(1, "2025"));
     expect(JSON.stringify(view)).not.toContain("correctOptionId");
-    expect(view.mockId).toBe(mockIdFor(1, "reading", 9));
+    expect(view.mockId).toBe(mockIdFor(1, 9));
+    expect(view.items).toHaveLength(MOCK_ITEM_COUNT);
+    expect(view.items[0]?.part).toBe("listening");
   });
 });
 

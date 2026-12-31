@@ -14,25 +14,36 @@ vi.mock("../../../../shared/utils/logger.js", () => ({
 const score: MockScore = {
   mockId: "m",
   level: 2,
-  part: "listening",
   seed: 1,
-  total: 20,
-  correct: 15,
+  total: 40,
+  correct: 27,
   unanswered: 2,
-  scaledScore: 75,
+  scaledScore: 68,
+  parts: [
+    { part: "listening", correct: 15, total: 20 },
+    { part: "reading", correct: 12, total: 20 },
+  ],
   results: [],
 };
 
 describe("ExamAttemptService", () => {
-  it("stores the correct count and total for a user", async () => {
+  it("stores one attempt per part of the mock for a user", async () => {
     const create = vi.fn(async () => undefined);
     const service = new ExamAttemptService({ create, listByUser: vi.fn() });
     expect(await service.record("u1", score)).toEqual({ saved: true, retryable: false });
+    expect(create).toHaveBeenCalledTimes(2);
     expect(create).toHaveBeenCalledWith({
       userId: "u1",
       level: 2,
       part: "listening",
       score: 15,
+      total: 20,
+    });
+    expect(create).toHaveBeenCalledWith({
+      userId: "u1",
+      level: 2,
+      part: "reading",
+      score: 12,
       total: 20,
     });
   });

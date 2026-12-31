@@ -11,12 +11,12 @@ import {
   type HskSyllabus,
 } from "@mandarin/shared-constants";
 import {
+  EXAM_PARTS,
   ExamPartEmptyError,
   ExamPoolShortError,
-  MOCK_ITEM_COUNT,
+  MOCK_ITEMS_PER_PART,
   type AssembledMock,
   type ExamItemSource,
-  type ExamPart,
   type LevelLabel,
   type MockAnswer,
   type MockExamView,
@@ -45,32 +45,36 @@ export class ExamMockService {
     private readonly generateSeed: SeedGenerator,
   ) {}
 
-  /** Assemble a mock. Throws `ExamPoolShortError` (an `ExamPartEmptyError`) when the pool cannot supply the mock. */
-  async startMock(input: { level: number; part: ExamPart; seed?: number }): Promise<MockExamView> {
+  /**
+   * Assemble the whole mock (both parts). Throws `ExamPoolShortError` (an `ExamPartEmptyError`) when
+   * either part's pool holds fewer than `MOCK_ITEMS_PER_PART` authored items.
+   */
+  async startMock(input: { level: number; seed?: number }): Promise<MockExamView> {
     const syllabus = await this.syllabusSource.resolve();
-    const mock = await this.assemble(input.level, input.part, input.seed ?? this.generateSeed());
+    const mock = await this.assemble(input.level, input.seed ?? this.generateSeed());
     return toMockView(mock, levelLabelFor(input.level, syllabus));
   }
 
-  /** Score answers against the mock re-assembled from `{level, part, seed}`. */
+  /** Score the answers against the whole mock re-assembled from `{level, seed}`. */
   async submitMock(input: {
     level: number;
-    part: ExamPart;
     seed: number;
     answers: readonly MockAnswer[];
   }): Promise<MockScore> {
-    const mock = await this.assemble(input.level, input.part, input.seed);
+    const mock = await this.assemble(input.level, input.seed);
     return scoreMock(mock, input.answers);
   }
 
-  private async assemble(level: number, part: ExamPart, seed: number): Promise<AssembledMock> {
+  private async assemble(level: number, seed: number): Promise<AssembledMock> {
     const pool = await this.items.findAuthoredWords(level);
-    const available = countAuthoredItems(pool, part);
-    if (available < MOCK_ITEM_COUNT) {
-      throw new ExamPoolShortError(level, part, available, MOCK_ITEM_COUNT);
+    for (const part of EXAM_PARTS) {
+      const available = countAuthoredItems(pool, part);
+      if (available < MOCK_ITEMS_PER_PART) {
+        throw new ExamPoolShortError(level, part, available, MOCK_ITEMS_PER_PART);
+      }
     }
-    const mock = assembleMock(pool, { level, part, seed });
-    if (!mock) throw new ExamPartEmptyError(level, part);
+    const mock = assembleMock(pool, { level, seed });
+    if (!mock) throw new ExamPartEmptyError(level, EXAM_PARTS[0]);
     return mock;
   }
 }

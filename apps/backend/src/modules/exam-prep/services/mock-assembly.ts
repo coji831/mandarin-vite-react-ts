@@ -6,7 +6,8 @@
  */
 import { pinyinStringToToneMarks } from "../../../shared/utils/pinyinFormatUtils.js";
 import {
-  MOCK_ITEM_COUNT,
+  EXAM_PARTS,
+  MOCK_ITEMS_PER_PART,
   MOCK_TIME_LIMIT_SECONDS,
   OPTION_COUNT,
   type AssembledItem,
@@ -88,23 +89,19 @@ export function countAuthoredItems(pool: readonly ExamItemRecord[], part: ExamPa
   return count < OPTION_COUNT ? 0 : count;
 }
 
-/**
- * Assemble one mock part. Returns `null` when the pool cannot supply `count` items (the caller
- * maps this to an error); a short pool is never shortened into a smaller mock.
- */
-export function assembleMock(
+/** One 20-item block of a mock. Returns `null` when the pool cannot supply `MOCK_ITEMS_PER_PART` items. */
+function assemblePart(
   pool: readonly ExamItemRecord[],
-  spec: { level: number; part: ExamPart; seed: number; count?: number },
-): AssembledMock | null {
-  const candidates = candidatesFor(pool, spec.part);
-  const count = spec.count ?? MOCK_ITEM_COUNT;
-  if (candidates.length < OPTION_COUNT || candidates.length < count) return null;
+  part: ExamPart,
+  rng: () => number,
+): AssembledItem[] | null {
+  const candidates = candidatesFor(pool, part);
+  if (candidates.length < OPTION_COUNT || candidates.length < MOCK_ITEMS_PER_PART) return null;
 
-  const partSpec = PART_SPECS[spec.part];
-  const rng = createRng(spec.seed);
-  const chosen = shuffled(candidates, rng).slice(0, count);
+  const partSpec = PART_SPECS[part];
+  const chosen = shuffled(candidates, rng).slice(0, MOCK_ITEMS_PER_PART);
 
-  const items: AssembledItem[] = chosen.map((entry) => {
+  return chosen.map((entry) => {
     const others = candidates.filter((candidate) => candidate !== entry);
     const distractors = shuffled(others, rng).slice(0, OPTION_COUNT - 1);
     const ordered = shuffled([entry, ...distractors], rng);
@@ -114,16 +111,36 @@ export function assembleMock(
     }));
     const correctIndex = ordered.indexOf(entry);
     return {
-      itemId: entry.record.id,
+      // Part-qualified: one authored word may serve as a listening and a reading item in the same
+      // mock, and the answers key on `itemId`, so the two items must not share one.
+      itemId: `${part}:${entry.record.id}`,
+      part,
       prompt: partSpec.prompt(entry.record),
       options,
       correctOptionId: OPTION_IDS[correctIndex] as string,
     };
   });
+}
+
+/**
+ * Assemble one whole mock: `MOCK_ITEMS_PER_PART` listening items then the same number of reading
+ * items, one seed stream, one time limit. Returns `null` when either part's pool is short (the
+ * caller maps this to an error); a short pool is never shortened into a smaller mock.
+ */
+export function assembleMock(
+  pool: readonly ExamItemRecord[],
+  spec: { level: number; seed: number },
+): AssembledMock | null {
+  const rng = createRng(spec.seed);
+  const items: AssembledItem[] = [];
+  for (const part of EXAM_PARTS) {
+    const block = assemblePart(pool, part, rng);
+    if (!block) return null;
+    items.push(...block);
+  }
 
   return {
     level: spec.level,
-    part: spec.part,
     seed: spec.seed,
     timeLimitSeconds: MOCK_TIME_LIMIT_SECONDS,
     timeLimitSource: "mock_contract",
@@ -131,9 +148,9 @@ export function assembleMock(
   };
 }
 
-/** Stable id of an assembled mock: it identifies `{level, part, seed}`, nothing is stored under it. */
-export function mockIdFor(level: number, part: ExamPart, seed: number): string {
-  return `hsk${level}-${part}-${seed}`;
+/** Stable id of an assembled mock: it identifies `{level, seed}`, nothing is stored under it. */
+export function mockIdFor(level: number, seed: number): string {
+  return `hsk${level}-mock-${seed}`;
 }
 
 /** Strip the answer key from an assembled mock. */
@@ -141,15 +158,15 @@ export function toMockView(
   mock: AssembledMock,
   levelLabel: MockExamView["levelLabel"],
 ): MockExamView {
-  const items: ExamItemView[] = mock.items.map(({ itemId, prompt, options }) => ({
+  const items: ExamItemView[] = mock.items.map(({ itemId, part, prompt, options }) => ({
     itemId,
+    part,
     prompt,
     options,
   }));
   return {
-    mockId: mockIdFor(mock.level, mock.part, mock.seed),
+    mockId: mockIdFor(mock.level, mock.seed),
     level: mock.level,
-    part: mock.part,
     seed: mock.seed,
     levelLabel,
     timeLimitSeconds: mock.timeLimitSeconds,

@@ -13,9 +13,11 @@ export const EXAM_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 
 /** Options per item: one key and three distractors. */
 export const OPTION_COUNT = 4;
-/** Items per assembled mock part (owner decision, epic 55: 20 listening and 20 reading). A short pool is an error, never a shorter mock. */
-export const MOCK_ITEM_COUNT = 20;
-/** Mock time limit (owner decision, epic 55): 1200 seconds, 20 minutes, matching the wireframe. */
+/** Items per part of one mock (owner decision, epic 55: 20 listening and 20 reading). A short pool is an error, never a shorter mock. */
+export const MOCK_ITEMS_PER_PART = 20;
+/** Items in one whole mock: both parts, one clock (owner decision, epic 55: 40 questions). */
+export const MOCK_ITEM_COUNT = MOCK_ITEMS_PER_PART * EXAM_PARTS.length;
+/** Time limit for the whole mock, both parts (owner decision, epic 55): 1200 seconds, 20 minutes. */
 export const MOCK_TIME_LIMIT_SECONDS = 1200;
 
 /** An authored word row with every field a mock item needs. `topic` is null for an untagged row ("Unsorted"). */
@@ -50,9 +52,10 @@ export interface ExamOption {
   text: string;
 }
 
-/** An item as served to the learner: no answer key. */
+/** An item as served to the learner: no answer key. `part` says which 20-item block it belongs to. */
 export interface ExamItemView {
   itemId: string;
+  part: ExamPart;
   prompt: ExamPrompt;
   options: ExamOption[];
 }
@@ -66,7 +69,6 @@ export type TimeLimitSource = "mock_contract";
 
 export interface AssembledMock {
   level: number;
-  part: ExamPart;
   seed: number;
   timeLimitSeconds: number;
   timeLimitSource: TimeLimitSource;
@@ -85,11 +87,11 @@ export interface LevelLabel {
 export interface MockExamView {
   mockId: string;
   level: number;
-  part: ExamPart;
   seed: number;
   levelLabel: LevelLabel;
   timeLimitSeconds: number;
   timeLimitSource: TimeLimitSource;
+  /** Both parts, listening block first, `MOCK_ITEMS_PER_PART` items each. */
   items: ExamItemView[];
 }
 
@@ -100,26 +102,35 @@ export interface MockAnswer {
 
 export interface MockItemResult {
   itemId: string;
+  part: ExamPart;
   correct: boolean;
   selectedOptionId: string | null;
   correctOptionId: string;
 }
 
-/** `POST /v1/exam-prep/mocks/submit` response data. */
+/** One part's share of a scored mock: `correct` of `total` (always `MOCK_ITEMS_PER_PART`). */
+export interface MockPartScore {
+  part: ExamPart;
+  correct: number;
+  total: number;
+}
+
+/** `POST /v1/exam-prep/mocks/submit` response data: the whole mock, scored together. */
 export interface MockScore {
   mockId: string;
   level: number;
-  part: ExamPart;
   seed: number;
   total: number;
   correct: number;
   unanswered: number;
   /** `round(correct / total * 100)`, an integer 0-100; 0 for an empty mock. */
   scaledScore: number;
+  /** The per-part split, in `EXAM_PARTS` order. */
+  parts: MockPartScore[];
   results: MockItemResult[];
 }
 
-/** No authored items for the requested `{level, part}`: the 404 empty state. */
+/** No authored items for the requested level or part: the 404 empty state. */
 export class ExamPartEmptyError extends Error {
   constructor(
     public readonly level: number,
