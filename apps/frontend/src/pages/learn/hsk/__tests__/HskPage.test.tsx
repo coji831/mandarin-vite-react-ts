@@ -21,8 +21,10 @@ vi.mock("features/progress/services/progressSummaryService", () => ({
   fetchProgressSummary: (...a: unknown[]) => fetchSummary(...a),
   localTzOffsetMinutes: () => 0,
 }));
+const putGoal = vi.fn();
 vi.mock("features/hsk/services/hskGoalService", () => ({
   fetchHskGoal: () => fetchGoal(),
+  putHskGoal: (...a: unknown[]) => putGoal(...a),
 }));
 vi.mock("features/audio-first", () => ({
   useAudioFirstTrack: () => ({ isFastCasual: false }),
@@ -53,6 +55,7 @@ beforeEach(() => {
   fetchSummary.mockReset().mockResolvedValue(SUMMARY);
   fetchGoal.mockReset().mockResolvedValue(1);
   fetchSavedRun.mockReset().mockResolvedValue(null);
+  putGoal.mockReset();
 });
 
 describe("HskPage, signed in", () => {
@@ -84,6 +87,28 @@ describe("HskPage, signed in", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     await waitFor(() => expect(screen.getByText("Read: 180 of 300 words")).toBeTruthy());
     expect(fetchSummary).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("HskPage, saving the goal", () => {
+  it("saves the picked level with PUT and keeps it on the picker", async () => {
+    putGoal.mockResolvedValue(2);
+    renderPage();
+    await waitFor(() => expect(screen.getByText("Read: 180 of 300 words")).toBeTruthy());
+    fireEvent.click(screen.getByRole("radio", { name: "HSK 2" }));
+    expect(putGoal).toHaveBeenCalledWith(2);
+    await waitFor(() =>
+      expect((screen.getByRole("radio", { name: "HSK 2" }) as HTMLInputElement).checked).toBe(true),
+    );
+  });
+
+  it("shows the save error and keeps the previous goal when the save fails", async () => {
+    putGoal.mockRejectedValue(new Error("500"));
+    renderPage();
+    await waitFor(() => expect(screen.getByText("Read: 180 of 300 words")).toBeTruthy());
+    fireEvent.click(screen.getByRole("radio", { name: "HSK 2" }));
+    expect(await screen.findByText("We could not save your choice")).toBeTruthy();
+    expect((screen.getByRole("radio", { name: "HSK 1" }) as HTMLInputElement).checked).toBe(true);
   });
 });
 

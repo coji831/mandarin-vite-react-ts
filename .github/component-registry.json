@@ -479,6 +479,23 @@
         "states": ["default", "no-card", "no-parts", "loading", "error"]
       }
     },
+    "HskPageView": {
+      "description": "The HSK page (Epic 55 / Stories 55-8, 55-9): HSK 1-2 level picker as RadioGroup that saves the goal (server for signed-in, device for guest), counts from Progress, resume line, and loading, error, save-error, guest, new states. Props only; the page wires useHskPage.",
+      "importPath": "features/hsk/components/HskPageView",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/hsk/components/HskPageView.stories.tsx",
+        "states": [
+          "signed-in",
+          "signed-in-saved",
+          "save-failed",
+          "guest",
+          "guest-save-failed",
+          "loading",
+          "load-error",
+          "new"
+        ]
+      }
+    },
     "ReadList": {
       "description": "The read list at /read (Epic 54 / Story 54-2): HSK 1-6 chips, text cards with the known share (signed-in) or title only (guest), and loading, error, offline and empty-level states. Props only; the page wires the data.",
       "importPath": "features/readers/components/ReadList",

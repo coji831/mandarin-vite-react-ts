@@ -23,6 +23,10 @@ vi.mock("features/readers/hooks/usePassages", () => ({
   usePassages: vi.fn(),
 }));
 
+vi.mock("features/hsk/services/hskGoalService", () => ({
+  fetchHskGoal: vi.fn(async () => null),
+  putHskGoal: vi.fn(),
+}));
 vi.mock("features/readers/services/passageService", () => ({
   fetchPassages: vi.fn(),
 }));

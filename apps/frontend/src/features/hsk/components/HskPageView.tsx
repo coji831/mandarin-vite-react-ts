@@ -29,6 +29,20 @@ export interface HskPageViewProps {
   /** A Fast Casual learner has a path to switch; the link is offered on every frame that has practice links. */
   isFastCasual: boolean;
   onRetry: () => void;
+  /** The last level choice was not saved; the previous goal stays on the picker. */
+  saveFailed: boolean;
+  onRetrySave: () => void;
+}
+
+/** The save error: the choice was not kept, and the previous goal stays selected (`hsk-guest` error frame). */
+function SaveError({ onRetrySave }: { onRetrySave: () => void }) {
+  return (
+    <Alert tone="error" title="We could not save your choice">
+      <Button variant="secondary" onClick={onRetrySave}>
+        Try again
+      </Button>
+    </Alert>
+  );
 }
 
 const WRITING_AND_TESTS = [
@@ -90,6 +104,8 @@ export function HskPageView({
   hasSavedRun,
   isFastCasual,
   onRetry,
+  saveFailed,
+  onRetrySave,
 }: HskPageViewProps) {
   const navigate = useNavigate();
 
@@ -132,6 +148,7 @@ export function HskPageView({
     return (
       <div className="flex-col gap-md">
         <LevelPicker level={level} onChange={onLevelChange} />
+        {saveFailed ? <SaveError onRetrySave={onRetrySave} /> : null}
         <p className="font-sm text-secondary m-0">Nothing studied yet</p>
         <Button variant="primary" onClick={() => navigate(session_page)}>
           Try a sample
@@ -144,6 +161,7 @@ export function HskPageView({
   return (
     <div className="flex-col gap-md">
       <LevelPicker level={level} onChange={onLevelChange} />
+      {saveFailed ? <SaveError onRetrySave={onRetrySave} /> : null}
       {hasSavedRun ? (
         <Alert tone="neutral" title="Your session is saved">
           <Button variant="primary" onClick={() => navigate(session_page)}>

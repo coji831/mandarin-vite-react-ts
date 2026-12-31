@@ -7,6 +7,7 @@
  */
 export { usePassages } from "./usePassages";
 export { useReadList } from "./useReadList";
+export { useReadLevel } from "./useReadLevel";
 export { usePassageDetail } from "./usePassageDetail";
 export { useAutoSaveProgress } from "./useAutoSaveProgress";
 export { useReadingPosition } from "./useReadingPosition";

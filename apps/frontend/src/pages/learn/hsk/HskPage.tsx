@@ -9,7 +9,8 @@ import { useAudioFirstTrack } from "features/audio-first";
 import { HskPageView, useHskPage } from "features/hsk";
 
 export function HskPage() {
-  const { view, level, setLevel, summary, hasSavedRun, reload } = useHskPage();
+  const { view, level, setLevel, saveStatus, retrySave, summary, hasSavedRun, reload } =
+    useHskPage();
   const { isFastCasual } = useAudioFirstTrack();
 
   return (
@@ -27,6 +28,8 @@ export function HskPage() {
           hasSavedRun={hasSavedRun}
           isFastCasual={isFastCasual}
           onRetry={reload}
+          saveFailed={saveStatus === "failed"}
+          onRetrySave={retrySave}
         />
       </PageStack>
     </PageShell>

@@ -13,6 +13,13 @@ import { fetchPassages } from "../../services/passageService";
 import { useReadLevelStore } from "../../stores/readLevelStore";
 import type { PassageSummary } from "../../types/api";
 
+vi.mock("features/auth", () => ({
+  useAuth: () => ({ isAuthenticated: false, isLoading: false }),
+}));
+vi.mock("features/hsk/services/hskGoalService", () => ({
+  fetchHskGoal: vi.fn(async () => null),
+  putHskGoal: vi.fn(),
+}));
 vi.mock("../../services/passageService", () => ({
   fetchPassages: vi.fn(),
 }));
@@ -40,7 +47,7 @@ function byLevel(level: number): PassageSummary[] {
 describe("useReadList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useReadLevelStore.setState({ level: 1 });
+    useReadLevelStore.setState({ level: 1, chosen: true });
     vi.mocked(fetchPassages).mockImplementation(async (hskLevel?: number) =>
       byLevel(hskLevel ?? 1),
     );
@@ -74,14 +81,14 @@ describe("useReadList", () => {
   });
 
   it("reports an empty level when it has no texts", async () => {
-    useReadLevelStore.setState({ level: 2 });
+    useReadLevelStore.setState({ level: 2, chosen: true });
     const { result } = renderHook(() => useReadList());
 
     await waitFor(() => expect(result.current.isEmpty).toBe(true));
   });
 
   it("moves to the nearest easier level that has texts", async () => {
-    useReadLevelStore.setState({ level: 3 });
+    useReadLevelStore.setState({ level: 3, chosen: true });
     const { result } = renderHook(() => useReadList());
     await waitFor(() => expect(result.current.isEmpty).toBe(true));
 
@@ -97,7 +104,7 @@ describe("useReadList", () => {
 
   it("stays on the level when no easier level has texts", async () => {
     vi.mocked(fetchPassages).mockResolvedValue([]);
-    useReadLevelStore.setState({ level: 3 });
+    useReadLevelStore.setState({ level: 3, chosen: true });
     const { result } = renderHook(() => useReadList());
     await waitFor(() => expect(result.current.isEmpty).toBe(true));
 

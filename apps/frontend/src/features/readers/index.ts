@@ -39,6 +39,7 @@ export {
   useSaveWord,
   useRecordReveal,
   useReadList,
+  useReadLevel,
   useCharacterDecomposition,
   useTypingDrill,
 } from "./hooks";

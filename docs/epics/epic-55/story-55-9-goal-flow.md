@@ -1,6 +1,6 @@
 # Story 55-9: HSK goal set flow (frontend)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -29,12 +29,12 @@
 
 ## Verification
 
-| Command                             | Result                                 |
-| ----------------------------------- | -------------------------------------- |
-| `npm run test` (in `apps/frontend`) | <pass, or the key line of the failure> |
-| `npm run check`                     | <pass, or the key line of the failure> |
+| Command                             | Result                                                               |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `npm run test` (in `apps/frontend`) | pass: 137 tests in 22 changed files (`npm run story:check`)          |
+| `npm run check`                     | pass: 14 of 14 gates (system map regenerated, spine canary count 62) |
 
 ## Status
 
-- Commits: <one line: what landed>
-- Not done / limitations: <what was left, and where it went>
+- Commits: one commit, the HSK goal set flow and its reader default.
+- Not done / limitations: the `npm run e2e:screens` check with `EPIC=55` was not run in this story; the offline state is the save error (no separate offline frame in the design note).

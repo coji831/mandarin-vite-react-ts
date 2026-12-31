@@ -1,9 +1,11 @@
 /**
  * @file features/hsk/index.ts
- * @description Barrel for the HSK feature (Epic 55 / Story 55-8). Re-exports only.
+ * @description Barrel for the HSK feature (Epic 55 / Stories 55-8, 55-9). Re-exports only.
  */
 export { useHskPage } from "./hooks/useHskPage";
 export type { UseHskPageResult } from "./hooks/useHskPage";
+export { useHskGoal } from "./hooks/useHskGoal";
+export type { UseHskGoalResult, GoalSaveStatus, GoalStatus } from "./hooks/useHskGoal";
 export { HskPageView } from "./components/HskPageView";
 export type { HskPageViewProps } from "./components/HskPageView";
 export { deriveHskView, wordsLeft } from "./utils/hskView";
