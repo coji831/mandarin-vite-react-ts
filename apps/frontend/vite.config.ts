@@ -107,7 +107,8 @@ export default defineConfig({
           // Node 25+ defines its own localStorage, which hides jsdom's. Node 24 accepts the flag too.
           execArgv: ["--no-experimental-webstorage"],
           setupFiles: "./src/setupTests.ts",
-          css: true,
+          // Only the styles that hide one of two navigations are needed; parsing the rest costs time.
+          css: { include: [/Nav|TopBar|Layout|Rail|Shell|globals/] },
           // Include all test files
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
           // Auto-reset mocks between tests (industry standard)

@@ -1,6 +1,4 @@
-import "@testing-library/jest-dom";
 import { afterAll, afterEach, vi } from "vitest";
-import { cleanup } from "@testing-library/react";
 import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
 import { blockNetwork } from "../../../scripts/no-network.mjs";
 
@@ -17,11 +15,13 @@ globalThis.Blob = NodeBlob as unknown as typeof Blob;
 globalThis.File = NodeFile as unknown as typeof File;
 globalThis.FormData = nodeFormData.constructor as typeof FormData;
 
-// Comprehensive cleanup after each test (industry standard)
-afterEach(() => {
-  cleanup();
+// Files in the node environment skip the DOM helpers: loading them costs more than the tests.
+if (typeof window !== "undefined") {
+  await import("@testing-library/jest-dom");
+  const { cleanup } = await import("@testing-library/react");
   // Mocks are auto-reset via vitest config (clearMocks, mockReset, restoreMocks)
-});
+  afterEach(() => cleanup());
+}
 
 if (typeof window !== "undefined") {
   // Mock window.matchMedia (required for many component tests)
