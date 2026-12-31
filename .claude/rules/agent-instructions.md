@@ -85,6 +85,8 @@ change as the code (`check:env-template`). Deployed values are Railway variables
 
 Before any database or server work run `npm run env:doctor`: it names the database each command would reach.
 `npm run db:local` builds a local one and makes it the default (`docs/guides/setup/database.md`).
+Which check, when: `check` (static gates, seconds), `story:check` (per story), `verify:pr` (before a push),
+`epic:record` at close for status, commit ids and CI. A new npm script needs a caller or a documented line.
 Before a push or PR run `npm run verify:pr` (`-- --fast` skips the slow tests); it runs what CI runs.
 Node 24 or newer (`engines`); CI and production use 24 (`.nvmrc`). Database tests need `TEST_DATABASE_URL` (a disposable database); CI runs them.
 `npm run db:seed:audit` in apps/backend rebuilds the audit accounts, on a local or test database only.

@@ -45,6 +45,9 @@ const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
 /** Screens checked at the same time (`SCREEN_JOBS=1` runs them one by one). */
 const JOBS = Number(process.env.SCREEN_JOBS ?? 4);
+/** `SCREEN_SHARD=2/3` runs the second third of the screens; the whole-app walks run in the first. */
+const [SHARD, SHARDS] = (process.env.SCREEN_SHARD ?? "1/1").split("/").map(Number);
+assert.ok(SHARD >= 1 && SHARD <= SHARDS, `SCREEN_SHARD must be like 1/3`);
 /**
  * The epic being built, from `EPIC=<n>` (default 54). Entries waiting for a later epic fail until that epic is built,
  * so the run is always the one for the epic named.
@@ -1497,7 +1500,9 @@ async function main() {
     await waitForServer(BASE_URL);
     await mkdir(SHOTS, { recursive: true });
     let failed = 0;
-    const queue = SCREENS.filter((s) => !ONLY || ONLY.includes(s.id));
+    const queue = SCREENS.filter((s) => !ONLY || ONLY.includes(s.id)).filter(
+      (_, at) => at % SHARDS === SHARD - 1,
+    );
     const outputs = queue.map(() => []);
     let next = 0;
     const worker = async () => {
@@ -1512,17 +1517,19 @@ async function main() {
     };
     await Promise.all(Array.from({ length: JOBS }, worker));
     for (const line of outputs.flat()) console.log(line);
-    for (const viewport of VIEWPORTS.filter((v) => v.phone)) {
+    if (SHARD === 1) {
+      for (const viewport of VIEWPORTS.filter((v) => v.phone)) {
+        failed += report(
+          `last item above the bottom bar @ ${viewport.name}`,
+          await checkLastItemAboveBar(browser, viewport),
+        );
+      }
+      failed += report("reachability through the buttons @ 360", await checkReachability(browser));
       failed += report(
-        `last item above the bottom bar @ ${viewport.name}`,
-        await checkLastItemAboveBar(browser, viewport),
+        "keyboard walk: list, reader, word sheet, character sheet, back @ 360",
+        await checkKeyboardWalk(browser),
       );
     }
-    failed += report("reachability through the buttons @ 360", await checkReachability(browser));
-    failed += report(
-      "keyboard walk: list, reader, word sheet, character sheet, back @ 360",
-      await checkKeyboardWalk(browser),
-    );
     console.log(`  screenshots: ${SHOTS}`);
     assert.equal(failed, 0, `${failed} screen check failure(s)`);
   } finally {

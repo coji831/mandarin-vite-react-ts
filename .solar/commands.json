@@ -307,7 +307,7 @@
       "npm",
       "--silent",
       "run",
-      "check:env-template"
+      "check:env-template", "check:script-callers"
     ],
     "kind": "check",
     "timeout": 120,
