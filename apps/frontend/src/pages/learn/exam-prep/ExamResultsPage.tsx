@@ -46,7 +46,7 @@ export function ExamResultsPage() {
             description="Finish a mock to see your score here."
             action={
               <Button variant="secondary" onClick={() => navigate(hsk_page)}>
-                Choose a part
+                Back to HSK
               </Button>
             }
           />

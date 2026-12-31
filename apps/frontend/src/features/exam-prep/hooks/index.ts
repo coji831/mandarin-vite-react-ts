@@ -1,5 +1,5 @@
-export { useExamPicker } from "./useExamPicker";
-export type { UseExamPickerResult } from "./useExamPicker";
+export { useExamIntro } from "./useExamIntro";
+export type { UseExamIntroResult } from "./useExamIntro";
 export { useExamMock } from "./useExamMock";
 export type { UseExamMockResult, ExamSubmitStatus } from "./useExamMock";
 export { useExamResults } from "./useExamResults";

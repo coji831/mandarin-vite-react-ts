@@ -1,15 +1,15 @@
 /**
  * @file features/exam-prep/services/examPrepService.ts
- * @description Exam-prep API service (Epic 46 / Story 46-7). The only file in the feature that calls `apiClient`.
- * Routes come from `ROUTE_PATTERNS` (`examPrepMockStart`, `examPrepMockSubmit`, `examPrepAttempts`,
- * `examPrepPredictions`, `examPrepSummaries`). A part with no authored items is a 404; `isNotFound` reads that status.
+ * @description Exam-prep API service (Epic 46 / Story 46-7; whole-mock contract Epic 55 / Story 55-12). The only file
+ * in the feature that calls `apiClient`. Routes come from `ROUTE_PATTERNS` (`examPrepMockStart`,
+ * `examPrepMockSubmit`, `examPrepAttempts`, `examPrepPredictions`, `examPrepSummaries`). A mock with no authored
+ * items is a 404; `isNotFound` reads that status.
  */
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { apiClient } from "shared/api";
 import type {
   ExamAnswer,
   ExamAttempt,
-  ExamPart,
   ExamSummary,
   GuestAttempt,
   MockExam,
@@ -22,16 +22,16 @@ interface Envelope<T> {
   data: T;
 }
 
+/** The mock reference the submit and summary routes take: the level and seed the mock was started with. */
 export interface MockRef {
   level: number;
-  part: ExamPart;
   seed: number;
 }
 
-export async function startMock(level: number, part: ExamPart, seed?: number): Promise<MockExam> {
+/** Starts the whole mock (40 items, one clock). `seed` is optional; the server draws one when absent. */
+export async function startMock(level: number, seed?: number): Promise<MockExam> {
   const response = await apiClient.post<Envelope<MockExam>>(ROUTE_PATTERNS.examPrepMockStart, {
     level,
-    part,
     ...(seed === undefined ? {} : { seed }),
   });
   return response.data.data;
@@ -69,7 +69,7 @@ export async function fetchSummary(ref: MockRef, answers: ExamAnswer[]): Promise
   return response.data.data;
 }
 
-/** True when a failed call is the 404 empty state (no authored items for the part). */
+/** True when a failed call is the 404 empty state (no authored items for the mock). */
 export function isNotFound(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   return (error as { status?: unknown }).status === 404;

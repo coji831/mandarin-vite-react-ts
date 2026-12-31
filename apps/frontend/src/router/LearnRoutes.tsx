@@ -45,6 +45,7 @@ import {
   start_page,
   start_tone,
   test_mock,
+  test_mock_question,
   test_results,
   write_page,
 } from "shared/constants";
@@ -70,7 +71,8 @@ import { ReadListPage } from "../pages/learn/readers/ReadListPage";
 import { TypingPage } from "../pages/learn/readers/TypingPage";
 import { HskPage } from "../pages/learn/hsk/HskPage";
 import { HskGrammarPage } from "../pages/learn/hsk-grammar/HskGrammarPage";
-import { ExamMockPage } from "../pages/learn/exam-prep/ExamMockPage";
+import { ExamMockIntroPage } from "../pages/learn/exam-prep/ExamMockIntroPage";
+import { ExamMockQuestionPage } from "../pages/learn/exam-prep/ExamMockQuestionPage";
 import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
 
 export const learnRoutes = (
@@ -118,7 +120,9 @@ export const learnRoutes = (
     <Route path={hsk_page} element={<HskPage />} />
     {/* Grammar patterns by HSK level (Epic 55 / Story 55-10): levels 1 and 2; each row opens the grammar hub. */}
     <Route path={hsk_grammar} element={<HskGrammarPage />} />
-    <Route path={test_mock} element={<ExamMockPage />} />
+    {/* Timed mock (Epic 55 / Story 55-12): the intro, then the 40-question flow; both unguarded, nothing is locked. */}
+    <Route path={test_mock} element={<ExamMockIntroPage />} />
+    <Route path={test_mock_question} element={<ExamMockQuestionPage />} />
     <Route path={test_results} element={<ExamResultsPage />} />
   </Route>
 );

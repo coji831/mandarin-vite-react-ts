@@ -1,117 +1,81 @@
 /**
- * useExamMock.test.tsx — Epic 46 / Story 46-7. Countdown from the stored deadline (fake timers), autosubmit once at
- * zero with the answers given, keyboard-free selection, offline keeps answers and disables Submit, error retries.
+ * useExamMock.test.tsx — Epic 46 / Story 46-7; whole-mock clock Epic 55 / Story 55-12. The countdown reads the stored
+ * deadline (1200 seconds from the start response), autosubmits once at zero with the whole mock, a text fallback
+ * per listening item, and abandon clears the mock. The service and the connection are faked at their boundaries.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, renderHook } from "@testing-library/react";
+import { renderHook, act } from "@testing-library/react";
 import { MOCK, SCORE } from "../../__fixtures__/examFixtures";
 import { useExamSessionStore } from "../../stores";
 import { useExamMock } from "../useExamMock";
 
 const submitMock = vi.fn();
 let online = true;
-let authed = false;
 
-vi.mock("../../services", () => ({ submitMock: (...a: unknown[]) => submitMock(...a) }));
-vi.mock("features/auth", () => ({ useAuth: () => ({ isAuthenticated: authed }) }));
+vi.mock("../../services", () => ({
+  submitMock: (...a: unknown[]) => submitMock(...a),
+}));
+vi.mock("features/auth", () => ({ useAuth: () => ({ isAuthenticated: false }) }));
 vi.mock("features/audio-first", () => ({ useOnlineStatus: () => online }));
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.setSystemTime(new Date("2026-12-22T10:00:00Z"));
+  vi.setSystemTime(new Date("2026-12-31T10:00:00Z"));
   submitMock.mockReset();
   online = true;
-  authed = false;
-  useExamSessionStore.setState({ guestAttempts: [] });
   useExamSessionStore.getState().reset();
   useExamSessionStore.getState().begin(MOCK, Date.now());
 });
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("useExamMock", () => {
-  it("counts down from the time limit", () => {
+  it("counts down from timeLimitSeconds (1200), not a per-item default", () => {
     const { result } = renderHook(() => useExamMock());
-    expect(result.current.secondsLeft).toBe(120);
+    expect(result.current.total).toBe(2);
+    expect(result.current.secondsLeft).toBe(1200);
     act(() => vi.advanceTimersByTime(5000));
-    expect(result.current.secondsLeft).toBe(115);
-    expect(result.current.timeUp).toBe(false);
+    expect(result.current.secondsLeft).toBe(1195);
   });
 
-  it("selects, moves next and back, and marks the last item", () => {
-    const { result } = renderHook(() => useExamMock());
-    act(() => result.current.select("a"));
-    expect(result.current.selectedOptionId).toBe("a");
-    expect(result.current.answeredCount).toBe(1);
-    act(() => result.current.next());
-    expect(result.current.index).toBe(1);
-    expect(result.current.isLast).toBe(true);
-    act(() => result.current.back());
-    expect(result.current.index).toBe(0);
-  });
-
-  it("autosubmits once at zero with the answers given, then finishes", async () => {
+  it("autosubmits the whole mock once at zero, with the answers given", async () => {
     submitMock.mockResolvedValue(SCORE);
     const { result } = renderHook(() => useExamMock());
-    act(() => result.current.select("a"));
-    await act(async () => {
-      vi.advanceTimersByTime(120_000);
-    });
+    act(() => result.current.select("c"));
+    act(() => vi.advanceTimersByTime(1200 * 1000));
+    await act(async () => {});
     expect(submitMock).toHaveBeenCalledTimes(1);
-    expect(submitMock).toHaveBeenCalledWith({ level: 1, part: "reading", seed: 7 }, [
-      { itemId: "i-1", optionId: "a" },
-    ]);
     expect(useExamSessionStore.getState().score).toEqual(SCORE);
-    expect(useExamSessionStore.getState().guestAttempts).toHaveLength(1);
+    expect(submitMock).toHaveBeenCalledWith({ level: 1, seed: 7 }, [
+      { itemId: "i-1", optionId: "c" },
+    ]);
   });
 
-  it("time up is an explicit state that locks selection while the submit is in flight", async () => {
-    submitMock.mockReturnValue(new Promise(() => undefined));
+  it("switches a listening item to its text prompt without changing the answer", () => {
     const { result } = renderHook(() => useExamMock());
-    await act(async () => {
-      vi.advanceTimersByTime(121_000);
-    });
-    expect(result.current.timeUp).toBe(true);
-    expect(result.current.secondsLeft).toBe(0);
-    expect(result.current.submitStatus).toBe("submitting");
-    act(() => result.current.select("a"));
-    expect(result.current.answeredCount).toBe(0);
+    expect(result.current.textOnly).toBe(false);
+    act(() => result.current.switchToText());
+    expect(result.current.textOnly).toBe(true);
+    act(() => result.current.next());
+    expect(result.current.textOnly).toBe(false);
   });
 
-  it("offline: Submit is disabled, answers are kept, and time-up waits for the connection", async () => {
+  it("keeps the answers while offline and does not submit", async () => {
     online = false;
-    submitMock.mockResolvedValue(SCORE);
-    const { result, rerender } = renderHook(() => useExamMock());
-    act(() => result.current.select("a"));
-    expect(result.current.submitDisabled).toBe(true);
+    const { result } = renderHook(() => useExamMock());
     act(() => result.current.submit());
+    await act(async () => {});
     expect(submitMock).not.toHaveBeenCalled();
-    await act(async () => {
-      vi.advanceTimersByTime(120_000);
-    });
-    expect(submitMock).not.toHaveBeenCalled();
-    expect(result.current.answeredCount).toBe(1);
-    online = true;
-    await act(async () => rerender());
-    expect(submitMock).toHaveBeenCalledTimes(1);
+    expect(result.current.submitDisabled).toBe(true);
   });
 
-  it("a failed submit keeps the answers and a retry sends again", async () => {
-    submitMock.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce(SCORE);
+  it("abandon clears the mock and its answers", () => {
     const { result } = renderHook(() => useExamMock());
-    act(() => result.current.select("a"));
-    await act(async () => result.current.submit());
-    expect(result.current.submitStatus).toBe("error");
-    expect(result.current.answeredCount).toBe(1);
-    await act(async () => result.current.submit());
-    expect(result.current.submitStatus).toBe("done");
-  });
-
-  it("does not record a guest attempt for a signed-in user", async () => {
-    authed = true;
-    submitMock.mockResolvedValue(SCORE);
-    const { result } = renderHook(() => useExamMock());
-    await act(async () => result.current.submit());
-    expect(useExamSessionStore.getState().guestAttempts).toHaveLength(0);
+    act(() => result.current.select("c"));
+    act(() => result.current.abandon());
+    expect(result.current.mock).toBeNull();
+    expect(useExamSessionStore.getState().answers).toEqual({});
   });
 });

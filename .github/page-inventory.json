@@ -445,7 +445,24 @@
     },
     {
       "route": "/test/mock",
-      "component": "ExamMockPage",
+      "component": "ExamMockIntroPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/test/mock/question",
+      "component": "ExamMockQuestionPage",
       "archetype": "detail",
       "mode": "focus",
       "chrome": {

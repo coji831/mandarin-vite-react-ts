@@ -21,6 +21,8 @@ const start_tone = "/start/tone";
 const session_page = "/session";
 const test_quiz = "/test/quiz";
 const test_mock = "/test/mock";
+// The timed mock's question screens (Epic 55 / Story 55-12): one 40-item mock, reached from the intro.
+const test_mock_question = "/test/mock/question";
 const test_results = "/test/results";
 
 // Read tab
@@ -77,6 +79,7 @@ export {
   session_page,
   test_quiz,
   test_mock,
+  test_mock_question,
   test_results,
   read_page,
   read_typing,

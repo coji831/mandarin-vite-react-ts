@@ -12,6 +12,7 @@ export {
   session_page,
   test_quiz,
   test_mock,
+  test_mock_question,
   test_results,
   read_page,
   read_typing,

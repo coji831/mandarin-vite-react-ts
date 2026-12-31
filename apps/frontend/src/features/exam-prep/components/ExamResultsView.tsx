@@ -86,13 +86,13 @@ export function ExamResultsView({
       <Box as="section" variant="card" padding="md" radius="lg" aria-label="Your score">
         <Stack gap="md">
           <Stack direction="row" gap="sm" align="center" wrap>
-            <h2 className="m-0">{EXAM_PART_LABEL[score.part]} score</h2>
+            <h2 className="m-0">Mock score</h2>
             <Badge variant="surface">{BAND_LABEL[band]}</Badge>
           </Stack>
           <Progress
             value={score.scaledScore}
             threshold={EXAM_PASS_PERCENT}
-            aria-label={`${EXAM_PART_LABEL[score.part]} score`}
+            aria-label="Mock score"
             label={`${score.scaledScore} out of 100, ${summary}`}
           />
           <p className="m-0">

@@ -97,6 +97,7 @@ import {
   auth_page,
   hsk_bridge,
   hsk_grammar,
+  test_mock_question,
   test_results,
   profile_page,
   progress_exams_page,
@@ -244,7 +245,7 @@ describe("every page stays reachable", () => {
   // walk, so /hsk shows its error frame and the grammar link is not offered (the same reason as hsk_bridge below).
   it("reaches every page from the tabs and the menu when signed in, but the mock results and the HSK grammar link", async () => {
     auth.signedIn = true;
-    expect(unreached(await walk())).toEqual([hsk_grammar, test_results]);
+    expect(unreached(await walk())).toEqual([hsk_grammar, test_mock_question, test_results]);
   }, 60000);
 
   // Epic 52 / Story 52-5: guest Today no longer links the setup pages; a guest at /start or /start/tone goes to `/`.
@@ -255,6 +256,7 @@ describe("every page stays reachable", () => {
       start_tone,
       hsk_bridge,
       hsk_grammar,
+      test_mock_question,
       test_results,
       progress_exams_page,
       profile_page,

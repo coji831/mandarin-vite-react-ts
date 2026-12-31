@@ -92,7 +92,8 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   // and the ledger records the same value for bare /session.
   { path: "/session", exact: true, archetype: "detail" }, // SessionPage (daily run, 51-6)
   { path: "/test/quiz", exact: true, archetype: "empty" }, // QuizPage (no ?type=)
-  { path: "/test/mock", exact: true, archetype: "detail" }, // ExamMockPage (Epic 46 46-7)
+  { path: "/test/mock", exact: true, archetype: "detail" }, // ExamMockIntroPage (Epic 46 46-7; Epic 55 55-12)
+  { path: "/test/mock/question", exact: true, archetype: "detail" }, // ExamMockQuestionPage (Epic 55 55-12)
   { path: "/test/results", exact: true, archetype: "reports" }, // ExamResultsPage (Epic 46 46-7)
   { path: "/start", exact: true, archetype: "wizard" }, // StartPage (Epic 52 / 52-2)
   { path: "/start/tone", exact: true, archetype: "wizard" }, // ToneGatePage: listening practice (Epic 52 52-3)

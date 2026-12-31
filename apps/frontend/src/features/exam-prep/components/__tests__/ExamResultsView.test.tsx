@@ -28,7 +28,7 @@ function renderView(overrides: Partial<ExamResultsViewProps> = {}) {
 describe("ExamResultsView", () => {
   it("user: score with a text band, prediction per part and the history table", () => {
     renderView();
-    expect(screen.getByText("Reading score")).toBeTruthy();
+    expect(screen.getByText("Mock score")).toBeTruthy();
     expect(screen.getAllByText("Pass range").length).toBeGreaterThan(0);
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("75");
     expect(screen.getByText("Listening: no mock taken yet")).toBeTruthy();
@@ -52,7 +52,7 @@ describe("ExamResultsView", () => {
     expect(screen.queryByText("History")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(props.onSignIn).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Reading score")).toBeTruthy();
+    expect(screen.getByText("Mock score")).toBeTruthy();
   });
 
   it("user with an unsaved attempt sees a warn", () => {
@@ -85,6 +85,6 @@ describe("ExamResultsView", () => {
       historyStatus: "loading",
     });
     expect(screen.getByText(/You are offline/)).toBeTruthy();
-    expect(screen.getByText("Reading score")).toBeTruthy();
+    expect(screen.getByText("Mock score")).toBeTruthy();
   });
 });
