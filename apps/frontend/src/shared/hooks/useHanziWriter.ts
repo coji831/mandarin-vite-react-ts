@@ -16,9 +16,9 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { determineStrokeRules } from "./strokeUtils";
+import { determineStrokeRules } from "../components/CharacterStroke/strokeUtils";
 
-type UseHanziWriterReturn = {
+export type UseHanziWriterReturn = {
   /** Ref to attach to the canvas container div */
   canvasRef: React.RefObject<HTMLDivElement | null>;
   /** Whether the writer is ready for interaction */

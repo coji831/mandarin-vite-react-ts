@@ -23,7 +23,7 @@ import { useAudioItemPlayback } from "shared/hooks";
 import { openHub } from "shared/store";
 import { AnimationCanvas } from "./AnimationCanvas";
 import "./CharacterStrokePlayer.css";
-import { useHanziWriter } from "./useHanziWriter";
+import { useHanziWriter } from "../../hooks/useHanziWriter";
 
 export type CharacterStrokeMode = "full" | "mini";
 

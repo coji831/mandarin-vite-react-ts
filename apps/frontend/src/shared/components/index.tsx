@@ -43,7 +43,7 @@ export { AnimationCanvas } from "./CharacterStroke";
 export type { AnimationCanvasProps } from "./CharacterStroke";
 export { CharacterStrokePlayer } from "./CharacterStroke";
 export type { CharacterStrokePlayerProps, CharacterStrokeMode } from "./CharacterStroke";
-export { useHanziWriter } from "./CharacterStroke/useHanziWriter";
+export { useHanziWriter } from "../hooks/useHanziWriter";
 export { TopNav } from "./TopNav/TopNav";
 export type { TopNavItem, TopNavProps } from "./TopNav/TopNav";
 export { PitchRecorder } from "./PitchRecorder/PitchRecorder";
