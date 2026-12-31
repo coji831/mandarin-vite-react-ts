@@ -91,8 +91,11 @@ export function configureNestShellApp(app: INestApplication): void {
   // Readers' generate gate is the shared daily AI quota
   // (`IAIQuota.consume`) plus the 5-passage storage cap
   // (`ReadersService.checkStorageLimit`); no express-rate-limit on that route.
-  // A local walk or smoke run makes more requests a minute than a person does. Never in production.
-  const limitsOff = process.env.RATE_LIMIT_OFF === "true" && process.env.NODE_ENV !== "production";
+  // A local walk or smoke run makes more requests a minute than a person does. Never in production, and
+  // never under test: the limiter tests run with the same local env file.
+  const limitsOff =
+    process.env.RATE_LIMIT_OFF === "true" &&
+    !["production", "test"].includes(process.env.NODE_ENV ?? "");
   if (!limitsOff) {
     expressApp.use(["/api/v1/words", "/api/v1/readers/passages"], identifyForRateLimit);
     expressApp.use("/api/v1/words", rateLimitWordsByAuth);

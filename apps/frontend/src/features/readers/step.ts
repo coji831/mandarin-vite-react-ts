@@ -9,4 +9,6 @@ export { useRecordReveal } from "./hooks/useRecordReveal";
 export { useSaveWord, type UseSaveWordResult } from "./hooks/useSaveWord";
 export { useWordLookup, type UseWordLookupResult } from "./hooks/useWordLookup";
 export { fetchPassages, fetchPassageDetail } from "./services/passageService";
-export type { PassageSummary, SentenceData, WordLookupResponse, WordSource } from "./types";
+export type { SentenceData } from "./components/SentenceDisplay";
+export type { PassageSummary, WordSource } from "./types";
+export type { WordLookupResponse } from "./types/api";

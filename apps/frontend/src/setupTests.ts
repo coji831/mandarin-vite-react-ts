@@ -17,7 +17,7 @@ globalThis.FormData = nodeFormData.constructor as typeof FormData;
 
 // Files in the node environment skip the DOM helpers: loading them costs more than the tests.
 if (typeof window !== "undefined") {
-  await import("@testing-library/jest-dom");
+  await import("@testing-library/jest-dom/vitest");
   const { cleanup } = await import("@testing-library/react");
   // Mocks are auto-reset via vitest config (clearMocks, mockReset, restoreMocks)
   afterEach(() => cleanup());
