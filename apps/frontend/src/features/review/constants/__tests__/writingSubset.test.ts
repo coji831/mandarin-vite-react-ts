@@ -11,7 +11,7 @@ import { WRITING_SUBSET_COPY } from "../writingSubset";
 describe("WRITING_SUBSET_COPY (AC9)", () => {
   it("pins the exact Standard HSK writing-subset line", () => {
     expect(WRITING_SUBSET_COPY).toBe(
-      "Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)",
+      "Official HSK 1–2 Writing Subset: 102 chars (80% of study focuses on recognition)",
     );
   });
 
