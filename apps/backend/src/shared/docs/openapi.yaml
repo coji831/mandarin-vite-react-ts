@@ -6,12 +6,12 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 91 route paths
-    across the 28 backend modules (activity, ai, assistant, audio, auth, characters,
-    chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
-    observability, phonetic-clusters, preferences, progress, progression, quiz, radicals, readers,
-    review, session-run, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
-    foundations).
+    This reference documents the full NestJS 11 route surface: 95 route paths
+    across the 30 backend modules (activity, ai, assistant, audio, auth, characters,
+    chengyu, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics,
+    observability, phonetic-clusters, preferences, progress, progression, quick-test, quiz, radicals,
+    readers, review, session-run, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin
+    lives under foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, client-error
