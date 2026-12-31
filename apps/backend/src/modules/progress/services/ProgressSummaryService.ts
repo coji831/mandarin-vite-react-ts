@@ -4,8 +4,8 @@
  *   days and card ratings, in the learner's local time. A failed source throws; no count is ever zeroed by a failure.
  */
 import type { ProgressSummary } from "@mandarin/shared-types";
-import type { ActivityStudyReads } from "../../activity/services/ActivityStudyReads.js";
 import type { ProgressSummaryRepository } from "../repositories/ProgressSummaryRepository.js";
+import type { StudyActivityEventReads } from "../types/study-activity.js";
 import type { StudyActivityReader } from "./StudyActivityReader.js";
 
 const DAY_MS = 86_400_000;
@@ -19,7 +19,7 @@ export interface ProgressSummaryDeps {
     "levelOneWordIds" | "writingListCharacterIds" | "countReadWords" | "countWrittenCharacters"
   >;
   study: Pick<StudyActivityReader, "latest" | "between">;
-  events: Pick<ActivityStudyReads, "studyTimesBetween">;
+  events: Pick<StudyActivityEventReads, "studyTimesBetween">;
 }
 
 /** Thrown when `tzOffsetMinutes` is not a whole number of minutes in -840..840. */
