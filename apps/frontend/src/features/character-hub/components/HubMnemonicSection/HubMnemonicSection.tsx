@@ -10,7 +10,8 @@
  * Loading, Cached, Empty, Generating, Display, Editing, Saving, Error, Timeout, Pictograph.
  */
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect } from "react";
+import { useMnemonicRegenerate } from "../../hooks/useMnemonicRegenerate";
 import { usePhaseGate } from "shared/hooks";
 import { Modal } from "@coji831/spine-react";
 import { Button, MnemonicCard, GuestUpsell } from "shared/components";
@@ -51,32 +52,20 @@ function MnemonicSectionInner({ character }: { character: string }) {
   // gated behind sign-in.
   const { isAuthenticated } = useAuth();
 
-  const [showRegenerateConfirm, setShowRegenerateConfirm] = useState(false);
-
   // ── Load mnemonic on mount / character change ──────
 
   useEffect(() => {
     loadMnemonic(character);
   }, [character, loadMnemonic]);
 
-  // ── Regenerate with confirm ────────────────────────
+  // ── Regenerate with confirm (state in useMnemonicRegenerate) ──
 
-  const handleRegenerate = useCallback(() => {
-    if (state.type === "Display" && state.isEdited) {
-      setShowRegenerateConfirm(true);
-    } else {
-      generateMnemonic(character);
-    }
-  }, [state, character, generateMnemonic]);
-
-  const handleConfirmRegenerate = useCallback(() => {
-    setShowRegenerateConfirm(false);
-    generateMnemonic(character);
-  }, [character, generateMnemonic]);
-
-  const handleCancelRegenerate = useCallback(() => {
-    setShowRegenerateConfirm(false);
-  }, []);
+  const {
+    showRegenerateConfirm,
+    handleRegenerate,
+    handleConfirmRegenerate,
+    handleCancelRegenerate,
+  } = useMnemonicRegenerate({ state, character, generateMnemonic });
 
   // ── State Switch ───────────────────────────────────
 

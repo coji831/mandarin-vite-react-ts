@@ -4,29 +4,29 @@
  * Story 18.5: Character Detail Hub (Phase 1 Minimal)
  *
  * Single "Save to Review" and "Mark Learned" buttons per Phase 1 wireframe.
- * Uses useReview for the API call (cross-cutting),
- * manages local UI state for loading/success transitions.
+ * The loading, success and retry state lives in `useHubActions`, which calls useReview
+ * (cross-cutting). This component owns only the guest gate and the projection.
  */
 
 import { Button, Icon } from "shared/components";
-import { useState } from "react";
-import { useReview } from "shared/hooks";
 import { useAuth } from "features/auth";
+import { useHubActions } from "../../hooks/useHubActions";
 
 type HubActionsProps = {
   character: string;
 };
 
-type FailedAction = "save" | "mark" | null;
-
 export function HubActions({ character }: HubActionsProps) {
-  const { saveToReview, markLearned } = useReview();
-  const [isSaving, setIsSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [isMarking, setIsMarking] = useState(false);
-  const [marked, setMarked] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [failedAction, setFailedAction] = useState<FailedAction>(null);
+  const {
+    isSaving,
+    saved,
+    isMarking,
+    marked,
+    error,
+    handleSaveToReview,
+    handleMarkLearned,
+    handleRetry,
+  } = useHubActions(character);
   const { isAuthenticated } = useAuth();
 
   // Bug 2: these actions are backed by a stub (no backend call) — showing
@@ -34,49 +34,6 @@ export function HubActions({ character }: HubActionsProps) {
   // registered-only actions for guests entirely (the mnemonic tab already
   // carries the sign-in upsell within this modal).
   if (!isAuthenticated) return null;
-
-  const handleSaveToReview = async () => {
-    if (saved || isSaving) return;
-    setError(null);
-    setFailedAction(null);
-    setIsSaving(true);
-    try {
-      await saveToReview(character);
-      setSaved(true);
-    } catch {
-      setError("Failed to save. Please try again.");
-      setFailedAction("save");
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleMarkLearned = async () => {
-    if (marked || isMarking) return;
-    setError(null);
-    setFailedAction(null);
-    setIsMarking(true);
-    try {
-      await markLearned(character);
-      setMarked(true);
-    } catch {
-      setError("Failed to mark as learned. Please try again.");
-      setFailedAction("mark");
-    } finally {
-      setIsMarking(false);
-    }
-  };
-
-  const handleRetry = () => {
-    if (!failedAction) return;
-    setError(null);
-    setFailedAction(null);
-    if (failedAction === "save") {
-      handleSaveToReview();
-    } else {
-      handleMarkLearned();
-    }
-  };
 
   return (
     <div className="flex-col items-center gap-xs">
