@@ -109,24 +109,25 @@ S1 and S7; S13 depends on S4, S5 and the topic column; S14 depends on S6; S16 de
 
 ## Verification (at close)
 
-Run 2027-01-01 on branch `epic-55-hsk-writing` (head `dd970f49`). Environment: `npm run env:doctor` reported the local
-database (`localhost:5434/app`, `localhost:5434/app_test`); no test ran against the shared remote database. Node v26.15.1
-here; CI and production use 24.
+Run 2027-01-01 on branch `epic-55-hsk-writing`, base `38fdd6c7`. Environment: `npm run env:doctor` reported both
+databases local (`localhost:5434/app`, `localhost:5434/app_test`); no test ran against the shared remote database. Node
+v26.15.1 here; CI and production use 24.
 
-| Gate                           | Command                                                             | Result                                                                                                                                                                                                                     |
-| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1-4 Tier 1 format, lint, build | `npm run check` (static gates) and the Tier 1 set                   | PASS, 14 of 14 (from the run before this close; not re-run here)                                                                                                                                                           |
-| 6 Full tests                   | `npm run test:full`                                                 | PASS, exit 0. Backend 382 files and 3917 tests; frontend 360 files and 2808 tests; shared-utils 1 file and 16 tests. Log: `logs/epic55-test-full.log`                                                                      |
-| 7 Story tests                  | `npm run test-storybook --workspace=@mandarin/frontend`             | PASS, 16 (from the run before this close; not re-run here)                                                                                                                                                                 |
-| 7 Registry stories             | `npm run check:registry-stories`                                    | PASS, all 45 shared components pass the storybook contract                                                                                                                                                                 |
-| 7 Module boundaries            | `npm run check:module-boundaries`                                   | PASS, shared imports respect the direction rule                                                                                                                                                                            |
-| 7 Page inventory               | `npm run check:page-inventory`                                      | PASS, 37 entries (37 conform, 0 diverge)                                                                                                                                                                                   |
-| 10 Backend type-check          | `npm run typecheck --workspace=@mandarin/backend`                   | PASS, exit 0                                                                                                                                                                                                               |
-| 11 Frontend audit              | `frontend-audit` skill, scope `apps/frontend` changes on the branch | NOT PASS. Machine gates pass; the judgement pass found HIGH rule breaks (see Audit findings). Recorded, not fixed here                                                                                                     |
-| 12 Backend audit               | `backend-audit` skill, scope `apps/backend` changes on the branch   | NOT PASS. Partial pass over the epic 55 controllers; no violation confirmed there. The module-by-module audit of the 211 changed backend files was not completed in this run                                               |
-| 13 Docs, design, close check   | `npm run design-audit:foundation`; `npm run epic:close -- --check`  | `design-audit:foundation` PASS, 0 page-anatomy findings of 666. `epic:close --check` reports no finding for epic 55; its 14 findings are on epics 37 to 50 and 54 (owner-ack lines and gate 11/12 records), not fixed here |
-| 21 Commit message              | `npm run check:commit-message`                                      | Run after the close commit; result in the run report                                                                                                                                                                       |
-| 24 Screens                     | `EPIC=55 npm run e2e:screens --workspace=@mandarin/frontend`        | PASS, 256 checks, 0 fail (from the run before this close; not re-run here)                                                                                                                                                 |
+| Gate                           | Command                                                             | Result                                                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1-4 Tier 1 format, lint, build | `npm run check` (14 static gates)                                   | PASS, 14 of 14, 0 failed. Log: `logs/epic55-final-check.log`                                                                                                               |
+| 6 Full tests                   | `npm run test:full`                                                 | PASS, exit 0. Backend 382 files and 3917 tests; frontend 366 files and 2827 tests; srs-core 1 file and 16 tests. Log: `logs/epic55-final-test-full.log`                    |
+| 7 Story tests                  | `npm run test-storybook --workspace=@mandarin/frontend`             | PASS, 74 files and 331 tests. Log: `logs/epic55-final-storybook.log`                                                                                                       |
+| 7 Registry stories             | `npm run check:registry-stories`                                    | PASS, all 45 shared components pass the storybook contract                                                                                                                 |
+| 7 Module boundaries            | `npm run check:module-boundaries`                                   | PASS, shared imports respect the direction rule                                                                                                                            |
+| 7 Page inventory               | `npm run check:page-inventory`                                      | PASS, 37 entries (37 conform, 0 diverge)                                                                                                                                   |
+| 10 Backend type-check          | `npm run typecheck --workspace=@mandarin/backend`                   | PASS, exit 0                                                                                                                                                               |
+| 11 Frontend audit              | `frontend-audit` skill, scope `apps/frontend` changes on the branch | NOT PASS (partial). State HIGH cleared; apiClient HIGH cleared on re-check; grammar MEDIUM accepted by owner as built. DESIGN.md lint PASS, 0 findings. See Audit findings |
+| 12 Backend audit               | `backend-audit` skill, scope `apps/backend` changes on the branch   | NOT PASS (partial). 3 MEDIUM and 1 LOW fixed; the module-by-module read of the 211 changed backend files is not exhaustive. See Audit findings                             |
+| 13 Design audit                | `npm run design-audit:foundation`                                   | PASS, 0 page-anatomy findings of 666                                                                                                                                       |
+| 13 Epic close check            | `npm run epic:close -- --check`                                     | Not re-run in this record; its 14 findings on epics 37 to 50 and 54 are unchanged from the prior close                                                                     |
+| 21 Commit message              | `npm run check:commit-message`                                      | PASS, 58 checked, 0 findings, 4 warnings (run before the close commit; re-run after it)                                                                                    |
+| 24 Screens                     | `EPIC=55 npm run e2e:screens --workspace=@mandarin/frontend`        | PASS, 256 checks, 0 fail. Screenshots: `verification-artifacts/screens/`                                                                                                   |
 
 ### Surface table
 
@@ -139,13 +140,32 @@ here; CI and production use 24.
 | Epic and story docs, close sections               | Verified: the endpoints in `hsk-goal`, `exam-prep`, `quick-test` and `grammar` controllers match `ROUTE_PATTERNS` (`packages/shared-constants/src/index.js`); module folders exist under `apps/backend/src/modules/`. Story 55-5 AC corrected from GET to POST (left unticked) |
 | `.claude/rules/` rules changed by this epic       | None changed by this epic                                                                                                                                                                                                                                                      |
 
-### Audit findings (not fixed in this close)
+### Audit findings (close record, 2027-01-01)
 
-- HIGH, frontend, rule "never call `apiClient` from a component": `apps/frontend/src/features/dashboard/components/DailyPlanStripView.tsx`.
-- HIGH, frontend, rule "never store state inside a `components/` directory" (`useState` present): `apps/frontend/src/features/session/components/RunSteps.tsx`, `SentenceStep.tsx`, `WriteSteps.tsx`, `apps/frontend/src/shared/components/AppTopBar/TopMenu.tsx`, `apps/frontend/src/features/auth/components/LoginForm.tsx`, `RegisterForm.tsx`. Several predate this epic; owner to say which are in scope for a follow-up story.
-- MEDIUM, frontend, design: grammar-by-level uses `FilterChip` (`apps/frontend/src/features/grammar/components/GrammarFilterBar.tsx`, `HskGrammarView.tsx`); the approved design says `RadioGroup`. Owner to confirm or align.
-- Frontend: `npx @google/design.md lint DESIGN.md` printed no output in this run and its exit code was not captured. Re-run before the next close.
-- Backend, epic 55 controllers: auth choices are intentional. `GET /v1/quick-test/questions` has no guard (owner decision: guests see questions only); `quick-test` submit and undo require sign-in; `exam-prep` mocks start and submit, predictions and summaries use `OptionalAuthGuard` with guest tests in `exam-attempt-persistence.test.ts`. Error messages follow `"Failed to {action} {resource}"`. No violation confirmed.
+- **Frontend state (CLEARED):** all state moved into hooks. Production code under `components/` holds no `useState`
+  (the only match is in a test file). Commits: `fb25e35e`, `b79459e9`, `76d11c90`, `dd1e0d69`, `773b1211`, `73132439`,
+  `d9177904`, `1e67c99a`, `62b2caf2`, `047672b4`, `5c28deeb`, `d2ab27db`, `35a872e9`, `5089dc27`, `ba6fd612`, `abee9c25`,
+  `36c7dbb3`, `8ead6ad5`, `c8148532`, `90c28061`.
+- **Frontend apiClient in components (CLEARED on re-check):** `apps/frontend/src/features/dashboard/components/DailyPlanStripView.tsx`
+  makes no call; the match is a comment in its header. `AudioWindowCue.tsx` also only mentions `apiClient` in a comment.
+- **Frontend design, grammar-by-level chips (MEDIUM, accepted):** `FilterChip` in `apps/frontend/src/features/grammar/components/GrammarFilterBar.tsx`
+  and `HskGrammarView.tsx`, where the approved design says `RadioGroup`. Owner approved chips as built (see Known gaps).
+- **Frontend Retry (fixed):** `usePinyinTonesPool` Retry now refetches the pinyin and tones pool (`c8148532`).
+- **DESIGN.md lint (PASS):** `npx @google/design.md lint DESIGN.md` run on this record: 0 errors, 0 warnings, 0 infos
+  (`logs/epic55-final-designmd-lint.log`).
+- **Backend (3 MEDIUM and 1 LOW fixed):** `c16026cc` (progress summary reads the study event type locally), `73fbbba9`
+  (HSK goal and quick test routes in OpenAPI), `16f8ce2b` (session-run module in the backend design doc), `a3451b0f`
+  (grammar level query header covers hskLevel 1 to 6), `39971a06` (OpenAPI header counts match 95 paths and 30 modules).
+- **Backend coverage:** a rule-based scan covered all 211 changed backend files (`git diff --name-only main...HEAD -- apps/backend`).
+  The controllers and key services were read in full. The module-by-module line read is not exhaustive, so backend-audit stays partial.
+- **Backend, epic 55 controllers (intentional):** `GET /v1/quick-test/questions` has no guard (owner decision: guests see questions only); `quick-test` submit and undo require sign-in; `exam-prep` mocks start and submit, predictions and summaries use `OptionalAuthGuard` with guest tests in `exam-attempt-persistence.test.ts`. Error messages follow "Failed to {action} {resource}" except the guard 401 below.
+- **Owner item (open):** the guard-level 401 body "Please sign in to access this feature" appears in 11 controllers
+  (`assistant-nest`, `nudge-preference-nest`, `exam-prep-nest`, `hsk-goal-nest`, `first-run-preference-nest`,
+  `focus-preference-nest`, `script-preference-nest`, `progress-nest`, `quick-test-nest`, `session-run-nest`) and in 2 guard files
+  (`auth-guard.shared.ts`, `require-auth.guard.ts`). The repo rule is "Failed to {action} {resource}". Not changed:
+  owner decision needed, because it alters response bodies used by clients.
+- **Other backend LOW items, left with reasons:** `ActivityStudyReads` default DI (established pattern); `/v1/study/handwriting/rate`
+  is not in OpenAPI (not documented on main either).
 
 ### Known gaps and owner items (open, not closed silently)
 
@@ -164,7 +184,9 @@ here; CI and production use 24.
 - `hsk-resume` stale-data copy and expiry not built.
 - Manifest drift of about 15 unrelated seed entries predates this epic; separate story.
 - Epic 53's "See results" control is not drawn in 53's frame; the past-sitting route is reached by address only.
-- Reachability: `/test/quiz` is expected unreached by the walk (the HSK page renders its error frame in the walk); owner decision recorded (`dd970f4`).
+- [CLOSED 2027-01-01] Reachability: `/test/quiz` is reachable from the tabs and menu after this epic; owner chose to update the expectation. `test:full` passes on this record.
+- Owner item (open): standardise the guard-level 401 body to "Failed to {action} {resource}" across the 11 controllers and 2 guard files listed under Audit findings. Owner decision: it changes response bodies clients read.
+- Backend-audit is partial: the module-by-module line read of the 211 changed backend files is not exhaustive (controllers and key services were read in full).
 - [CLOSED 2027-01-01] Node v26 in this environment; CI and production use 24. Owner accepted this.
 - Stories table statuses and commit columns are not back-filled in this close (still "planned"); the story docs carry their own status.
 - Not run in this close: `npm run epic:close:sweep`; `npm run generate:system-map`; `npm run logs:capture`.
