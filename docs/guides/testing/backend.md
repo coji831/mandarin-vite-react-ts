@@ -37,7 +37,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    setupFiles: "./tests/setupTests.ts",
+    setupFiles: "./tests/setup.ts",
     clearMocks: true,
     mockReset: true,
     restoreMocks: true,
@@ -205,8 +205,10 @@ test("GET /api/v1/progress returns list", async () => {
 
 13. Integration suites
 
+- Unit tests need no database or server: `scripts/no-network.mjs` fails one that connects outside its own process.
+
 - Command: `npm run test:integration` in `apps/backend` (config: `vitest.integration.config.ts`, which includes `tests/integration/**/*.test.ts`).
-- Variable: `TEST_DATABASE_URL`, read from the monorepo-root `.env.local`. It is the Neon `test` branch, cloned from dev and disposable. `tests/setup.ts` copies it into `DATABASE_URL` for the run and refuses to run when the two are equal.
+- Variable: `TEST_DATABASE_URL`, a disposable database. After `npm run db:local` it is the local `app_test` (from `.env.db.local`); otherwise the Neon `test` branch in `.env.local`. `tests/setup.ts` copies it into `DATABASE_URL` for the run and refuses to run when the two are equal.
 - `getDatabaseUrl()` in `tests/integration/helpers/db.ts` reads `TEST_DATABASE_URL` and fails fast when it is unset.
 - Migrations for the test branch: `npm run db:test:migrate` (in `apps/backend`). It touches `TEST_DATABASE_URL` only.
 - Write suites run only with `RUN_DB_WRITE_TESTS=1`. Without it, seven suites skip and the rest run.

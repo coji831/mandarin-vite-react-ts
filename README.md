@@ -48,6 +48,7 @@ cd mandarin-vite-react-ts
 export NPM_TOKEN=<your token>   # PowerShell: $env:NPM_TOKEN="<your token>"
 npm install
 cp .env.example .env.local      # then fill it in, see Environment Variables below
+npm run db:local                # optional, needs Docker: a local database with test accounts
 npm run dev                     # Frontend: http://localhost:5173  Backend: http://localhost:3001
 ```
 
@@ -55,21 +56,24 @@ npm run dev                     # Frontend: http://localhost:5173  Backend: http
 
 ### Useful Commands
 
-| Command                           | Description                                    |
-| --------------------------------- | ---------------------------------------------- |
-| `npm run dev`                     | Start frontend + backend                       |
-| `npm run dev:frontend`            | Frontend only                                  |
-| `npm run dev:backend`             | Backend only                                   |
-| `npm run build`                   | Build all workspaces                           |
-| `npm run build:frontend`          | Build frontend only (type-check + bundle)      |
-| `npm test`                        | Run changed-scope tests                        |
-| `npm run test:full`               | Run the full test suite                        |
-| `npm run typecheck`               | Type-check all workspaces                      |
-| `npm run lint`                    | Lint all workspaces (0 errors required)        |
-| `npm run format`                  | Format all workspaces                          |
-| `npm run design-audit`            | Audit CSS/TSX against design tokens            |
-| `npm run check:registry-stories`  | Verify component registry vs Storybook stories |
-| `npm run check:module-boundaries` | Enforce shared→features/modules direction rule |
+| Command                           | Description                                                   |
+| --------------------------------- | ------------------------------------------------------------- |
+| `npm run dev`                     | Start frontend + backend                                      |
+| `npm run db:local`                | Local database and Redis in Docker; `-- off` to stop using it |
+| `npm run env:doctor`              | Show which database and services a command would use          |
+| `npm run verify:pr`               | Everything CI checks, before a push                           |
+| `npm run dev:frontend`            | Frontend only                                                 |
+| `npm run dev:backend`             | Backend only                                                  |
+| `npm run build`                   | Build all workspaces                                          |
+| `npm run build:frontend`          | Build frontend only (type-check + bundle)                     |
+| `npm test`                        | Run changed-scope tests                                       |
+| `npm run test:full`               | Run the full test suite                                       |
+| `npm run typecheck`               | Type-check all workspaces                                     |
+| `npm run lint`                    | Lint all workspaces (0 errors required)                       |
+| `npm run format`                  | Format all workspaces                                         |
+| `npm run design-audit`            | Audit CSS/TSX against design tokens                           |
+| `npm run check:registry-stories`  | Verify component registry vs Storybook stories                |
+| `npm run check:module-boundaries` | Enforce shared→features/modules direction rule                |
 
 ## 🗺️ Future Vision & Roadmap
 
@@ -153,7 +157,7 @@ With access to the project's non-production accounts, this fills in only what is
 
 > **Full variable reference:** See [Environment Setup Guide](docs/guides/getting-started/environment-setup.md) for all required and optional variables, including database, auth, Redis, and Google Cloud configuration.
 
-> **Integration tests** (`npm run test:integration` in `apps/backend`) use `TEST_DATABASE_URL`, the disposable Neon `test` branch, never the dev branch. See [Test Database](docs/guides/setup/database.md#test-database-neon-branch-test).
+> **Integration tests** (`npm run test:integration` in `apps/backend`) use `TEST_DATABASE_URL`, a disposable database, never the dev branch: the local one after `npm run db:local`, otherwise the Neon `test` branch. See [Test Database](docs/guides/setup/database.md#test-database-neon-branch-test).
 
 ## 🤝 Contributing
 

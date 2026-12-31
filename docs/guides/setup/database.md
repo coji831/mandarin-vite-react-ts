@@ -107,31 +107,12 @@ Migrations create:
 
 **View schema:** `apps/backend/prisma/schema.prisma`
 
-### Load Vocabulary Data (Optional)
-
-Populate vocabulary database from CSV:
+### Load the Content
 
 ```bash
 cd apps/backend
-
-# Clean existing data (if any)
-npm run migrate:clean
-
-# Load 500 HSK 3.0 Band 1 words
-npm run migrate:vocab
-
-# Load thematic categories
-npm run migrate:categories
-
-# Check migration progress
-node scripts/check-migration-progress.js
+npm run db:seed
 ```
-
-**Result:**
-
-- 500+ vocabulary words
-- 7+ thematic categories
-- Properly linked word-category relationships
 
 ---
 
@@ -572,17 +553,8 @@ npm run db:reset
 # Open Prisma Studio
 npm run db:studio
 
-# Load vocabulary data
-npm run migrate:vocab
-
-# Load categories
-npm run migrate:categories
-
-# Clean vocabulary data
-npm run migrate:clean
-
-# Check migration progress
-node scripts/check-migration-progress.js
+# Load the content
+npm run db:seed
 ```
 
 ---

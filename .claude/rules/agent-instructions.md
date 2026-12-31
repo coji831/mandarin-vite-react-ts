@@ -94,6 +94,8 @@ A merge deploys nothing to staging or production: that is `railway up`, on the o
 (`docs/guides/operations/deployment.md`).
 
 A lean session (the two MCP servers that get used): `claude --strict-mcp-config --mcp-config .claude/lean.mcp.json`.
+The spine server is the published package, not a local checkout: its pinned release matches the installed
+`@coji831/spine-*` versions, so move the pin with them. It needs `NPM_TOKEN` in the environment.
 
 ## Where to read next
 

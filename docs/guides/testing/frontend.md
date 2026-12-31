@@ -21,6 +21,9 @@ Prerequisites
 
 - Vitest with `jsdom` environment. See `apps/frontend/vite.config.ts` for the canonical config.
 - Setup file: `apps/frontend/src/setupTests.ts` (DOM mocks, global cleanup).
+- A test that needs no browser starts with `// @vitest-environment node`; it runs without the DOM helpers.
+- A unit or component test cannot reach a server: `scripts/no-network.mjs` fails it. Fake the API call.
+- Built screens are compared with the wireframes, words and layout, by `npm run e2e:screens` in `apps/frontend`.
 
 2. React Component Testing (React Testing Library)
 

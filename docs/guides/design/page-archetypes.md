@@ -16,6 +16,9 @@ audience: all
 
 ---
 
+The frames' repeated layouts (title with Back, a row of equal buttons, centred words) are
+`shared/components/FrameLayout`; use them, do not rebuild them.
+
 ## §0 Focus-First Paradigm
 
 **PinyinPal is a Focus-First app — a dual-mode consumer learning app.** Browsing is a launcher; every learning action happens in a chrome-recessed, single-primary-action Focus surface. The product's unit of value is the **session** (a review, a quiz, a reading, a conversation, a timed exam, a speaking drill). Every minute the user is either **(a) choosing the next session (Browse)** or **(b) inside a session (Focus)**. There is no third kind of moment.

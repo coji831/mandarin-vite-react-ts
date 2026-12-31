@@ -271,7 +271,7 @@ Each referenced workspace has its own `tsconfig.json` with its own references ch
 npx tsc -b
 
 # Frontend only
-npm run type-check --workspace=@mandarin/frontend
+npm run typecheck --workspace=@mandarin/frontend
 
 # Specific file
 npx tsc --noEmit apps/frontend/src/path/to/file.tsx
@@ -424,7 +424,7 @@ npx prettier --write "**/*.{ts,tsx,js,json,css}"
 
 # Type Check
 npx tsc -b                                # All TypeScript workspaces
-npm run type-check --workspace=@mandarin/frontend
+npm run typecheck --workspace=@mandarin/frontend
 
 # Test
 npm test                                  # All workspaces
