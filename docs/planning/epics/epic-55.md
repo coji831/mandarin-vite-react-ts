@@ -3,7 +3,7 @@ purpose: "Epic 55 plan: HSK goal and level page, writing from memory, mock exam,
 status: draft
 last-verified: 2026-12-31
 type: planning
-epic-status: planned
+epic-status: completed-with-gaps
 dependencies: [50, 51]
 ---
 

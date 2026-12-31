@@ -11,7 +11,7 @@
 
 - [x] A past attempt returned by `GET /v1/exam-prep/attempts` carries what the results screen needs: score per part and
       the misses (verify: attempts test).
-- [ ] `GET /v1/exam-prep/predictions` and `GET /v1/exam-prep/summaries` return the pass band with
+- [ ] `POST /v1/exam-prep/predictions` and `POST /v1/exam-prep/summaries` return the pass band with
       `PREDICTION_PASS_THRESHOLD` (60) (verify: score-prediction tests). Partly met: both routes are `POST` in code and
       the frontend; the pass band is in the predictions band (60) and the summary text (60 in the prompt). See limitations.
 - [x] A guest gets no history from the server; the guest path is documented in the response, not invented (verify: HTTP test).
@@ -41,9 +41,8 @@
   completion time, store their misses (topic and both answers), `GET /attempts` pages whole sittings with a cursor and
   keeps the flat rows, `GET /attempts/:sittingId` reads one past exam, and the OpenAPI contract and tests cover them.
 - Not done / limitations:
-  - `GET /v1/exam-prep/predictions` and `GET /v1/exam-prep/summaries` are `POST` in code, the OpenAPI contract, and the
-    frontend. The AC text says `GET`. Left as `POST` (changing the method breaks the frontend); the owner should confirm
-    the AC wording.
+  - `POST /v1/exam-prep/predictions` and `POST /v1/exam-prep/summaries` are `POST` in code, the OpenAPI contract, and the
+    frontend. The AC text said `GET`; corrected to `POST` at the epic 55 close (2027-01-01). The method is unchanged.
   - The summary response has no pass-band field; the 60 threshold appears in the summary prompt and the text only.
   - `GET /attempts` keeps the flat `data` rows for the current frontend (`useExamResults`) and adds `sittings` and
     `nextCursor`. The frontend does not read the sittings yet; the results screen and "misses by topic" (S13) move to them.

@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 55 plan pack: HSK goal and HSK page, writing from memory, mock exam, quick test and grammar by level"
-status: planned
-last-verified: 2026-12-31
+status: completed-with-gaps
+last-verified: 2027-01-01
 type: planning
 ---
 
 # Epic 55: HSK and writing
 
-**Status:** planned
+**Status:** completed-with-gaps
 
 ## Goal
 
@@ -38,8 +38,8 @@ carry-ins from 50, 51, 53 and 54 that land on these screens (see Stories S15, S1
   `ROUTE_PATTERNS` in `packages/shared-constants/src/index.js` in S2.
 - Writing list — `SUBSET_CHARACTERS` (`apps/frontend/src/features/writing-practice/constants/subset.ts`) and the
   server flag `Character.isHskHandwritingSubset` (seed in `content/seed/phase2`) — expands to 102 characters with 茶 and
-  喝. Progress "Write" (`apps/backend/src/modules/progress/repositories/ProgressSummaryRepository.ts`) counts the same
-  list. Consumers: `write`, `write-result`, `hsk`, `apps/backend/src/modules/review` handwriting rating.
+  喝. Progress "Write" (`apps/backend/src/modules/progress/repositories/ProgressSummaryRepository.ts`) counts only the
+  level-1 characters of that list: 74 of 102 (owner decision). Consumers: `write`, `write-result`, `hsk`, `apps/backend/src/modules/review` handwriting rating.
 - Mock exam — existing `POST /v1/exam-prep/mocks/start` and `POST /v1/exam-prep/mocks/submit`; the response carries
   `timeLimitSeconds: 1200` for 40 items (today `SECONDS_PER_ITEM_DEFAULT = 60` in
   `apps/backend/src/modules/exam-prep/types/index.ts` is replaced by the epic's contract, not shortened).
@@ -83,13 +83,18 @@ S1 and S7; S13 depends on S4, S5 and the topic column; S14 depends on S6; S16 de
 
 - [ ] AC1: the HSK page shows the level, words read and characters written for a signed-in learner, a guest and a new
       learner, on the `hsk`, `hsk-guest` and `hsk-new` frames (verify: `npm run e2e:screens --workspace=@mandarin/frontend`
-      with `EPIC=55`).
+      with `EPIC=55`). Not met: the `hsk-guest` counts are not drawn (no device word store), so the guest level and words are the open part.
 - [ ] AC2: writing practice picks from the official list of the level, checks strokes, and counts the same list as
-      Progress (verify: S1 test that Progress and the writing list read the same 102 characters; S11 check path).
-- [ ] AC3: a mock exam can be left only after a confirm, and its results by part offer to study the misses (verify:
-      `test-leave` and `test-results` frames in the screen check).
+      Progress (74 of 102, level 1 only; verify: S1 test that Progress and the writing list read the same 102 characters;
+      S11 check path). Not met: stroke coverage for the 102 list is unverified (self-grade covers gaps), and the session
+      write step has no self-grade fallback in the UI (story 55-16).
+- [x] AC3: a mock exam can be left only after a confirm, and its results by part offer to study the misses (verify:
+      `test-leave` and `test-results` frames in the screen check). Met; "study the misses" opens `/session` (owner decision).
 - [ ] AC4: the quick test marks known words and the learner can undo that in Progress (verify: S6 undo test; S14 frame).
-- [ ] AC5: grammar patterns are listed by level (verify: `GET /v1/grammar/patterns?hskLevel=1` returns only level 1).
+      Not met: guest quick-test results are sign-in only (owner decision); the browse list with `source=all` still shows
+      marked words (owner to decide); stale-data copy and expiry are not built.
+- [x] AC5: grammar patterns are listed by level (verify: `GET /v1/grammar/patterns?hskLevel=1` returns only level 1;
+      grammar-by-level integration test, passed in `test:full`).
 
 ## Deferrals
 
@@ -105,10 +110,65 @@ S1 and S7; S13 depends on S4, S5 and the topic column; S14 depends on S6; S16 de
 
 ## Verification (at close)
 
-| Gate    | Command                                                             | Result                          |
-| ------- | ------------------------------------------------------------------- | ------------------------------- |
-| Tier 2  | `quality-gates` Tier 2                                              | <pass, or the key failure line> |
-| Screens | `npm run e2e:screens --workspace=@mandarin/frontend` with `EPIC=55` | <pass, or the key failure line> |
+Run 2027-01-01 on branch `epic-55-hsk-writing` (head `dd970f49`). Environment: `npm run env:doctor` reported the local
+database (`localhost:5434/app`, `localhost:5434/app_test`); no test ran against the shared remote database. Node v26.15.1
+here; CI and production use 24.
+
+| Gate                           | Command                                                             | Result                                                                                                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1-4 Tier 1 format, lint, build | `npm run check` (static gates) and the Tier 1 set                   | PASS, 14 of 14 (from the run before this close; not re-run here)                                                                                                                                                           |
+| 6 Full tests                   | `npm run test:full`                                                 | PASS, exit 0. Backend 382 files and 3917 tests; frontend 360 files and 2808 tests; shared-utils 1 file and 16 tests. Log: `logs/epic55-test-full.log`                                                                      |
+| 7 Story tests                  | `npm run test-storybook --workspace=@mandarin/frontend`             | PASS, 16 (from the run before this close; not re-run here)                                                                                                                                                                 |
+| 7 Registry stories             | `npm run check:registry-stories`                                    | PASS, all 45 shared components pass the storybook contract                                                                                                                                                                 |
+| 7 Module boundaries            | `npm run check:module-boundaries`                                   | PASS, shared imports respect the direction rule                                                                                                                                                                            |
+| 7 Page inventory               | `npm run check:page-inventory`                                      | PASS, 37 entries (37 conform, 0 diverge)                                                                                                                                                                                   |
+| 10 Backend type-check          | `npm run typecheck --workspace=@mandarin/backend`                   | PASS, exit 0                                                                                                                                                                                                               |
+| 11 Frontend audit              | `frontend-audit` skill, scope `apps/frontend` changes on the branch | NOT PASS. Machine gates pass; the judgement pass found HIGH rule breaks (see Audit findings). Recorded, not fixed here                                                                                                     |
+| 12 Backend audit               | `backend-audit` skill, scope `apps/backend` changes on the branch   | NOT PASS. Partial pass over the epic 55 controllers; no violation confirmed there. The module-by-module audit of the 211 changed backend files was not completed in this run                                               |
+| 13 Docs, design, close check   | `npm run design-audit:foundation`; `npm run epic:close -- --check`  | `design-audit:foundation` PASS, 0 page-anatomy findings of 666. `epic:close --check` reports no finding for epic 55; its 14 findings are on epics 37 to 50 and 54 (owner-ack lines and gate 11/12 records), not fixed here |
+| 21 Commit message              | `npm run check:commit-message`                                      | Run after the close commit; result in the run report                                                                                                                                                                       |
+| 24 Screens                     | `EPIC=55 npm run e2e:screens --workspace=@mandarin/frontend`        | PASS, 256 checks, 0 fail (from the run before this close; not re-run here)                                                                                                                                                 |
+
+### Surface table
+
+| Surface                                           | Result                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/architecture.md`                            | Not re-opened in this run. Carry-in to the next close                                                                                                                                                                                                                          |
+| `README.md` and `apps/*/README.md`                | Not re-opened in this run. Carry-in to the next close                                                                                                                                                                                                                          |
+| `docs/knowledge-base/` and `docs/guides/`         | Not re-opened in this run; no practice extracted from this epic yet. Carry-in                                                                                                                                                                                                  |
+| `docs/coverage.md` and generated `docs/README.md` | Not re-opened; `generate:system-map` not run in this close. Carry-in                                                                                                                                                                                                           |
+| Epic and story docs, close sections               | Verified: the endpoints in `hsk-goal`, `exam-prep`, `quick-test` and `grammar` controllers match `ROUTE_PATTERNS` (`packages/shared-constants/src/index.js`); module folders exist under `apps/backend/src/modules/`. Story 55-5 AC corrected from GET to POST (left unticked) |
+| `.claude/rules/` rules changed by this epic       | None changed by this epic                                                                                                                                                                                                                                                      |
+
+### Audit findings (not fixed in this close)
+
+- HIGH, frontend, rule "never call `apiClient` from a component": `apps/frontend/src/features/dashboard/components/DailyPlanStripView.tsx`.
+- HIGH, frontend, rule "never store state inside a `components/` directory" (`useState` present): `apps/frontend/src/features/session/components/RunSteps.tsx`, `SentenceStep.tsx`, `WriteSteps.tsx`, `apps/frontend/src/shared/components/AppTopBar/TopMenu.tsx`, `apps/frontend/src/features/auth/components/LoginForm.tsx`, `RegisterForm.tsx`. Several predate this epic; owner to say which are in scope for a follow-up story.
+- MEDIUM, frontend, design: grammar-by-level uses `FilterChip` (`apps/frontend/src/features/grammar/components/GrammarFilterBar.tsx`, `HskGrammarView.tsx`); the approved design says `RadioGroup`. Owner to confirm or align.
+- Frontend: `npx @google/design.md lint DESIGN.md` printed no output in this run and its exit code was not captured. Re-run before the next close.
+- Backend, epic 55 controllers: auth choices are intentional. `GET /v1/quick-test/questions` has no guard (owner decision: guests see questions only); `quick-test` submit and undo require sign-in; `exam-prep` mocks start and submit, predictions and summaries use `OptionalAuthGuard` with guest tests in `exam-attempt-persistence.test.ts`. Error messages follow `"Failed to {action} {resource}"`. No violation confirmed.
+
+### Known gaps and owner items (open, not closed silently)
+
+- "Can't listen now" on `test-question` switches to the text prompt on the same item; the investigator read it as skip to results. Owner to confirm.
+- Frontend `EXAM_PASS_PERCENT` (`apps/frontend/src/features/exam-prep/constants.ts`) duplicates backend `PREDICTION_PASS_THRESHOLD` (both 60); not tied together.
+- Grammar-by-level page uses chips; the approved design says `RadioGroup`. Owner to confirm or align.
+- "Study the misses" opens `/session` (owner decision), not `hsk-grammar` as the story table said.
+- Session write step has no self-grade fallback in the UI (story 55-16 gap); the backend path exists (55-7).
+- `TraceOverlay` and the `AppTopBar` timer are temporary local components. Spine issues: `coji831/spine#25` (RadioGroup option target 39px, filed); "spine: add handwriting canvas component" for `TraceOverlay` (logged, not filed); "spine: add timer slot to AppTopBar" for the mock countdown (logged, not filed).
+- Stroke data coverage for the 102-character list is unverified; characters without data use self-grade at runtime.
+- Exam pool counts measured on local `app_test` only (every level at least 20 per part). Owner's pre-merge count on the real database is still needed.
+- Shared Neon database: story 55-1's first run used it; the repair and later runs used local only.
+- `WritePracticeView`, `WriteResultView` and `TraceOverlay` have no Storybook story (feature components).
+- `hsk-guest` counts are not drawn (no device word store).
+- Quick test: guest result is sign-in only (owner decision); stale-data copy and expiry for `quick-result` not built; the browse list with `source=all` still shows marked words (owner to decide).
+- `hsk-resume` stale-data copy and expiry not built.
+- Manifest drift of about 15 unrelated seed entries predates this epic; separate story.
+- Epic 53's "See results" control is not drawn in 53's frame; the past-sitting route is reached by address only.
+- Reachability: `/test/quiz` is expected unreached by the walk (the HSK page renders its error frame in the walk); owner decision recorded (`dd970f4`).
+- Node v26 in this environment; CI and production use 24.
+- Stories table statuses and commit columns are not back-filled in this close (still "planned"); the story docs carry their own status.
+- Not run in this close: `npm run epic:close:sweep`; `npm run generate:system-map`; `npm run logs:capture`.
 
 ## Decisions
 
