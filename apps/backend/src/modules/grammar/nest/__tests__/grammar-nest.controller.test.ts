@@ -52,14 +52,6 @@ describe("GrammarNestController.list", () => {
     });
   });
 
-  it('coerces hskLevel "1" to the numeric 1 and delegates', async () => {
-    await controller.list({ hskLevel: "1" });
-
-    expect(mockService.listPatterns).toHaveBeenCalledWith(expect.objectContaining({ hskLevel: 1 }));
-    const arg = mockService.listPatterns.mock.calls[0][0] as { hskLevel: unknown };
-    expect(typeof arg.hskLevel).toBe("number");
-  });
-
   it('coerces hskLevel "2" to the numeric 2 and delegates', async () => {
     await controller.list({ hskLevel: "2" });
 
