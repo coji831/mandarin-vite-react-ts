@@ -20,8 +20,10 @@
  *    `disabled` attribute, so the focused control keeps focus.
  */
 import { type KeyboardEvent, type Ref, useId } from "react";
+import { useNavigate } from "react-router-dom";
 import { Badge, Box, Empty, RadioGroup } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { test_quiz } from "shared/constants";
 import { useHanzi } from "shared/hooks";
 import { isComposingKey, optionIndexFromKey } from "./keyGuard";
 import "../Quiz.css";
@@ -63,8 +65,6 @@ export type ClozeQuestionViewProps = {
   /** Generation failed — page-level retry. */
   error?: string | null;
   onRetry?: () => void;
-  /** Way out of the empty state. */
-  onExit?: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
 };
@@ -87,10 +87,10 @@ export function ClozeQuestionView({
   empty = false,
   error = null,
   onRetry,
-  onExit,
   headingRef,
   className,
 }: ClozeQuestionViewProps) {
+  const navigate = useNavigate();
   const groupName = useId();
   // Values stay simplified (they are graded); only the painted labels and sentence convert.
   const { text, lang } = useHanzi();
@@ -126,7 +126,7 @@ export function ClozeQuestionView({
           title="No cloze questions yet"
           description="This phase has no cloze items available right now."
           action={
-            <Button variant="secondary" onClick={onExit ?? NOOP}>
+            <Button variant="secondary" onClick={() => navigate(test_quiz)}>
               Back to quizzes
             </Button>
           }

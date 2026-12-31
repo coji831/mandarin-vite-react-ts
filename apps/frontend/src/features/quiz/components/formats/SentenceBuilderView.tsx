@@ -20,8 +20,10 @@
  *  - the in-flight lock is `aria-disabled` + early return, never `disabled`.
  */
 import { type Ref } from "react";
+import { useNavigate } from "react-router-dom";
 import { Box, Chip, Empty } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { test_quiz } from "shared/constants";
 import { useHanzi } from "shared/hooks";
 import "../Quiz.css";
 import "./SentenceBuilderView.css";
@@ -53,7 +55,6 @@ export type SentenceBuilderViewProps = {
   empty?: boolean;
   error?: string | null;
   onRetry?: () => void;
-  onExit?: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
 };
@@ -76,10 +77,10 @@ export function SentenceBuilderView({
   empty = false,
   error = null,
   onRetry,
-  onExit,
   headingRef,
   className,
 }: SentenceBuilderViewProps) {
+  const navigate = useNavigate();
   const { text, lang } = useHanzi();
   const isLocked = locked || submitting;
   const canCommit = answer.length > 0 && !isLocked;
@@ -99,7 +100,7 @@ export function SentenceBuilderView({
           title="No sentence-building questions yet"
           description="This phase has no sentences available to assemble right now."
           action={
-            <Button variant="secondary" onClick={onExit ?? NOOP}>
+            <Button variant="secondary" onClick={() => navigate(test_quiz)}>
               Back to quizzes
             </Button>
           }
