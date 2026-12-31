@@ -53,6 +53,7 @@ export const ROUTE_PATTERNS = {
   examPrepMockStart: "/v1/exam-prep/mocks/start",
   examPrepMockSubmit: "/v1/exam-prep/mocks/submit",
   examPrepAttempts: "/v1/exam-prep/attempts",
+  examPrepAttempt: "/v1/exam-prep/attempts/:sittingId",
   examPrepPredictions: "/v1/exam-prep/predictions",
   examPrepSummaries: "/v1/exam-prep/summaries",
   adminTelemetryKpis: "/v1/admin/telemetry/kpis",

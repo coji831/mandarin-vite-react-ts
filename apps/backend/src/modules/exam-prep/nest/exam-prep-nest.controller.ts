@@ -27,7 +27,9 @@ import {
   NotFoundException,
   UnauthorizedException,
   Get,
+  Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from "@nestjs/common";
@@ -36,18 +38,20 @@ import { OptionalAuthGuard } from "../../../nest/guards/optional-auth.guard.js";
 import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { createLogger } from "../../../shared/utils/logger.js";
-import { ExamAttemptService } from "../services/ExamAttemptService.js";
+import { ExamAttemptService, type ExamHistoryPage } from "../services/ExamAttemptService.js";
 import { predictScores } from "../services/score-prediction.js";
 import { ExamMockService } from "../services/ExamMockService.js";
 import { ExamSummaryService } from "../services/ExamSummaryService.js";
 import {
+  EXAM_HISTORY_PAGE_DEFAULT,
+  EXAM_HISTORY_PAGE_MAX,
   EXAM_LEVELS,
   EXAM_PARTS,
   ExamAnswerError,
   ExamPartEmptyError,
-  type ExamAttemptView,
   type ExamPart,
   type ExamPersistence,
+  type ExamSittingView,
   type ExamSummary,
   type MockAnswer,
   type MockExamView,
@@ -131,6 +135,31 @@ function parseGuestAttempts(value: unknown, message: string): PredictionAttempt[
   });
 }
 
+/** `?limit=` in sittings: absent is the default page; anything but an integer 1 to the maximum is refused. */
+function parseHistoryLimit(value: unknown, message: string): number {
+  if (value === undefined) return EXAM_HISTORY_PAGE_DEFAULT;
+  if (typeof value !== "string" || !/^\d+$/.test(value)) throw validationError(message);
+  const limit = Number(value);
+  if (limit < 1 || limit > EXAM_HISTORY_PAGE_MAX) throw validationError(message);
+  return limit;
+}
+
+/** `?before=` is the `nextCursor` of an earlier page: an ISO-8601 instant, or absent for the newest page. */
+function parseBefore(value: unknown, message: string): Date | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) {
+    throw validationError(message);
+  }
+  return new Date(value);
+}
+
+function parseSittingKey(value: unknown, message: string): string {
+  if (typeof value !== "string" || value.length === 0 || value.length > 100) {
+    throw validationError(message);
+  }
+  return value;
+}
+
 @Controller("v1/exam-prep")
 export class ExamPrepNestController {
   constructor(
@@ -192,10 +221,23 @@ export class ExamPrepNestController {
     }
   }
 
-  /** GET /v1/exam-prep/attempts — the signed-in learner's mock history, newest first. */
+  /**
+   * GET /v1/exam-prep/attempts?limit&before — the signed-in learner's mock history, newest sitting first.
+   * `sittings` are whole mocks (the page's sittings); `data` is the same page as flat part rows.
+   * `nextCursor` is the `before` for the next page, or null when this page is the last.
+   */
   @Get("attempts")
   @UseGuards(RequireAuthGuard)
-  async history(@Req() req: Request): Promise<{ success: true; data: ExamAttemptView[] }> {
+  async history(
+    @Req() req: Request,
+    @Query("limit") limit?: unknown,
+    @Query("before") before?: unknown,
+  ): Promise<{
+    success: true;
+    data: ExamHistoryPage["rows"];
+    sittings: ExamHistoryPage["sittings"];
+    nextCursor: ExamHistoryPage["nextCursor"];
+  }> {
     const message = "Failed to load exam history";
     const userId = req.userId;
     if (!userId) {
@@ -204,9 +246,44 @@ export class ExamPrepNestController {
         message: "Please sign in to access this feature",
       });
     }
+    const pageLimit = parseHistoryLimit(limit, message);
+    const cursor = parseBefore(before, message);
     try {
-      return { success: true, data: await this.attempts.history(userId) };
+      const page = await this.attempts.history(userId, { limit: pageLimit, before: cursor });
+      return {
+        success: true,
+        data: page.rows,
+        sittings: page.sittings,
+        nextCursor: page.nextCursor,
+      };
     } catch (error) {
+      logger.error(message, error);
+      throw new InternalServerErrorException({ code: "INTERNAL_ERROR", message });
+    }
+  }
+
+  /** GET /v1/exam-prep/attempts/:sittingId — one past exam as a whole mock, with its misses per part. */
+  @Get("attempts/:sittingId")
+  @UseGuards(RequireAuthGuard)
+  async sitting(
+    @Req() req: Request,
+    @Param("sittingId") sittingId: unknown,
+  ): Promise<{ success: true; data: ExamSittingView }> {
+    const message = "Failed to load exam attempt";
+    const userId = req.userId;
+    if (!userId) {
+      throw new UnauthorizedException({
+        code: "AUTH_REQUIRED",
+        message: "Please sign in to access this feature",
+      });
+    }
+    const key = parseSittingKey(sittingId, message);
+    try {
+      const data = await this.attempts.sitting(userId, key);
+      if (!data) throw new NotFoundException({ code: "NOT_FOUND", message });
+      return { success: true, data };
+    } catch (error) {
+      if (error instanceof NotFoundException) throw error;
       logger.error(message, error);
       throw new InternalServerErrorException({ code: "INTERNAL_ERROR", message });
     }

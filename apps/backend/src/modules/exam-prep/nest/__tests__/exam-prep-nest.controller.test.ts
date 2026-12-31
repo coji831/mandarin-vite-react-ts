@@ -32,7 +32,11 @@ beforeAll(async () => {
       { provide: JwtService, useValue: { verifyAccessToken: vi.fn() } },
       {
         provide: ExamAttemptService,
-        useValue: new ExamAttemptService({ create: vi.fn(), listByUser: vi.fn() }),
+        useValue: new ExamAttemptService({
+          create: vi.fn(),
+          listByUser: vi.fn(),
+          listBySitting: vi.fn(),
+        }),
       },
       { provide: ExamSummaryService, useValue: {} },
       {

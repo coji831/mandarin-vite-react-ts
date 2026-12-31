@@ -37,6 +37,7 @@ export function scoreMock(mock: AssembledMock, answers: readonly MockAnswer[]): 
     return {
       itemId: item.itemId,
       part: item.part,
+      topic: item.topic,
       correct: selectedOptionId === item.correctOptionId,
       selectedOptionId,
       correctOptionId: item.correctOptionId,

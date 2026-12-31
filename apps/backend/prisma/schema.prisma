@@ -15,40 +15,40 @@ enum UserRole {
 }
 
 model User {
-  id                String              @id @default(uuid())
-  email             String              @unique
-  passwordHash      String
-  displayName       String?
-  isAdmin           Boolean             @default(false)
-  role              UserRole            @default(LEARNER)
+  id                  String              @id @default(uuid())
+  email               String              @unique
+  passwordHash        String
+  displayName         String?
+  isAdmin             Boolean             @default(false)
+  role                UserRole            @default(LEARNER)
   // Epic 48 / Story 48-3: encrypted personal profile in its own column, so the pseudonymous `id` never carries PII.
   encryptedPiiProfile String?             @map("encrypted_pii_profile")
   // Epic 49 / Story 49-2: display script choice; null reads as "simplified".
-  scriptPreference  String?
+  scriptPreference    String?
   // Epic 51 / Story 51-1: the everyday or HSK focus; null reads as "everyday".
-  focusPreference   String?
+  focusPreference     String?
   // Epic 52 / Story 52-2: when the learner skipped the start question; null means not skipped.
-  startSkippedAt    DateTime?
+  startSkippedAt      DateTime?
   // Epic 52 / Story 52-2: when the learner skipped the listening practice; null means not skipped.
-  toneCheckSkippedAt DateTime?
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
-  deletedAt         DateTime?
-  sessions          Session[]
-  characterProgress CharacterProgress[]
-  wordStudyContext  WordStudyContext[]
-  reviewLogs        ReviewLog[]
-  readingSessions   ReadingSession[]
-  bookmarks         Bookmark[]
-  speakingLogs      SpeakingLog[]
-  speakingTarget    SpeakingTarget?
-  speakingNudges    SpeakingNudge[]
-  assistantFeedback AssistantFeedback[]
-  srsParams         UserSrsParams?
-  hskGoal           HskGoal?
-  examAttempts      ExamAttempt[]
-  nudgePreference   NudgePreference?
-  sessionRun        SessionRun?
+  toneCheckSkippedAt  DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  deletedAt           DateTime?
+  sessions            Session[]
+  characterProgress   CharacterProgress[]
+  wordStudyContext    WordStudyContext[]
+  reviewLogs          ReviewLog[]
+  readingSessions     ReadingSession[]
+  bookmarks           Bookmark[]
+  speakingLogs        SpeakingLog[]
+  speakingTarget      SpeakingTarget?
+  speakingNudges      SpeakingNudge[]
+  assistantFeedback   AssistantFeedback[]
+  srsParams           UserSrsParams?
+  hskGoal             HskGoal?
+  examAttempts        ExamAttempt[]
+  nudgePreference     NudgePreference?
+  sessionRun          SessionRun?
 
   @@index([email])
 }
@@ -120,7 +120,7 @@ model CharacterRadical {
   characterId       String? // FK to Character.id — nullable for Phase A, will be made required in Phase B
   radicalId         String // The radical ID, e.g. "rad_0034" (references Kangxi radical ID from content/radicals/)
   decompositionType String? // "semantic" | "phonetic" | "remaining" | null
-  content_hash     String?  @db.Char(64) // delta-sync diff key
+  content_hash      String?  @db.Char(64) // delta-sync diff key
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -148,24 +148,24 @@ model CharacterRadical {
 // ── Radical: Kangxi radical reference (20 curated rows) ──
 // ID format: "rad_XXXX" (Kangxi index, zero-padded). Business-key PK.
 model Radical {
-  id               String   @id // "rad_0001"
-  glyph            String   @unique
-  alternateGlyphs  String[] @default([])
-  namePinyin       String
-  nameChinese      String? // null-normalized (source used "" for absent names)
-  meaning          String
-  strokeCount      Int
-  isRecommended    Boolean  @default(false)
-  kangxiIndex      Int?
-  etymology        String?
-  frequencyRank    Int?
-  notes            String?
-  isAlsoCharacter  Boolean?
-  variants         Json?
-  content_hash     String? @db.Char(64) // delta-sync diff key
+  id                String             @id // "rad_0001"
+  glyph             String             @unique
+  alternateGlyphs   String[]           @default([])
+  namePinyin        String
+  nameChinese       String? // null-normalized (source used "" for absent names)
+  meaning           String
+  strokeCount       Int
+  isRecommended     Boolean            @default(false)
+  kangxiIndex       Int?
+  etymology         String?
+  frequencyRank     Int?
+  notes             String?
+  isAlsoCharacter   Boolean?
+  variants          Json?
+  content_hash      String?            @db.Char(64) // delta-sync diff key
   characterRadicals CharacterRadical[]
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   @@index([kangxiIndex])
   @@index([isRecommended])
@@ -173,8 +173,8 @@ model Radical {
 
 // ── Tone: Mandarin tone reference (5 rows: tn_0..tn_4) ──
 model Tone {
-  id                 String  @id // "tn_0"
-  number             Int     @unique
+  id                 String   @id // "tn_0"
+  number             Int      @unique
   name               String
   mark               String
   contour            Json
@@ -184,7 +184,7 @@ model Tone {
   color              String?
   pronunciationGuide String?
   commonIssues       String?
-  content_hash       String? @db.Char(64) // delta-sync diff key
+  content_hash       String?  @db.Char(64) // delta-sync diff key
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -194,7 +194,7 @@ model Tone {
 // ── PinyinPhoneme: initials + finals reference (59 rows) ──
 // Initials: 21, Finals: 38. Rows carry phonemeType ("initial" | "final").
 model PinyinPhoneme {
-  id                 String  @id // "init_b" | "fin_a"
+  id                 String   @id // "init_b" | "fin_a"
   pinyin             String
   phonemeType        String // "initial" | "final"
   type               String?
@@ -207,7 +207,7 @@ model PinyinPhoneme {
   toneVariants       Json?
   pronunciationGuide String?
   commonIssues       String?
-  content_hash       String? @db.Char(64) // delta-sync diff key
+  content_hash       String?  @db.Char(64) // delta-sync diff key
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -224,7 +224,7 @@ model TonePair {
   spokenPinyin     String
   rule             String
   pattern          String
-  content_hash     String? @db.Char(64) // delta-sync diff key
+  content_hash     String?  @db.Char(64) // delta-sync diff key
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
@@ -244,7 +244,7 @@ model ToneGateDrill {
   secondTone   Int // tone number 1–4 for the second syllable
   tonePattern  String // "1+2" — the tone contrast being drilled
   audioRef     String // reference audio for the prompt
-  content_hash String? @db.Char(64) // delta-sync diff key
+  content_hash String?  @db.Char(64) // delta-sync diff key
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -277,13 +277,13 @@ model ToneGateAttempt {
 // `examples` is a nested array of {chinese, dictionary, spoken} — stored as
 // Json (single-row-per-rule; a junction table would be overkill for 3 rules).
 model ToneRule {
-  id        String   @id // "rule-3rd-sandhi"
-  title     String
-  rule      String
-  examples  Json
-  content_hash String? @db.Char(64) // delta-sync diff key
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id // "rule-3rd-sandhi"
+  title        String
+  rule         String
+  examples     Json
+  content_hash String?  @db.Char(64) // delta-sync diff key
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 // ── Character: Unified character aggregate ──
@@ -291,26 +291,26 @@ model ToneRule {
 // Replaces ad-hoc JSON file scanning for character detail API.
 // Phase A: Additive — old fields kept for backward compat, new fields + relations added.
 model Character {
-  id                  String   @id // "ch_1001"
-  glyph               String   @unique // "好"
-  traditional         String? // null if same as glyph
-  strokeCount         Int // 6
-  classification      String? // "pictograph" | "ideograph" | "phono_semantic" | "compound_ideograph" | null
-  phoneticComponentId String? // References another Character that provides the sound hint
-  hskLevel            Int? // 1-6
-  frequencyRank       Int? // e.g. 22 — derived rank over per-character word counts (build-word-character-junction.ts:186-191), not corpus frequency
-  definition          String? // Core meaning from primary reading's gloss
-  readings            Json     @default("[]") // [{pinyin, tone, type, meaning}]
-  etymology           String? // Story of character origin
-  commonWords         String[] @default([]) // ["很好", "爱好"]
+  id                     String   @id // "ch_1001"
+  glyph                  String   @unique // "好"
+  traditional            String? // null if same as glyph
+  strokeCount            Int // 6
+  classification         String? // "pictograph" | "ideograph" | "phono_semantic" | "compound_ideograph" | null
+  phoneticComponentId    String? // References another Character that provides the sound hint
+  hskLevel               Int? // 1-6
+  frequencyRank          Int? // e.g. 22 — derived rank over per-character word counts (build-word-character-junction.ts:186-191), not corpus frequency
+  definition             String? // Core meaning from primary reading's gloss
+  readings               Json     @default("[]") // [{pinyin, tone, type, meaning}]
+  etymology              String? // Story of character origin
+  commonWords            String[] @default([]) // ["很好", "爱好"]
   // Epic 27 (Story 27-7): the syllabus's characters (writing) list, scoped to L1-2
   // (100 characters). Indexed because the writing surface (epic 36) filters on it.
-  isHskHandwritingSubset Boolean @default(false)
-  content_version     Int      @default(1)
-  content_hash        String?  @db.Char(64) // delta-sync diff key (EXCLUDES phoneticComponentId — deferred 2-pass FK)
-  metadata            Json? // Flexible metadata from content/characters/*.json
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  isHskHandwritingSubset Boolean  @default(false)
+  content_version        Int      @default(1)
+  content_hash           String?  @db.Char(64) // delta-sync diff key (EXCLUDES phoneticComponentId — deferred 2-pass FK)
+  metadata               Json? // Flexible metadata from content/characters/*.json
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
   // Phase A relations (additive)
   characterReadings      CharacterReading[]
@@ -337,41 +337,41 @@ model Character {
 }
 
 model PhaseGate {
-  id                 String   @id @default(uuid())
-  userId             String   @unique
+  id                         String    @id @default(uuid())
+  userId                     String    @unique
   // Epic 27 (Story 27-3): the learner's chosen path. Null = not chosen yet;
   // the goal-based router (epic 30) writes the first value. History is append-only
   // in `LearnerTrackHistory`, never a mutable timestamp here.
-  track              String? // "fast_casual" | "standard_hsk"
+  track                      String? // "fast_casual" | "standard_hsk"
   // Epic 30 (Story 30-2, Q4 option A1): goal-router state, written only in the
   // LearnerTrackService.setTrack transaction with source = "goal_router".
-  weeklyStudyHours     Int? // mapped from horizon: 7 / 5 / 3 / 2
-  syllabusPreference   String? // "2025" (HSK 3.0) only; null unless certification
-  goalObjective        String? // "certification" | "everyday" | "not_sure"
-  goalHorizon          String? // raw answer: "within_3m" | "3_to_6m" | "6_to_12m" | "open"
-  handwritingTolerance String? // raw answer: "avoid" | "some" | "want"
+  weeklyStudyHours           Int? // mapped from horizon: 7 / 5 / 3 / 2
+  syllabusPreference         String? // "2025" (HSK 3.0) only; null unless certification
+  goalObjective              String? // "certification" | "everyday" | "not_sure"
+  goalHorizon                String? // raw answer: "within_3m" | "3_to_6m" | "6_to_12m" | "open"
+  handwritingTolerance       String? // raw answer: "avoid" | "some" | "want"
   // Epic 29 (Story 29-2): server-side tone-gate pass (BM-3 `tone_gate_passed`).
   // Default false so every existing learner stays unpassed until the gate
   // orchestrator (Story 29.3) writes it; never set from a client request body.
-  toneGatePassed     Boolean  @default(false)
-  toneGatePassedAt   DateTime?
-  currentPhase       Int      @default(1)
-  phase1Passed       Boolean  @default(false)
-  phase2Passed       Boolean  @default(false)
-  phase3Passed       Boolean  @default(false)
-  phase4Unlocked     Boolean  @default(false)
-  qualificationScore Int? // Placement quiz score
-  placedPhase        Int? // Phase assigned by qualification
-  phase1Retention    Float? // Retention rate for phase 1
-  phase2Retention    Float? // Retention rate for phase 2
-  phase3Retention    Float? // Retention rate for phase 3
-  gateCriteria       String? // "quiz" | "retention" | "both"
+  toneGatePassed             Boolean   @default(false)
+  toneGatePassedAt           DateTime?
+  currentPhase               Int       @default(1)
+  phase1Passed               Boolean   @default(false)
+  phase2Passed               Boolean   @default(false)
+  phase3Passed               Boolean   @default(false)
+  phase4Unlocked             Boolean   @default(false)
+  qualificationScore         Int? // Placement quiz score
+  placedPhase                Int? // Phase assigned by qualification
+  phase1Retention            Float? // Retention rate for phase 1
+  phase2Retention            Float? // Retention rate for phase 2
+  phase3Retention            Float? // Retention rate for phase 3
+  gateCriteria               String? // "quiz" | "retention" | "both"
   // Epic 40 (Story 40-6): the learner's acknowledgment of the clean-hanzi preview.
   // Null until the learner acknowledges; the pivot is effective only once set
   // (`pivoted` = eligible && acknowledged). Written once, never cleared.
   pivotPreviewAcknowledgedAt DateTime?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
 
   @@index([userId])
 }
@@ -403,8 +403,8 @@ model QuizAttempt {
   totalScore  Int       @default(0)
   maxScore    Int       @default(20)
   passed      Boolean   @default(false)
-  passageId   String?  // Links comprehension quizzes to passages.
-                       // No @@index needed — queries filter by [userId, quizType] first.
+  passageId   String? // Links comprehension quizzes to passages.
+  // No @@index needed — queries filter by [userId, quizType] first.
   metadata    Json?
   createdAt   DateTime  @default(now())
   completedAt DateTime?
@@ -416,15 +416,15 @@ model QuizAttempt {
 }
 
 model QuizAttemptAnswer {
-  id            String  @id @default(uuid())
-  attemptId     String
-  questionIndex Int
-  pinyinInput   String
-  selectedTone  Int
-  correctPinyin String
-  correctTone   Int
-  correct       Boolean
-  category      String
+  id             String  @id @default(uuid())
+  attemptId      String
+  questionIndex  Int
+  pinyinInput    String
+  selectedTone   Int
+  correctPinyin  String
+  correctTone    Int
+  correct        Boolean
+  category       String
   // Epic 35 / Story 35-4 (D8): optional quiz-failure → review hints. A
   // canonical `SRS_ITEM_TYPES` member + item id persisted from the answer
   // payload; nullable so legacy clients keep writing NULL.
@@ -502,42 +502,42 @@ enum SrsState {
 }
 
 model SrsCardState {
-  id           String    @id @default(uuid())
-  userId       String
-  itemType     String // same business-key vocabulary as ReviewItem ("pinyin-syllable" | "tone-syllable" | "radical" | "character-radical" | "word" | ...)
-  itemId       String // identifier within the type (e.g., "b-a", "mā", "rad_0001", a glyph, or a Word id for "word")
+  id                     String                 @id @default(uuid())
+  userId                 String
+  itemType               String // same business-key vocabulary as ReviewItem ("pinyin-syllable" | "tone-syllable" | "radical" | "character-radical" | "word" | ...)
+  itemId                 String // identifier within the type (e.g., "b-a", "mā", "rad_0001", a glyph, or a Word id for "word")
   // Epic 27 (Story 27-1): the skill this row schedules, so one word/character holds
   // independent schedules. Nullable = a row studied before dimensions existed.
   // The unique index is NULLS NOT DISTINCT (hand-edited migration): Postgres treats
   // NULL as distinct in a plain unique index, which would permit duplicate legacy rows.
-  skillDimension String?
-  state        SrsState  @default(New)
-  studyCount   Int       @default(0)
-  correctCount Int       @default(0)
-  lapses       Int       @default(0) // ts-fsrs Card.lapses — pinned by inventory D5/T19 (lands with the migration; no lapse derivation before ActivityEvent/SrsCardState per gap G1)
-  lastReviewed DateTime?
-  nextReview   DateTime  @default(now())
-  intervalDays Int       @default(1)
-  phaseId      Int       @default(1)
-  source       String    @default("viewed")
+  skillDimension         String?
+  state                  SrsState               @default(New)
+  studyCount             Int                    @default(0)
+  correctCount           Int                    @default(0)
+  lapses                 Int                    @default(0) // ts-fsrs Card.lapses — pinned by inventory D5/T19 (lands with the migration; no lapse derivation before ActivityEvent/SrsCardState per gap G1)
+  lastReviewed           DateTime?
+  nextReview             DateTime               @default(now())
+  intervalDays           Int                    @default(1)
+  phaseId                Int                    @default(1)
+  source                 String                 @default("viewed")
   // Epic 35 (Story 35-2): additive mastery-backing columns for the locked
   // `audio_spoken` predicate (D1/D2). Defaults keep existing rows valid.
   // `stabilityDays` is raised to max(previous, intervalDays) on good/easy and
   // reset to 0 on again; `productionSessionCount` counts distinct UTC days with
   // a successful production. Epic 45 may write real FSRS stability here.
-  stabilityDays          Float     @default(0)
-  productionSuccessCount Int       @default(0)
-  productionSessionCount Int       @default(0)
+  stabilityDays          Float                  @default(0)
+  productionSuccessCount Int                    @default(0)
+  productionSessionCount Int                    @default(0)
   lastProductionAt       DateTime?
   // Epic 45 (Story 45-01): ts-fsrs Card fields the FSRS scheduler needs beyond
   // stabilityDays/state/lapses. Defaults keep existing rows valid (a row with
   // difficulty 0 is re-initialised by srs-core on its next review).
-  difficulty             Float     @default(0)
-  elapsedDays            Int       @default(0)
-  scheduledDays          Int       @default(0)
-  vector       Unsupported("vector")? // reserved pgvector column (FV14 hedge) — EMPTY until RAG-1 (epic-21 provisioned pgvector on Neon; extension enabled in the migration)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  difficulty             Float                  @default(0)
+  elapsedDays            Int                    @default(0)
+  scheduledDays          Int                    @default(0)
+  vector                 Unsupported("vector")? // reserved pgvector column (FV14 hedge) — EMPTY until RAG-1 (epic-21 provisioned pgvector on Neon; extension enabled in the migration)
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
 
   @@unique([userId, itemType, itemId, skillDimension])
   @@index([userId, nextReview])
@@ -591,21 +591,21 @@ model MnemonicStory {
 // Stores frequently accessed fields directly for fast queries.
 // content/words/words.json is seed source only — never read at runtime.
 model Word {
-  id            String  @id // "w_00001"
-  simplified    String? // Indexed — commonly queried; null until seed populates it
-  pinyin        String? // Pinyin with tone marks
-  meaning       String? // English meaning(s)
-  hskLevel      Int? // Direct HSK level for fast filtering
-  frequencyRank Int? // Corpus frequency rank
-  wordClass     String? // POS tag: "noun", "verb", etc.
+  id                   String  @id // "w_00001"
+  simplified           String? // Indexed — commonly queried; null until seed populates it
+  pinyin               String? // Pinyin with tone marks
+  meaning              String? // English meaning(s)
+  hskLevel             Int? // Direct HSK level for fast filtering
+  frequencyRank        Int? // Corpus frequency rank
+  wordClass            String? // POS tag: "noun", "verb", etc.
   // Epic 27 (Story 27-7): casual-track ordering hint, DERIVED from frequencyRank
   // (top 200) — not a measured spoken frequency. Consumed by epics 35/38.
-  casualSpokenRank Int?
+  casualSpokenRank     Int?
   // Epic 27 (Story 27-7): the foundation-first anchor set (top 100 by frequencyRank).
   isFoundationalAnchor Boolean @default(false)
   // Epic 55 (Story 55-4): exam topic for mock "misses by topic". Null for an untagged row, shown as "Unsorted".
-  topic         String?
-  content_hash  String? @db.Char(64) // delta-sync diff key
+  topic                String?
+  content_hash         String? @db.Char(64) // delta-sync diff key
 
   wordCharacters   WordCharacter[]
   wordHskLevels    WordHskLevel[]
@@ -834,11 +834,11 @@ model PinyinSyllable {
 
 // ── PinyinCharacterMapping: Links pinyin syllables to character readings ──
 model PinyinCharacterMapping {
-  id               String   @id @default(uuid())
-  pinyinSyllableId String
-  characterId      String
-  readingType      String   @default("primary") // "primary" | "literary" | "colloquial" | "variant"
-  isDefault        Boolean  @default(false) // Is this the default reading for this character?
+  id                 String   @id @default(uuid())
+  pinyinSyllableId   String
+  characterId        String
+  readingType        String   @default("primary") // "primary" | "literary" | "colloquial" | "variant"
+  isDefault          Boolean  @default(false) // Is this the default reading for this character?
   // Deterministic per-syllable representative ordering (set by Enrich):
   // 0 = representative, 1..n = rank order within the syllable, null = unranked.
   representativeRank Int? // set by build-pinyin-representatives.ts
@@ -855,16 +855,16 @@ model PinyinCharacterMapping {
 // ── MeasureWord: Measure word (量词) entity ──
 // ID format: "mw_XXXXX" where XXXXX is a zero-padded integer.
 model MeasureWord {
-  id         String            @id // "mw_00001"
-  simplified String            @unique // "个", "条", "张"
-  pinyin     String? // "gè", "tiáo", "zhāng"
-  meaning    String? // "general individual", "for long slender objects"
-  category   String? // "measure", "time", "abstract", "verb", "formal"
-  usageNote  String? // "Used for people, general objects"
-  content_hash String? @db.Char(64) // delta-sync diff key
-  nouns      MeasureWordWord[]
-  createdAt  DateTime          @default(now())
-  updatedAt  DateTime          @updatedAt
+  id           String            @id // "mw_00001"
+  simplified   String            @unique // "个", "条", "张"
+  pinyin       String? // "gè", "tiáo", "zhāng"
+  meaning      String? // "general individual", "for long slender objects"
+  category     String? // "measure", "time", "abstract", "verb", "formal"
+  usageNote    String? // "Used for people, general objects"
+  content_hash String?           @db.Char(64) // delta-sync diff key
+  nouns        MeasureWordWord[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   @@index([category])
   @@map("MeasureWord")
@@ -898,7 +898,7 @@ model Component {
   type             String? // "radical" | "phonetic" | "both"
   variantOf        String? // References another Component ID (e.g., 氵 is variant of 水)
   strokes          Int? // Stroke count for this component
-  content_hash     String? @db.Char(64) // delta-sync diff key
+  content_hash     String?              @db.Char(64) // delta-sync diff key
   characters       CharacterComponent[]
   phoneticClusters PhoneticCluster[]
   createdAt        DateTime             @default(now())
@@ -940,7 +940,7 @@ model PhoneticCluster {
   description       String
   pronunciationNote String?
   phoneticPinyin    String? // Pinyin reading of the phonetic component glyph (e.g., "qīng" for 青)
-  content_hash      String? @db.Char(64) // delta-sync diff key
+  content_hash      String?  @db.Char(64) // delta-sync diff key
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -970,57 +970,59 @@ model PhoneticClusterMember {
 
 // ── StrokeCategory: 5 PRC base stroke categories ──
 model StrokeCategory {
-  id            String   @id // "dian" | "heng" | "shu" | "pie" | "zhe"
-  name          String   // "点"
-  pinyin        String   // "diǎn"
-  meaning       String   // "dot"
-  glyph         String?  // Stroke glyph character (丶, 一, 丨, 丿, ㇍)
-  order         Int      // Display order (1-5)
-  strokeCount   Int      @default(1)
+  id            String                    @id // "dian" | "heng" | "shu" | "pie" | "zhe"
+  name          String // "点"
+  pinyin        String // "diǎn"
+  meaning       String // "dot"
+  glyph         String? // Stroke glyph character (丶, 一, 丨, 丿, ㇍)
+  order         Int // Display order (1-5)
+  strokeCount   Int                       @default(1)
   exampleChars  String[] // ["主", "州", "为", "头"]
-  content_hash  String?  @db.Char(64) // delta-sync diff key
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  extendedTypes  StrokeExtendedType[]
-  categoryRules  StrokeCategoryOrderRule[]
+  content_hash  String?                   @db.Char(64) // delta-sync diff key
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  extendedTypes StrokeExtendedType[]
+  categoryRules StrokeCategoryOrderRule[]
 }
 
 model StrokeExtendedType {
-  id              String   @id // "na" | "ti" | "wan" | "gou" | ...
-  name            String   // "捺"
-  pinyin          String   // "nà"
-  meaning         String   // "right-falling"
-  glyph           String?  // Stroke glyph character (㇏, ㇀, 亅, etc.)
-  baseCategoryId  String   // FK → StrokeCategory.id
-  order           Int
-  content_hash    String?  @db.Char(64) // delta-sync diff key
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  baseCategory    StrokeCategory @relation(fields: [baseCategoryId], references: [id])
+  id             String         @id // "na" | "ti" | "wan" | "gou" | ...
+  name           String // "捺"
+  pinyin         String // "nà"
+  meaning        String // "right-falling"
+  glyph          String? // Stroke glyph character (㇏, ㇀, 亅, etc.)
+  baseCategoryId String // FK → StrokeCategory.id
+  order          Int
+  content_hash   String?        @db.Char(64) // delta-sync diff key
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  baseCategory   StrokeCategory @relation(fields: [baseCategoryId], references: [id])
+
   @@index([baseCategoryId])
 }
 
 model StrokeOrderRule {
-  id              String   @id // "rule-1" | "rule-2" | ...
-  number          Int      @unique // 1-5
-  name            String   // "Top to Bottom"
-  description     String   // "Write strokes from top to bottom"
-  examples        String[] // ["三", "王", "立", "章"]
-  content_hash    String?  @db.Char(64) // delta-sync diff key
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  categoryRules   StrokeCategoryOrderRule[]
+  id            String                    @id // "rule-1" | "rule-2" | ...
+  number        Int                       @unique // 1-5
+  name          String // "Top to Bottom"
+  description   String // "Write strokes from top to bottom"
+  examples      String[] // ["三", "王", "立", "章"]
+  content_hash  String?                   @db.Char(64) // delta-sync diff key
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  categoryRules StrokeCategoryOrderRule[]
 }
 
 model StrokeCategoryOrderRule {
-  id              String   @id @default(uuid())
-  categoryId      String   // FK → StrokeCategory.id
-  ruleId          String   // FK → StrokeOrderRule.id
-  priority        Int      @default(0)
-  content_hash    String?  @db.Char(64) // delta-sync diff key
-  createdAt       DateTime @default(now())
-  category        StrokeCategory @relation(fields: [categoryId], references: [id])
-  rule            StrokeOrderRule @relation(fields: [ruleId], references: [id])
+  id           String          @id @default(uuid())
+  categoryId   String // FK → StrokeCategory.id
+  ruleId       String // FK → StrokeOrderRule.id
+  priority     Int             @default(0)
+  content_hash String?         @db.Char(64) // delta-sync diff key
+  createdAt    DateTime        @default(now())
+  category     StrokeCategory  @relation(fields: [categoryId], references: [id])
+  rule         StrokeOrderRule @relation(fields: [ruleId], references: [id])
+
   @@unique([categoryId, ruleId])
   @@index([categoryId])
   @@index([ruleId])
@@ -1046,23 +1048,23 @@ model StrokeCategoryOrderRule {
 // ⚠️ DIFFERS FROM Radical / Character (which store the business key as the PK,
 //    e.g. "rad_0001" / "ch_1001") — see reconciliation note in Decision 2.
 model GrammarPattern {
-  id              String  @id @default(uuid()) // internal PK — never exposed in the API
-  content_id      String  @unique              // stable business key: "gr_0001"
-  name            String                       // e.g. "把 (bǎ) disposal construction"
-  structure       String                       // e.g. "Subj + 把 + Obj + Verb + Complement"
-  explanation     String                       // plain-language rule + usage note (KB §7-grounded)
-  phase           Int                          // 2 | 3 | 4 — roadmap placement (Core 300 / Network / Advanced Fluidity)
-  hskLevel        Int?                         // 1–6 — nullable in schema (house convention); 22.1 populates all 21
+  id              String                   @id @default(uuid()) // internal PK — never exposed in the API
+  content_id      String                   @unique // stable business key: "gr_0001"
+  name            String // e.g. "把 (bǎ) disposal construction"
+  structure       String // e.g. "Subj + 把 + Obj + Verb + Complement"
+  explanation     String // plain-language rule + usage note (KB §7-grounded)
+  phase           Int // 2 | 3 | 4 — roadmap placement (Core 300 / Network / Advanced Fluidity)
+  hskLevel        Int? // 1–6 — nullable in schema (house convention); 22.1 populates all 21
   // (deferred: if HSK-version filtering ever lands, add a GrammarPatternHskLevel junction mirroring WordHskLevel)
-  sortOrder       Int                          // stable library ordering within the phase
-  content_version Int     @default(1)
-  content_hash    String? @db.Char(64)         // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
-  metadata        Json?                        // e.g. {"family": "complex-syntax", "deprecated": false}
+  sortOrder       Int // stable library ordering within the phase
+  content_version Int                      @default(1)
+  content_hash    String?                  @db.Char(64) // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
+  metadata        Json? // e.g. {"family": "complex-syntax", "deprecated": false}
   examples        GrammarExample[]
   relatedFrom     GrammarPatternRelation[] @relation("PatternFrom")
   relatedTo       GrammarPatternRelation[] @relation("PatternTo")
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
 
   @@index([phase])
   @@index([hskLevel])
@@ -1070,19 +1072,19 @@ model GrammarPattern {
 }
 
 model GrammarExample {
-  id               String  @id @default(uuid())
-  content_id       String  @unique              // e.g. "gr_0001_ex1"
-  patternContentId String                         // FK → GrammarPattern.content_id ("gr_0001")
-  chinese          String                       // "我把书放在桌子上"
-  pinyin           String                       // "wǒ bǎ shū fàng zài zhuōzi shàng"
-  english          String                       // "I put the book on the table"
-  segments         Json                         // [{ text, pinyin, gloss, entityType, entityId }] — entityId = target content_id
-  sortOrder        Int     @default(0)          // deterministic example ordering within the pattern
-  content_version  Int     @default(1)
-  content_hash     String? @db.Char(64)         // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
+  id               String         @id @default(uuid())
+  content_id       String         @unique // e.g. "gr_0001_ex1"
+  patternContentId String // FK → GrammarPattern.content_id ("gr_0001")
+  chinese          String // "我把书放在桌子上"
+  pinyin           String // "wǒ bǎ shū fàng zài zhuōzi shàng"
+  english          String // "I put the book on the table"
+  segments         Json // [{ text, pinyin, gloss, entityType, entityId }] — entityId = target content_id
+  sortOrder        Int            @default(0) // deterministic example ordering within the pattern
+  content_version  Int            @default(1)
+  content_hash     String?        @db.Char(64) // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
   metadata         Json?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
   pattern          GrammarPattern @relation(fields: [patternContentId], references: [content_id], onDelete: Cascade)
 
   @@index([patternContentId])
@@ -1090,16 +1092,16 @@ model GrammarExample {
 
 // First self-referential junction in the schema (two FKs → GrammarPattern) — Prisma requires named relations (PatternFrom/PatternTo).
 model GrammarPatternRelation {
-  id                   String @id @default(uuid())
-  fromPatternContentId String   // references GrammarPattern.content_id
-  toPatternContentId   String   // references GrammarPattern.content_id
-  relationType         String  @default("RELATED") // RELATED | CONTRASTS_WITH | PREREQUISITE
-  content_version      Int     @default(1)
-  content_hash         String? @db.Char(64) // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
+  id                   String         @id @default(uuid())
+  fromPatternContentId String // references GrammarPattern.content_id
+  toPatternContentId   String // references GrammarPattern.content_id
+  relationType         String         @default("RELATED") // RELATED | CONTRASTS_WITH | PREREQUISITE
+  content_version      Int            @default(1)
+  content_hash         String?        @db.Char(64) // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
   metadata             Json?
   fromPattern          GrammarPattern @relation("PatternFrom", fields: [fromPatternContentId], references: [content_id], onDelete: Cascade)
   toPattern            GrammarPattern @relation("PatternTo", fields: [toPatternContentId], references: [content_id], onDelete: Cascade)
-  createdAt            DateTime @default(now())
+  createdAt            DateTime       @default(now())
 
   @@unique([fromPatternContentId, toPatternContentId])
   @@index([toPatternContentId])
@@ -1123,25 +1125,25 @@ model GrammarPatternRelation {
 // content_id = "cy_XXXX" (pre-adaptation Rule 1 business key, e.g. "cy_0005").
 // Mirrors GrammarPattern (Epic 22): uuid id PK + unique content_id + content_version + content_hash + metadata Json?.
 model Chengyu {
-  id                String  @id @default(uuid()) // internal PK — never exposed in the API
-  content_id        String  @unique              // stable business key: "cy_0005"
-  chengyu           String                       // the 4-char idiom, e.g. "破釜沉舟"
-  pinyin            String                       // "pò fǔ chén zhōu"
-  literalMeaning    String                       // "Break pots, sink ships"
-  figurativeMeaning String                       // "Burning one's bridges"
-  story             String                       // narrative origin story (historical/cultural context)
-  storySource       String                       // citation for the narrative's source
-  era               String                       // e.g. "Warring States", "Han"
-  theme             String                       // e.g. "self-deception", "perseverance"
-  sortOrder         Int                          // stable library ordering
-  content_version   Int     @default(1)
-  content_hash      String? @db.Char(64)         // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
-  metadata          Json?                        // e.g. {"family": "determination", "deprecated": false}
+  id                String            @id @default(uuid()) // internal PK — never exposed in the API
+  content_id        String            @unique // stable business key: "cy_0005"
+  chengyu           String // the 4-char idiom, e.g. "破釜沉舟"
+  pinyin            String // "pò fǔ chén zhōu"
+  literalMeaning    String // "Break pots, sink ships"
+  figurativeMeaning String // "Burning one's bridges"
+  story             String // narrative origin story (historical/cultural context)
+  storySource       String // citation for the narrative's source
+  era               String // e.g. "Warring States", "Han"
+  theme             String // e.g. "self-deception", "perseverance"
+  sortOrder         Int // stable library ordering
+  content_version   Int               @default(1)
+  content_hash      String?           @db.Char(64) // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
+  metadata          Json? // e.g. {"family": "determination", "deprecated": false}
   examples          ChengyuExample[]
   relatedFrom       ChengyuRelation[] @relation("ChengyuFrom")
   relatedTo         ChengyuRelation[] @relation("ChengyuTo")
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   @@index([theme])
   @@index([era])
@@ -1149,35 +1151,35 @@ model Chengyu {
 }
 
 model ChengyuExample {
-  id               String  @id @default(uuid())
-  content_id       String  @unique              // e.g. "cy_0005_ex1"
-  chengyuContentId String                        // FK → Chengyu.content_id ("cy_0005")
-  chinese          String                       // modern-usage sentence
+  id               String   @id @default(uuid())
+  content_id       String   @unique // e.g. "cy_0005_ex1"
+  chengyuContentId String // FK → Chengyu.content_id ("cy_0005")
+  chinese          String // modern-usage sentence
   pinyin           String
   english          String
-  segments         Json                         // [{ text, pinyin, gloss, entityType, entityId }] — entityId = target content_id
-  sortOrder        Int     @default(0)
-  content_version  Int     @default(1)
-  content_hash     String? @db.Char(64)         // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
+  segments         Json // [{ text, pinyin, gloss, entityType, entityId }] — entityId = target content_id
+  sortOrder        Int      @default(0)
+  content_version  Int      @default(1)
+  content_hash     String?  @db.Char(64) // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
   metadata         Json?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
-  chengyu          Chengyu @relation(fields: [chengyuContentId], references: [content_id], onDelete: Cascade)
+  chengyu          Chengyu  @relation(fields: [chengyuContentId], references: [content_id], onDelete: Cascade)
 
   @@index([chengyuContentId])
 }
 
 // Related-idiom cross-links — mirrors GrammarPatternRelation (Epic 22).
 model ChengyuRelation {
-  id                  String @id @default(uuid())
-  fromChengyuContentId String   // references Chengyu.content_id
-  toChengyuContentId   String   // references Chengyu.content_id
-  relationType         String  @default("RELATED") // RELATED | CONTRASTS_WITH | PREREQUISITE
-  content_version      Int     @default(1)
-  content_hash         String? @db.Char(64) // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
+  id                   String   @id @default(uuid())
+  fromChengyuContentId String // references Chengyu.content_id
+  toChengyuContentId   String // references Chengyu.content_id
+  relationType         String   @default("RELATED") // RELATED | CONTRASTS_WITH | PREREQUISITE
+  content_version      Int      @default(1)
+  content_hash         String?  @db.Char(64) // SHA-256 hex of canonical payload (delta-sync diff key; NULL until first sync)
   metadata             Json?
-  fromChengyu          Chengyu @relation("ChengyuFrom", fields: [fromChengyuContentId], references: [content_id], onDelete: Cascade)
-  toChengyu            Chengyu @relation("ChengyuTo", fields: [toChengyuContentId], references: [content_id], onDelete: Cascade)
+  fromChengyu          Chengyu  @relation("ChengyuFrom", fields: [fromChengyuContentId], references: [content_id], onDelete: Cascade)
+  toChengyu            Chengyu  @relation("ChengyuTo", fields: [toChengyuContentId], references: [content_id], onDelete: Cascade)
   createdAt            DateTime @default(now())
 
   @@unique([fromChengyuContentId, toChengyuContentId])
@@ -1375,16 +1377,16 @@ model SpeakingNudge {
 // No update path in code; enforced by the service layer in story 41-4.
 // daily_bridge_cap is stored here (value 10 per the epic README decision), not learner-editable in v1.
 model PathTransitionEvent {
-  transition_id            String    @id @default(uuid())
-  user_id                  String
-  from_track               String
-  to_track                 String
-  target_hsk_level         Int
-  carried_audio_count      Int
+  transition_id             String    @id @default(uuid())
+  user_id                   String
+  from_track                String
+  to_track                  String
+  target_hsk_level          Int
+  carried_audio_count       Int
   carried_recognition_count Int
-  daily_bridge_cap         Int       @default(10)
-  triggered_at             DateTime  @default(now())
-  confirmed_at             DateTime?
+  daily_bridge_cap          Int       @default(10)
+  triggered_at              DateTime  @default(now())
+  confirmed_at              DateTime?
 
   bridge_queue_items BridgeQueueItem[]
 
@@ -1406,14 +1408,14 @@ enum BridgeUnlockStatus {
 
 // BridgeQueueItem: one queued gap item for a learner, created by a PathTransitionEvent.
 model BridgeQueueItem {
-  bridge_item_id       String           @id @default(uuid())
-  transition_id       String
-  user_id             String
-  tier                BridgeTier
-  language_item_id    String?
-  grammar_pattern_id  String?
-  unlock_status       BridgeUnlockStatus @default(active)
-  scheduled_day_offset Int              @default(0)
+  bridge_item_id       String             @id @default(uuid())
+  transition_id        String
+  user_id              String
+  tier                 BridgeTier
+  language_item_id     String?
+  grammar_pattern_id   String?
+  unlock_status        BridgeUnlockStatus @default(active)
+  scheduled_day_offset Int                @default(0)
 
   transition PathTransitionEvent @relation(fields: [transition_id], references: [transition_id], onDelete: Cascade)
 
@@ -1470,10 +1472,15 @@ model ExamAttempt {
   score       Int
   total       Int
   completedAt DateTime @default(now())
+  /// One sitting of a whole mock: both part rows share it. Null on rows written before Story 55-5.
+  sittingId   String?
+  /// The part's misses: [{ itemId, topic, selectedOptionId, correctOptionId }]. Null on rows written before Story 55-5.
+  misses      Json?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, completedAt])
+  @@index([userId, sittingId])
 }
 
 // NudgePreference: a registered learner's practice-nudge opt-in and IANA timezone (Epic 46 / Story 46-1).

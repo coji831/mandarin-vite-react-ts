@@ -60,9 +60,10 @@ export interface ExamItemView {
   options: ExamOption[];
 }
 
-/** An item as assembled server-side, with its key. */
+/** An item as assembled server-side, with its key and its authored topic (server-only, never served). */
 export interface AssembledItem extends ExamItemView {
   correctOptionId: string;
+  topic: string | null;
 }
 
 export type TimeLimitSource = "mock_contract";
@@ -103,7 +104,16 @@ export interface MockAnswer {
 export interface MockItemResult {
   itemId: string;
   part: ExamPart;
+  topic: string | null;
   correct: boolean;
+  selectedOptionId: string | null;
+  correctOptionId: string;
+}
+
+/** One miss kept on a stored attempt: the item, its topic (null = "Unsorted"), and both answers. */
+export interface ExamMiss {
+  itemId: string;
+  topic: string | null;
   selectedOptionId: string | null;
   correctOptionId: string;
 }
@@ -176,9 +186,13 @@ export interface NewExamAttempt {
   part: ExamPart;
   score: number;
   total: number;
+  /** Shared by the part rows of one submit; a whole mock is one sitting. */
+  sittingId: string;
+  completedAt: Date;
+  misses: ExamMiss[];
 }
 
-/** A stored attempt as returned by the history route. */
+/** A stored attempt (one part of one sitting) as returned by the history route. */
 export interface ExamAttemptView {
   id: string;
   level: number;
@@ -188,13 +202,47 @@ export interface ExamAttemptView {
   /** `round(score / total * 100)`, an integer 0-100; 0 for an empty mock. */
   scaledScore: number;
   completedAt: string;
+  /** Null on a row written before Story 55-5: its sitting and misses were never recorded. */
+  sittingId: string | null;
+  misses: ExamMiss[] | null;
+}
+
+/** One part of a sitting, as the results screen reads it. */
+export interface ExamSittingPartView {
+  part: ExamPart;
+  score: number;
+  total: number;
+  scaledScore: number;
+  /** Null on a row written before Story 55-5. */
+  misses: ExamMiss[] | null;
+}
+
+/**
+ * A past exam: one sitting, shown as a whole mock. `complete` is false for a legacy sitting holding one
+ * part; `passed` is null then, because a half-mock has no pass or fail at the mock level.
+ */
+export interface ExamSittingView {
+  /** The sitting id, or the row id of a legacy single-part row. */
+  sittingId: string;
+  level: number;
+  completedAt: string;
+  complete: boolean;
+  total: number;
+  correct: number;
+  scaledScore: number;
+  passThreshold: number;
+  passed: boolean | null;
+  /** In `EXAM_PARTS` order. */
+  parts: ExamSittingPartView[];
 }
 
 /** Write/read port for exam attempts; user-keyed only (no guest rows exist). */
 export interface ExamAttemptStore {
   create(attempt: NewExamAttempt): Promise<void>;
-  /** Most recent first, at most `limit` rows. */
-  listByUser(userId: string, limit: number): Promise<ExamAttemptView[]>;
+  /** Most recent first, at most `take` rows, strictly before `before` when given. */
+  listByUser(userId: string, query: { take: number; before?: Date }): Promise<ExamAttemptView[]>;
+  /** The rows of one sitting (a sitting id, or a legacy row id), owned by `userId`. */
+  listBySitting(userId: string, sittingKey: string): Promise<ExamAttemptView[]>;
 }
 
 /** Whether a submit was persisted; a failed write is retryable and never loses the score. */
@@ -204,8 +252,11 @@ export interface ExamPersistence {
 }
 
 export const EXAM_ATTEMPT_STORE = "EXAM_ATTEMPT_STORE" as const;
-/** History page size. */
+/** Rows read for a prediction: the latest attempts per part. */
 export const EXAM_HISTORY_LIMIT = 50;
+/** History page size in sittings (whole mocks): default and the largest a client may ask for. */
+export const EXAM_HISTORY_PAGE_DEFAULT = 10;
+export const EXAM_HISTORY_PAGE_MAX = 20;
 
 /** Scaled score (percent) at or above which a part is predicted `pass`; below it is `not_yet`. */
 export const PREDICTION_PASS_THRESHOLD = 60;

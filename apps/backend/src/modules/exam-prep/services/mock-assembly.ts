@@ -118,6 +118,7 @@ function assemblePart(
       prompt: partSpec.prompt(entry.record),
       options,
       correctOptionId: OPTION_IDS[correctIndex] as string,
+      topic: entry.record.topic,
     };
   });
 }

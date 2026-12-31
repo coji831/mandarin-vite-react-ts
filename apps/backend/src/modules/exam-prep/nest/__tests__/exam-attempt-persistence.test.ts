@@ -30,10 +30,9 @@ class MemoryStore implements ExamAttemptStore {
     if (this.failNext) throw new Error("db down");
     this.rows.push(attempt);
   }
-  async listByUser(userId: string, limit: number): Promise<ExamAttemptView[]> {
+  /** Newest first, strictly before `before`, at most `take` rows, like the Prisma query. */
+  private views(userId: string): ExamAttemptView[] {
     return this.rows
-      .filter((row) => row.userId === userId)
-      .slice(0, limit)
       .map((row, index) => ({
         id: `a${index}`,
         level: row.level,
@@ -41,8 +40,28 @@ class MemoryStore implements ExamAttemptStore {
         score: row.score,
         total: row.total,
         scaledScore: Math.round((row.score / row.total) * 100),
-        completedAt: "2026-12-22T00:00:00.000Z",
-      }));
+        completedAt: row.completedAt.toISOString(),
+        sittingId: row.sittingId,
+        misses: row.misses,
+        userId: row.userId,
+        at: row.completedAt.getTime(),
+      }))
+      .filter((view) => view.userId === userId)
+      .sort((a, b) => b.at - a.at || Number(b.id.slice(1)) - Number(a.id.slice(1)))
+      .map(({ userId: _owner, at: _at, ...view }) => view);
+  }
+  async listByUser(
+    userId: string,
+    query: { take: number; before?: Date },
+  ): Promise<ExamAttemptView[]> {
+    return this.views(userId)
+      .filter((view) => !query.before || Date.parse(view.completedAt) < query.before.getTime())
+      .slice(0, query.take);
+  }
+  async listBySitting(userId: string, sittingKey: string): Promise<ExamAttemptView[]> {
+    return this.views(userId).filter(
+      (view) => view.sittingId === sittingKey || view.id === sittingKey,
+    );
   }
 }
 
@@ -102,10 +121,23 @@ describe("POST /v1/exam-prep/mocks/submit persistence (Story 46-5)", () => {
       .expect(200);
     expect(res.body.data.persistence).toEqual({ saved: true, retryable: false });
     expect(res.body.data.total).toBe(40);
-    expect(store.rows).toEqual([
-      { userId: "user-1", level: 1, part: "listening", score: 0, total: 20 },
-      { userId: "user-1", level: 1, part: "reading", score: 0, total: 20 },
-    ]);
+    expect(store.rows).toHaveLength(2);
+    expect(store.rows[0]).toMatchObject({
+      userId: "user-1",
+      level: 1,
+      part: "listening",
+      score: 0,
+      total: 20,
+    });
+    expect(store.rows[1]).toMatchObject({
+      userId: "user-1",
+      level: 1,
+      part: "reading",
+      score: 0,
+      total: 20,
+    });
+    expect(store.rows[0]?.sittingId).toEqual(store.rows[1]?.sittingId);
+    expect(store.rows[0]?.misses).toHaveLength(20);
   });
 
   it("returns the score for a guest and writes nothing", async () => {
@@ -173,5 +205,104 @@ describe("GET /v1/exam-prep/attempts (Story 46-5)", () => {
         expect.objectContaining({ level: 1, part: "reading", score: 0, total: 20 }),
       ]),
     );
+  });
+
+  it("returns whole-mock sittings and pages them with nextCursor (Story 55-5)", async () => {
+    await request(app.getHttpServer())
+      .post(SUBMIT)
+      .set("Authorization", "Bearer user-3")
+      .send(body);
+    await request(app.getHttpServer())
+      .post(SUBMIT)
+      .set("Authorization", "Bearer user-3")
+      .send(body);
+    const first = await request(app.getHttpServer())
+      .get(`${ATTEMPTS}?limit=1`)
+      .set("Authorization", "Bearer user-3")
+      .expect(200);
+    expect(first.body.sittings).toHaveLength(1);
+    expect(first.body.sittings[0]).toMatchObject({
+      complete: true,
+      total: 40,
+      passed: false,
+      passThreshold: 60,
+    });
+    expect(first.body.data).toHaveLength(2);
+    expect(first.body.nextCursor).toEqual(expect.any(String));
+
+    const second = await request(app.getHttpServer())
+      .get(ATTEMPTS)
+      .query({ limit: 1, before: first.body.nextCursor })
+      .set("Authorization", "Bearer user-3")
+      .expect(200);
+    expect(second.body.sittings).toHaveLength(1);
+    expect(second.body.sittings[0].sittingId).not.toBe(first.body.sittings[0].sittingId);
+    expect(second.body.nextCursor).toBeNull();
+  });
+
+  it("refuses a bad limit or cursor with a 400 VALIDATION_ERROR", async () => {
+    for (const query of [{ limit: 0 }, { limit: 21 }, { limit: "abc" }, { before: "not-a-date" }]) {
+      const res = await request(app.getHttpServer())
+        .get(ATTEMPTS)
+        .query(query)
+        .set("Authorization", "Bearer user-1")
+        .expect(400);
+      expect(res.body.code).toBe("VALIDATION_ERROR");
+      expect(res.body.message).toBe("Failed to load exam history");
+    }
+  });
+
+  it("reads one past exam by its sitting id, with the misses per part", async () => {
+    await request(app.getHttpServer())
+      .post(SUBMIT)
+      .set("Authorization", "Bearer user-4")
+      .send(body);
+    const history = await request(app.getHttpServer())
+      .get(ATTEMPTS)
+      .set("Authorization", "Bearer user-4")
+      .expect(200);
+    const sittingId = history.body.sittings[0].sittingId as string;
+    const res = await request(app.getHttpServer())
+      .get(`${ATTEMPTS}/${sittingId}`)
+      .set("Authorization", "Bearer user-4")
+      .expect(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data).toMatchObject({
+      sittingId,
+      complete: true,
+      total: 40,
+      scaledScore: 0,
+      passed: false,
+    });
+    expect(res.body.data.parts.map((part: { part: string }) => part.part)).toEqual([
+      "listening",
+      "reading",
+    ]);
+    expect(res.body.data.parts[0].misses).toHaveLength(20);
+  });
+
+  it("answers another learner's sitting id with 404, never their rows", async () => {
+    await request(app.getHttpServer())
+      .post(SUBMIT)
+      .set("Authorization", "Bearer user-5")
+      .send(body);
+    const history = await request(app.getHttpServer())
+      .get(ATTEMPTS)
+      .set("Authorization", "Bearer user-5")
+      .expect(200);
+    const sittingId = history.body.sittings[0].sittingId as string;
+    const res = await request(app.getHttpServer())
+      .get(`${ATTEMPTS}/${sittingId}`)
+      .set("Authorization", "Bearer user-6")
+      .expect(404);
+    expect(res.body).toEqual({
+      code: "NOT_FOUND",
+      message: "Failed to load exam attempt",
+      requestId: expect.any(String),
+    });
+  });
+
+  it("answers a guest's detail request with 401", async () => {
+    await request(app.getHttpServer()).get(`${ATTEMPTS}/anything`).expect(401);
   });
 });

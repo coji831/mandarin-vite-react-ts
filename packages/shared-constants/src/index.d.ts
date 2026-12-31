@@ -56,6 +56,7 @@ export declare const ROUTE_PATTERNS: {
   readonly examPrepMockStart: string;
   readonly examPrepMockSubmit: string;
   readonly examPrepAttempts: string;
+  readonly examPrepAttempt: string;
   readonly examPrepPredictions: string;
   readonly examPrepSummaries: string;
   readonly adminTelemetryKpis: string;
