@@ -162,6 +162,102 @@ async function masterSpokenWords(userId: string): Promise<void> {
   });
 }
 
+/** One row of each kind of learner history, so the screens that list it can be walked. */
+async function buildHistory(userId: string): Promise<void> {
+  const [passage, character, radical] = await Promise.all([
+    prisma.passage.findFirst({ where: { generatedById: null }, orderBy: { id: "asc" } }),
+    prisma.character.findFirst({ orderBy: { id: "asc" } }),
+    prisma.radical.findFirst({ orderBy: { id: "asc" } }),
+  ]);
+  if (!passage || !character || !radical) {
+    throw new Error("Failed to seed audit accounts: run the database seed first");
+  }
+  const now = new Date();
+  await prisma.bookmark.create({ data: { userId, passageId: passage.id } });
+  await prisma.examAttempt.create({
+    data: { userId, level: 1, part: "listening", score: 14, total: 20 },
+  });
+  await prisma.quizAttempt.create({
+    data: {
+      userId,
+      quizType: "phase",
+      phase: 1,
+      totalScore: 16,
+      passed: true,
+      completedAt: now,
+      answers: {
+        create: [
+          {
+            questionIndex: 0,
+            pinyinInput: "ma",
+            selectedTone: 1,
+            correctPinyin: "ma",
+            correctTone: 1,
+            correct: true,
+            category: "tone",
+          },
+        ],
+      },
+    },
+  });
+  await prisma.characterProgress.create({
+    data: { userId, characterId: character.id, studyCount: 2, correctCount: 1 },
+  });
+  await prisma.radicalProgress.create({
+    data: { userId, radicalId: radical.id, viewedCount: 1, firstViewedAt: now },
+  });
+  await prisma.foundationProgress.create({
+    data: { userId, sectionId: "pinyin", viewedCount: 1, firstViewedAt: now },
+  });
+  await prisma.mnemonicStory.create({
+    data: { userId, characterGlyph: character.glyph, story: "A seeded memory story." },
+  });
+  await prisma.activityEvent.create({ data: { userId, type: "review.completed", payload: {} } });
+}
+
+/**
+ * Tables a fresh seed leaves empty on purpose. A new table is not on this list, so the seed fails until
+ * someone either seeds it or says here why not.
+ */
+export const EMPTY_AFTER_SEED: readonly string[] = [
+  // Written by the running app as a record; no learner screen lists them.
+  "AICallLog",
+  "AuditLog",
+  "ExplainCache",
+  "Session",
+  "AssistantFeedback",
+  "SpeakingLog",
+  "SpeakingNudge",
+  "ToneGateAttempt",
+  "SessionRun",
+  // A choice or override: the screen shows its default without a row.
+  "AiFeatureFlag",
+  "CarryoverWeight",
+  "NudgePreference",
+  "SpeakingTarget",
+  "UserSrsParams",
+  // No code reads them.
+  "ReviewItem",
+  "StudyStreak",
+  "WordStudyContext",
+  "WordLookupEvent",
+];
+
+/** The models with no row, apart from the ones listed above. */
+export async function emptyTables(): Promise<string[]> {
+  const counts = await Promise.all(
+    Prisma.dmmf.datamodel.models.map(async (model) => {
+      const delegate = model.name.charAt(0).toLowerCase() + model.name.slice(1);
+      const client = prisma as unknown as Record<string, { count(): Promise<number> }>;
+      return { name: model.name, rows: await client[delegate].count() };
+    }),
+  );
+  return counts
+    .filter(({ name, rows }) => rows === 0 && !EMPTY_AFTER_SEED.includes(name))
+    .map(({ name }) => name)
+    .sort();
+}
+
 /** Delete and rebuild every audit account. */
 export async function resetAuditAccounts(): Promise<void> {
   for (const email of Object.values(AUDIT_ACCOUNTS)) await deleteAccount(email);
@@ -172,6 +268,7 @@ export async function resetAuditAccounts(): Promise<void> {
   const standard = await createAccount(AUDIT_ACCOUNTS.standardHsk);
   await passGate(standard.id, LEARNING_TRACKS.STANDARD_HSK);
   await buildReviewState(standard.id);
+  await buildHistory(standard.id);
 
   const casual = await createAccount(AUDIT_ACCOUNTS.fastCasual);
   await passGate(casual.id, LEARNING_TRACKS.FAST_CASUAL);

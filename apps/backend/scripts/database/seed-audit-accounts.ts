@@ -10,6 +10,7 @@ import {
   AUDIT_ACCOUNTS,
   AUDIT_PASSWORD,
   assertAuditSeedAllowed,
+  emptyTables,
   resetAuditAccounts,
 } from "./audit-accounts.js";
 
@@ -18,6 +19,10 @@ async function main(): Promise<void> {
   await resetAuditAccounts();
   console.log(`Audit accounts reset (password ${AUDIT_PASSWORD}):`);
   for (const [name, email] of Object.entries(AUDIT_ACCOUNTS)) console.log(`  ${name}: ${email}`);
+  const empty = await emptyTables();
+  if (empty.length > 0) {
+    throw new Error(`Failed to fill every table the seed should: ${empty.join(", ")}`);
+  }
 }
 
 main()
