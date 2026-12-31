@@ -56,7 +56,7 @@ Component set, as built in `features/telemetry/components/TelemetryReportView.ts
 
 The hook `useTelemetryKpis` (`features/telemetry/hooks/useTelemetryKpis.ts`) returns `report`, `status` (`loading` | `ready` | `error`), `offline` and `retry`. Online, it fetches on mount; offline, it sends nothing and sets `offline`; `retry` reloads after an error. The page takes `isAdmin` from the auth user (`user.isAdmin`, received from `GET /me`).
 
-State pattern: the hook keeps server state in `useState` and `useEffect`; there is no Context or Zustand store in this feature.
+State pattern: `useTelemetryKpis` keeps server state in `useState` and `useEffect`; `useTelemetryExport` keeps the export error and derives the disabled reason. The page holds no state; there is no Context or Zustand store in this feature.
 
 ## Display rules
 
@@ -79,7 +79,7 @@ State pattern: the hook keeps server state in `useState` and `useEffect`; there 
 
 ## Tests
 
-Unit and hook tests live beside the code: `features/telemetry/__tests__/logic.test.ts`, `hooks/__tests__/useTelemetryKpis.test.tsx`, `services/__tests__/telemetryKpiService.test.ts`, and the page test `pages/admin/telemetry/__tests__/TelemetryReportsPage.test.tsx`. The component story is `components/TelemetryReportView.stories.tsx`.
+Unit and hook tests live beside the code: `features/telemetry/__tests__/logic.test.ts`, `hooks/__tests__/useTelemetryKpis.test.tsx`, `__tests__/useTelemetryExport.test.ts`, `services/__tests__/telemetryKpiService.test.ts`, and the page test `pages/admin/telemetry/__tests__/TelemetryReportsPage.test.tsx`. The component story is `components/TelemetryReportView.stories.tsx`.
 
 ## Open items
 
