@@ -3,15 +3,16 @@
  * @description Step 1 review card — character + meaning exposure, audio button, pinyin input
  *
  * Inner helper component extracted from ReviewCard.
- * Manages its own local pinyin input state.
+ * The pinyin value, Enter/Submit handling and focus live in `useReviewCardPinyinInput`.
  */
 
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import type { ReviewItem } from "../types";
 import { openHub } from "shared/store";
 import { Box, Input } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import { useHanzi } from "shared/hooks";
+import { useReviewCardPinyinInput } from "../hooks/useReviewCardPinyinInput";
 import "./ReviewCard.css";
 
 type ReviewCardPinyinInputProps = {
@@ -27,8 +28,8 @@ function ReviewCardPinyinInputComponent({
   onPlayAudio,
   showMeaning = true,
 }: ReviewCardPinyinInputProps) {
-  const [localPinyin, setLocalPinyin] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const { localPinyin, setLocalPinyin, inputRef, handleEnter, handleSubmit } =
+    useReviewCardPinyinInput(item.itemId, onSubmitPinyin);
   const displayChar = item.character ?? item.front;
   const { text, radical, lang } = useHanzi();
   const shownChar = (item.itemType === "radical" ? radical : text)(displayChar);
@@ -36,11 +37,6 @@ function ReviewCardPinyinInputComponent({
   // Submit button) and the old "Type pinyin without tone..." was clipped by the
   // input's letter-spacing (rework-proposal §4).
   const inputPlaceholder = item.itemType === "radical" ? "Type meaning…" : "Type pinyin…";
-
-  // Auto-focus pinyin input when item changes (new review card)
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, [item.itemId]);
 
   const handleOpenHub = () => {
     openHub({
@@ -92,23 +88,13 @@ function ReviewCardPinyinInputComponent({
               placeholder={inputPlaceholder}
               value={localPinyin}
               onChange={(e) => setLocalPinyin(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && localPinyin.trim()) {
-                  onSubmitPinyin(localPinyin.trim());
-                  setLocalPinyin("");
-                }
-              }}
+              onKeyDown={handleEnter}
               autoFocus
             />
             <Button
               variant="primary"
               size="md"
-              onClick={() => {
-                if (localPinyin.trim()) {
-                  onSubmitPinyin(localPinyin.trim());
-                  setLocalPinyin("");
-                }
-              }}
+              onClick={handleSubmit}
               disabled={!localPinyin.trim()}
             >
               Submit
