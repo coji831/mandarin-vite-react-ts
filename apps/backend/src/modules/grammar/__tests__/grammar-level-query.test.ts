@@ -5,7 +5,7 @@
  * Drives the real Nest controller → service chain against an in-memory
  * repository mock backed by the authored content fixture
  * (`content/seed/phase2/grammar-patterns.json`). Proves that
- * `GET /v1/grammar/patterns?hskLevel=1|2` passes the numeric `hskLevel` filter
+ * `GET /v1/grammar/patterns?hskLevel=1..6` passes the numeric `hskLevel` filter
  * through and that the two levels together expose >= 148 patterns.
  *
  * The repository is mocked (no DB) — the real Prisma filter is covered by
