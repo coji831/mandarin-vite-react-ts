@@ -9,7 +9,7 @@ import { Alert } from "@coji831/spine-react";
 import type { SessionRunItem } from "@mandarin/shared-types";
 import { Button, ButtonRow } from "shared/components";
 import { useAudioStore } from "shared/store";
-import { PLAYBACK_SPEEDS, SentenceDisplay, type SentenceData } from "features/readers";
+import { PLAYBACK_SPEEDS, SentenceDisplay, type SentenceData } from "features/readers/step";
 import type { Rating } from "../../review/types";
 import { RUN_COPY } from "../constants/runCopy";
 import { readPinyin, toneNames } from "../utils/pinyinMarks";

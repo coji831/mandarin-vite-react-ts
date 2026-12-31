@@ -16,7 +16,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Sheet } from "shared/components";
 import { login_page, start_page } from "shared/constants";
 import { useHanzi } from "shared/hooks";
-import { useRecordReveal, type WordSource } from "features/readers";
+import { useRecordReveal, type WordSource } from "features/readers/step";
 import { RUN_COPY } from "../constants/runCopy";
 import { useWordSheet } from "../hooks/useWordSheet";
 import "./RunFrame.css";
