@@ -13,7 +13,7 @@
  *
  * The five settled expectations (Epic 28):
  *   - PinyinPhoneme 59 rows (21 initials + 38 finals)
- *   - 100 Character.isHskHandwritingSubset flags
+ *   - 102 Character.isHskHandwritingSubset flags (100 + 茶 and 喝, Epic 55 / Story 55-1)
  *   - 200 non-null Word.casualSpokenRank values
  *   - HSK 1-2 word→character coverage against the >= 500 floor (D1, settled
  *     2026-12-14), with zero unlinked and zero unresolved words
@@ -110,7 +110,7 @@ export const EXPECTED_DATASET_COUNTS = {
   phonemeTotal: 59,
   phonemeInitials: 21,
   phonemeFinals: 38,
-  handwritingSubset: 100,
+  handwritingSubset: 102,
   casualSpokenRank: 200,
   hskCoverageFloor: 500,
   grammarHsk1To2: 148,
@@ -119,7 +119,7 @@ export const EXPECTED_DATASET_COUNTS = {
 
 export const EXPECTED_MANIFEST_ENTRIES: Record<string, number> = {
   "pinyin-phonemes.json": 59,
-  "character-tags.json": 100,
+  "character-tags.json": 102,
   "word-tags.json": 200,
   "grammar-patterns.json": 153,
   "tone-gate-drills.json": 20,
@@ -178,7 +178,7 @@ export function evaluateSeedCounts(
   checkEquals("PinyinPhoneme initials", dataset.phonemeInitials, expectedDataset.phonemeInitials);
   checkEquals("PinyinPhoneme finals", dataset.phonemeFinals, expectedDataset.phonemeFinals);
 
-  // 2. 100 Character.isHskHandwritingSubset flags.
+  // 2. 102 Character.isHskHandwritingSubset flags.
   checkEquals(
     "Character isHskHandwritingSubset",
     dataset.handwritingSubset,

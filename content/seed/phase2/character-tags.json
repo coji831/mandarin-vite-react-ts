@@ -1,5 +1,5 @@
 {
-  "derivedFrom": "DERIVED, not official: the 2025 syllabus publishes a characters (writing) list whose L1-2 total is 100, but its contents sit in an image-only PDF that was not transcribed. This set is the L1-2 characters ordered by frequencyRank (ascending, nulls last), first 100. Relabel it from the syllabus list when that list is transcribed (epic 36).",
+  "derivedFrom": "DERIVED, not official: the 2025 syllabus publishes a characters (writing) list whose L1-2 total is 100, but its contents sit in an image-only PDF that was not transcribed. This set is the L1-2 characters ordered by frequencyRank (ascending, nulls last), first 100, plus 茶 and 喝 (epic 55, story 55-1; 102 in total). Relabel it from the syllabus list when that list is transcribed (epic 36).",
   "isHskHandwritingSubset": [
     "ch_19981",
     "ch_20154",
@@ -100,6 +100,8 @@
     "ch_26126",
     "ch_20197",
     "ch_25910",
-    "ch_36793"
+    "ch_36793",
+    "ch_33590",
+    "ch_21917"
   ]
 }

@@ -1423,7 +1423,7 @@ export interface StudyTagResult {
   foundationalAnchors: number;
 }
 
-const HANDWRITING_SUBSET_SIZE = 100;
+const HANDWRITING_SUBSET_SIZE = 102;
 const CASUAL_RANK_SIZE = 200;
 const FOUNDATIONAL_ANCHOR_SIZE = 100;
 

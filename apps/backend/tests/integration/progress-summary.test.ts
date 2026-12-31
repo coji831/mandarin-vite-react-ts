@@ -60,6 +60,10 @@ beforeAll(async () => {
     select: { characterId: true },
   });
   expectedWriting = new Set(writing.map((row) => row.characterId)).size;
+  if (expectedWriting !== 102)
+    throw new Error(
+      `Failed to seed the 102-character writing list for Progress, found ${expectedWriting}`,
+    );
   oneCharacter = writing[0]?.characterId ?? "";
   if (!oneWord || !oneCharacter)
     throw new Error("Failed to find seeded HSK 1 words and writing characters");
@@ -73,6 +77,16 @@ afterAll(async () => {
 });
 
 describe("Progress summary on the real database (Epic 53 / Story 53-2)", () => {
+  it("flags 茶 and 喝 on the writing list and no other new character (Epic 55 / Story 55-1)", async () => {
+    const flagged = await prisma.character.findMany({
+      where: { isHskHandwritingSubset: true, glyph: { in: ["茶", "喝"] } },
+      select: { glyph: true },
+    });
+    expect(flagged.map((row) => row.glyph).sort()).toEqual(["喝", "茶"]);
+    const total = await prisma.character.count({ where: { isHskHandwritingSubset: true } });
+    expect(total).toBe(102);
+  });
+
   it("a new account has the seed totals and zero counts, and no activity", async () => {
     const fresh = `${userId}-new`;
     await prisma.user.create({
