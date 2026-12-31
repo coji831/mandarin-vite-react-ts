@@ -60,5 +60,5 @@ Also run: `npm run build`, `npm run lint` (0 errors), `npm run lint:css --worksp
   - Focus-return to the Close trigger is implemented locally in `ExamMockView`.
   - Spine names confirmed against the installed `@coji831/spine-react` type definitions: `Modal`, `Button`, `Progress`,
     `RadioGroup`, `Alert`, `Empty`, `Stack`, `Box`. Not confirmed against the spine MCP `suggest_component` in this run.
-  - Spine issue (logged here, filed by the owner in the spine repo): "spine: add timer slot to AppTopBar". The mock
+  - Spine issue (filed as `coji831/spine#27`): "spine: add timer slot to AppTopBar". The mock
     countdown is placed in the Focus region of the question body until AppTopBar has a timer slot.

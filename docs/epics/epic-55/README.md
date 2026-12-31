@@ -104,8 +104,7 @@ S1 and S7; S13 depends on S4, S5 and the topic column; S14 depends on S6; S16 de
 
 ## Launch preconditions
 
-- **Exam pool counts per level and part (OPERATING):** the owner runs the count query against the local and production
-  database before S4 merges; S4's pool guard errors when a level has fewer than the contract requires.
+- **Exam pool counts per level and part (CLOSED 2027-01-01):** owner accepted the local `app_test` counts as sufficient; the real-database pre-merge count is not required. S4's pool guard still errors when a level has fewer than the contract requires.
 - **Quick test content (OPERATING):** the content owner publishes the 10-question set before S14 merges.
 
 ## Verification (at close)
@@ -150,15 +149,15 @@ here; CI and production use 24.
 
 ### Known gaps and owner items (open, not closed silently)
 
-- "Can't listen now" on `test-question` switches to the text prompt on the same item; the investigator read it as skip to results. Owner to confirm.
-- Frontend `EXAM_PASS_PERCENT` (`apps/frontend/src/features/exam-prep/constants.ts`) duplicates backend `PREDICTION_PASS_THRESHOLD` (both 60); not tied together.
-- Grammar-by-level page uses chips; the approved design says `RadioGroup`. Owner to confirm or align.
+- [CLOSED 2027-01-01] "Can't listen now" on `test-question` switches to the text prompt on the same item; the investigator read it as skip to results. Owner approved the current behaviour (as built).
+- [CLOSED 2027-01-01] Frontend `EXAM_PASS_PERCENT` (`apps/frontend/src/features/exam-prep/constants.ts`) duplicates backend `PREDICTION_PASS_THRESHOLD` (both 60); not tied together. Owner approved both at 60, left untied (as built).
+- [CLOSED 2027-01-01] Grammar-by-level page uses chips; the approved design says `RadioGroup`. Owner approved chips (as built). The MEDIUM audit finding stays recorded under Audit findings.
 - "Study the misses" opens `/session` (owner decision), not `hsk-grammar` as the story table said.
 - Session write step has no self-grade fallback in the UI (story 55-16 gap); the backend path exists (55-7).
-- `TraceOverlay` and the `AppTopBar` timer are temporary local components. Spine issues: `coji831/spine#25` (RadioGroup option target 39px, filed); "spine: add handwriting canvas component" for `TraceOverlay` (logged, not filed); "spine: add timer slot to AppTopBar" for the mock countdown (logged, not filed).
+- [CLOSED 2027-01-01] `TraceOverlay` and the `AppTopBar` timer are temporary local components. Spine issues filed: `coji831/spine#25` (RadioGroup option target 39px); `coji831/spine#26` ("spine: add handwriting canvas component" for `TraceOverlay`); `coji831/spine#27` ("spine: add timer slot to AppTopBar" for the mock countdown).
 - Stroke data coverage for the 102-character list is unverified; characters without data use self-grade at runtime.
-- Exam pool counts measured on local `app_test` only (every level at least 20 per part). Owner's pre-merge count on the real database is still needed.
-- Shared Neon database: story 55-1's first run used it; the repair and later runs used local only.
+- [CLOSED 2027-01-01] Exam pool counts measured on local `app_test` only (every level at least 20 per part). Owner accepted the local counts as sufficient; no real-database count is required.
+- [CLOSED 2027-01-01] Shared Neon database: story 55-1's first run used it. Owner accepted this; the database may be reset; no further action.
 - `WritePracticeView`, `WriteResultView` and `TraceOverlay` have no Storybook story (feature components).
 - `hsk-guest` counts are not drawn (no device word store).
 - Quick test: guest result is sign-in only (owner decision); stale-data copy and expiry for `quick-result` not built; the browse list with `source=all` still shows marked words (owner to decide).
@@ -166,7 +165,7 @@ here; CI and production use 24.
 - Manifest drift of about 15 unrelated seed entries predates this epic; separate story.
 - Epic 53's "See results" control is not drawn in 53's frame; the past-sitting route is reached by address only.
 - Reachability: `/test/quiz` is expected unreached by the walk (the HSK page renders its error frame in the walk); owner decision recorded (`dd970f4`).
-- Node v26 in this environment; CI and production use 24.
+- [CLOSED 2027-01-01] Node v26 in this environment; CI and production use 24. Owner accepted this.
 - Stories table statuses and commit columns are not back-filled in this close (still "planned"); the story docs carry their own status.
 - Not run in this close: `npm run epic:close:sweep`; `npm run generate:system-map`; `npm run logs:capture`.
 
@@ -217,6 +216,15 @@ here; CI and production use 24.
   the pass-mark text (dropped), the `hsk-new` empty copy (spine `Empty`), and the `hsk-guest` frame, which shows the
   Focus first-run overlay ("First run start") over the HSK page. Owner to confirm the overlay stays on this screen
   (owner, gates S8).
+- **Owner answers recorded, 2027-01-01.** Owner decisions closing the open items above:
+  - Spine issues filed: `coji831/spine#26` (handwriting canvas, `TraceOverlay`) and `coji831/spine#27` (timer slot in `AppTopBar`). `coji831/spine#25` (RadioGroup option sizing) was already filed.
+  - Exam pool counts: local `app_test` counts are sufficient; the real-database pre-merge count is not required.
+  - "Can't listen now": approved as built (switches the same listening item to its text prompt; the text fallback reveals the word).
+  - Grammar-by-level filter: approved as built with chips, not `RadioGroup`.
+  - `EXAM_PASS_PERCENT` and `PREDICTION_PASS_THRESHOLD`: both 60, approved as built, left untied.
+  - Shared Neon database used by story 55-1's first run: accepted; the database may be reset; no further action.
+  - Node 26 here versus CI on 24: accepted.
+  - The audit findings (frontend-audit HIGH and MEDIUM items, backend-audit partial) are unchanged: the owner did not respond to them in this answer.
 
 ## Design note (UI epics only)
 
