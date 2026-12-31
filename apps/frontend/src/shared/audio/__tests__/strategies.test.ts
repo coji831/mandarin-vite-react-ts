@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file shared/audio/__tests__/strategies.test.ts
  * @description Unit tests for the pure playback strategies (boundary cases).

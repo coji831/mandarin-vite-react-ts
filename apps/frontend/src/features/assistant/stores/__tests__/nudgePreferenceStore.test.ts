@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file stores/__tests__/nudgePreferenceStore.test.ts
  * @description Store tests (Epic 46 / Story 46-2): load, optimistic save, revert on failure, the body sent.

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file quizService.test.ts
  * @description Story 35-4 (AC5) — quiz-failure hints on `submitAnswer`.

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/__tests__/characterDecompositionService.test.ts
  * @description Tests for fetchCharacterDecomposition (Epic 54 / Story 54-4): the parts are

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file engine.test.ts
  * @description Story 35-4 (AC5) — the frontend's quiz-failure item-type list

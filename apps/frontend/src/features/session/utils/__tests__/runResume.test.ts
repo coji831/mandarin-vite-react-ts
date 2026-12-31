@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/session/utils/__tests__/runResume.test.ts
  * @description Story 51-9: the position a saved run resumes on, and the parts it still has for Today's resume card.

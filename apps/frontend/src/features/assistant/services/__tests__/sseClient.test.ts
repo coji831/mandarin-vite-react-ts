@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * sseClient.test.ts — Epic 43 / Story 43-07. Injected fetch and wait; no network, no real timers.
  * Covers token ordering, the done and error terminals, reconnect with Last-Event-ID without duplicate

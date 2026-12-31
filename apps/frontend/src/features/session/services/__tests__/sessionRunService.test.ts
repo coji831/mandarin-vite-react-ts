@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/session/services/__tests__/sessionRunService.test.ts
  * @description Story 51-9: the saved-run service calls `ROUTE_PATTERNS.sessionRun` and unwraps the `{ success, data }`

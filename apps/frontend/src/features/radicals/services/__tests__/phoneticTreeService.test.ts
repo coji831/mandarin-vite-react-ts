@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file phoneticTreeService.test.ts
  * @description Tests for phoneticTreeService API calls

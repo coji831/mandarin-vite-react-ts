@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/__tests__/wordService.test.ts
  * @description Tests for wordService API calls

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/review/hooks/__tests__/parsePinyinInput.test.ts
  * @description Unit tests for the shared parsePinyinInput parser (Phase 1a).

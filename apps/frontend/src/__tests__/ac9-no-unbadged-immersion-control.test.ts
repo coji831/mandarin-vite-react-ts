@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file __tests__/ac9-no-unbadged-immersion-control.test.ts
  * @description Epic 35 / Story 35-15 (AC9) — assertion gate: no unbadged

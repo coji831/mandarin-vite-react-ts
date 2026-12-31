@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * madeForYouService.test.ts — Epic 44 / Story 44-07 (carry-forward item 12). `generateMadeForYou` posts to the
  * assistantGenerateContent route and unwraps `response.data.data`; `readGenerateRefusal` reads the refusal status,

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/__tests__/todayScreen.test.ts
  * @description Unit test for the Today screen precedence (Epic 51 / Story 51-5).

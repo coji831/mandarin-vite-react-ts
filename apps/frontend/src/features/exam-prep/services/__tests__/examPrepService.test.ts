@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * examPrepService.test.ts — Epic 46 / Story 46-7. Each call posts or gets the ROUTE_PATTERNS route, unwraps
  * `response.data.data`, and `isNotFound` reads the 404 empty state without throwing on odd shapes.

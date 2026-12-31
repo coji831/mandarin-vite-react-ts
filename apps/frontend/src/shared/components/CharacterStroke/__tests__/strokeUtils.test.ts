@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file strokeUtils.test.ts
  * @description Tests for determineStrokeRules utility

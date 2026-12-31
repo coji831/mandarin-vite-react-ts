@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * telemetryKpiService.test.ts — Epic 47 / Story 47-10. The service calls the admin KPI route and unwraps the
  * `{ success, data }` envelope to the KpiReport.

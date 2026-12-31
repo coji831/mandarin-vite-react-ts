@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file mergeRadicals.test.ts
  * @description Tests for the merged radicals fetch function

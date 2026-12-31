@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/radicalDataUtils.test.ts
  * @description Unit tests for radical filter and sort utilities

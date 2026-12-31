@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file constants/__tests__/copy.test.ts
  * @description Pinned goal-router labels (Story 30-4 / 30-5 design gate).

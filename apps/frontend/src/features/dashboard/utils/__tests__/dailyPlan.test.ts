@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/__tests__/dailyPlan.test.ts
  * @description Unit tests for the daily-plan formatting helpers (Epic 35 /

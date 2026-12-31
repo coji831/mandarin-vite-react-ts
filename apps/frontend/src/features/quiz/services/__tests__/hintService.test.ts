@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file hintService.test.ts
  * @description Tests for hintService — phonetic and radical hint fetching

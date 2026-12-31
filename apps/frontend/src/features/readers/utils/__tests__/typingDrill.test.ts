@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/__tests__/typingDrill.test.ts
  * @description Unit tests for pickTypingWords (Epic 54 / Story 54-5): Hanzi only, a word needs

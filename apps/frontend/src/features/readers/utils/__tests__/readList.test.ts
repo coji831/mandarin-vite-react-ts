@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/__tests__/readList.test.ts
  * @description Pure rules of the read list (Epic 54 / Story 54-2): the valid levels, the order

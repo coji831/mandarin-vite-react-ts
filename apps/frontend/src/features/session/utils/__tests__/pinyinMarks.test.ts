@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/session/utils/__tests__/pinyinMarks.test.ts
  * @description Reading stored pinyin: numbered or marked syllables to tone marks and tone names.

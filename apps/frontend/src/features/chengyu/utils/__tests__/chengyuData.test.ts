@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/__tests__/chengyuData.test.ts
  * @description Unit tests for pure chengyu data helpers:

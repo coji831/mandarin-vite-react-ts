@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/__tests__/readingProgressService.test.ts
  * @description Tests for readingProgressService API calls

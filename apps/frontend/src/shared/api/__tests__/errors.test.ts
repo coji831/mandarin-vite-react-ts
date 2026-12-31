@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file shared/api/__tests__/errors.test.ts
  * @description Unit tests for the shared auth-failure classifier + normalizer.

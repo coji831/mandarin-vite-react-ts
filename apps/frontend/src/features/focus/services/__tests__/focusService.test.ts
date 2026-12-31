@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/focus/services/__tests__/focusService.test.ts
  * @description Story 51-1: the focus service calls `ROUTE_PATTERNS.preferencesFocus` and unwraps the envelope.

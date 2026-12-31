@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file shared/store/__tests__/audioStore.test.ts
  * @description Unit tests for the presentational audio snapshot store.

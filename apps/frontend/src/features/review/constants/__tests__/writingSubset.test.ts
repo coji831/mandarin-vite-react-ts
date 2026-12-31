@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/review/constants/__tests__/writingSubset.test.ts
  * @description Pins the AC9 writing-subset copy (Epic 35 / Story 35-15, D11).
