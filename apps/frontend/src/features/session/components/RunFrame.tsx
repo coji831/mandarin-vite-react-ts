@@ -1,8 +1,9 @@
 /**
  * @file features/session/components/RunFrame.tsx
- * @description The frame of every daily-run screen (Epic 51 / Story 51-6): Close (`secondary`, top left) to the Today
- *   address, "Step n of total" top right, the `Progress` bar under them, the body, "Skip this" above the main button, and
- *   the main button full width at the bottom. The tabs are hidden on this route (`tabs.ts`, `sessionOnly`).
+ * @description The frame of every daily-run screen (Epic 51 / Story 51-6): Close (`secondary`, top left), "Step n of total"
+ *   top right, the `Progress` bar under them, the body, "Skip this" above the main button, and the main button full width
+ *   at the bottom. Close goes to Today unless the screen passes `closeTo` (Epic 55 / Story 55-16: the HSK resume state on
+ *   `session-new`). The tabs are hidden on this route (`tabs.ts`, `sessionOnly`).
  */
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
@@ -38,6 +39,8 @@ export type RunFrameProps = {
   bodyPushes?: boolean;
   /** The parts of the run on screen; the step number counts them (Story 54-6). Full by default. */
   shape?: RunShape;
+  /** Where Close goes; Today when omitted. */
+  closeTo?: string;
   children: ReactNode;
 };
 
@@ -56,6 +59,7 @@ export function RunFrame({
   actions,
   bodyPushes,
   shape = FULL_RUN_SHAPE,
+  closeTo = dashboard_page,
   children,
 }: RunFrameProps) {
   const navigate = useNavigate();
@@ -63,7 +67,7 @@ export function RunFrame({
     <PageShell archetype="detail" className="run-frame flex-col">
       <PageStack size="default">
         <div className="flex justify-between gap-sm">
-          <Button variant="secondary" onClick={() => navigate(dashboard_page)}>
+          <Button variant="secondary" onClick={() => navigate(closeTo)}>
             {RUN_COPY.close}
           </Button>
           <p className="font-sm text-secondary m-0">
