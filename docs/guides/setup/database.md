@@ -107,31 +107,12 @@ Migrations create:
 
 **View schema:** `apps/backend/prisma/schema.prisma`
 
-### Load Vocabulary Data (Optional)
-
-Populate vocabulary database from CSV:
+### Load the Content
 
 ```bash
 cd apps/backend
-
-# Clean existing data (if any)
-npm run migrate:clean
-
-# Load 500 HSK 3.0 Band 1 words
-npm run migrate:vocab
-
-# Load thematic categories
-npm run migrate:categories
-
-# Check migration progress
-node scripts/check-migration-progress.js
+npm run db:seed
 ```
-
-**Result:**
-
-- 500+ vocabulary words
-- 7+ thematic categories
-- Properly linked word-category relationships
 
 ---
 
@@ -295,6 +276,21 @@ psql -U postgres -d mandarin_dev
 SELECT * FROM users;  # Query data
 \q              # Quit
 ```
+
+---
+
+## Local database, one command
+
+```bash
+npm run db:local          # start, migrate, seed, rebuild the audit accounts
+npm run db:local -- off   # go back to .env.local
+npm run db:local -- down  # stop the containers and delete their data
+```
+
+Needs Docker. It runs the Postgres and Redis images CI uses (`compose.db.yaml`, ports 5434 and 6380) and
+writes `.env.db.local`, which the backend, Prisma and the tests load before `.env.local`. While that file
+exists, a command with nothing set reaches only this machine, including `npm run test:integration` (database
+`app_test`). `npm run env:doctor` prints which database a command would reach.
 
 ---
 
@@ -557,17 +553,8 @@ npm run db:reset
 # Open Prisma Studio
 npm run db:studio
 
-# Load vocabulary data
-npm run migrate:vocab
-
-# Load categories
-npm run migrate:categories
-
-# Clean vocabulary data
-npm run migrate:clean
-
-# Check migration progress
-node scripts/check-migration-progress.js
+# Load the content
+npm run db:seed
 ```
 
 ---

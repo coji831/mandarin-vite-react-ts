@@ -6,6 +6,7 @@
 
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { apiClient } from "shared/api";
 import { RadicalTreesTab } from "./RadicalTreesTab";
 import type { RadicalData, RadicalFilter } from "../types";
 
@@ -124,6 +125,11 @@ const defaultProps = {
   refetch: vi.fn(),
   treeMode: "radical" as const,
 };
+
+// No API in a unit test: requests fail as they do with no server running.
+beforeEach(() => {
+  vi.spyOn(apiClient, "get").mockRejectedValue(new Error("no API in unit tests"));
+});
 
 describe("RadicalTreesTab — Phase 2 (currentPhase < 3)", () => {
   beforeEach(() => {

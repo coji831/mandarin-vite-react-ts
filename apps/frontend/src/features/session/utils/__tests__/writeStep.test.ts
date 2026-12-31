@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/session/utils/__tests__/writeStep.test.ts
  * @description The write step is due only for a signed-in learner and a character in the writing subset (decided,

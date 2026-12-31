@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file shared/constants/__tests__/searchParams.test.ts
  * @description Unit tests for the shared search-param URL builders

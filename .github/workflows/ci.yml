@@ -200,6 +200,9 @@ jobs:
             npm run format:check
           fi
 
+      - name: Repo checks (the set epic close runs)
+        run: npm run check
+
       - name: Lint
         run: npm run lint
 
@@ -377,6 +380,10 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     permissions:
       contents: read
       packages: read
@@ -401,12 +408,14 @@ jobs:
 
       - name: Screens match the wireframes (gate 24)
         run: npm run e2e:screens --workspace=@mandarin/frontend
+        env:
+          SCREEN_SHARD: ${{ matrix.shard }}/3
 
       - name: Keep the screen images
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screens
+          name: screens-${{ matrix.shard }}
           path: verification-artifacts/screens/
           if-no-files-found: ignore
           retention-days: 14

@@ -11,6 +11,7 @@
  * The scroll position is observed against the viewport and reported as the current sentence, so
  * reopening an unfinished text returns there (restored by the page through `restoreToSentence`).
  */
+import { TitleWithBack } from "shared/components";
 import { Alert, Box, Button, Switch } from "@coji831/spine-react";
 import { useHanzi } from "shared/hooks";
 import { useReadingPosition } from "../hooks/useReadingPosition";
@@ -82,12 +83,9 @@ export function ReadingView(props: ReadingViewProps) {
 function ReadingLoadingState({ onBack }: { onBack: () => void }) {
   return (
     <div className="w-full flex-col gap-md" role="status">
-      <div className="flex-align-center gap-sm">
-        <Button variant="secondary" size="md" onClick={onBack}>
-          Back
-        </Button>
+      <TitleWithBack onBack={onBack}>
         <h1 className="font-2xl fw-600 m-0 flex-1">Read</h1>
-      </div>
+      </TitleWithBack>
       <Box variant="card" padding="md">
         <p className="font-sm m-0">Loading…</p>
       </Box>
@@ -107,12 +105,9 @@ function ReadingErrorState({
   const notFound = failure === "not-found";
   return (
     <div className="w-full flex-col gap-md">
-      <div className="flex-align-center gap-sm">
-        <Button variant="secondary" size="md" onClick={onBack}>
-          Back
-        </Button>
+      <TitleWithBack onBack={onBack}>
         <h1 className="font-2xl fw-600 m-0 flex-1">Read</h1>
-      </div>
+      </TitleWithBack>
       <Alert
         tone="neutral"
         title={notFound ? "This text is not available." : "This text could not be loaded."}
@@ -165,14 +160,11 @@ function ReadingBody({
 
   return (
     <div className="w-full flex-col gap-md">
-      <div className="flex-align-center gap-sm shrink-0">
-        <Button variant="secondary" size="md" onClick={onBack}>
-          Back
-        </Button>
+      <TitleWithBack onBack={onBack} className="shrink-0">
         <h1 lang={lang || undefined} className="overflow-hidden font-2xl fw-600 m-0 flex-1">
           {text(passage.title)}
         </h1>
-      </div>
+      </TitleWithBack>
 
       <div className="flex-align-center shrink-0">
         <Switch label="Show pinyin" checked={showPinyin} onChange={onShowPinyinChange} />

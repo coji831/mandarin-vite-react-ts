@@ -302,6 +302,12 @@
     "timeout": 120,
     "describe": "Conventional Commits format on the branch's authored commits: type, scope, description and the 72-character subject limit."
   },
+  "check_script_callers": {
+    "argv": ["npm", "--silent", "run", "check:script-callers"],
+    "kind": "check",
+    "timeout": 120,
+    "describe": "Every npm script is run or documented somewhere, or is on the allowlist."
+  },
   "check_env_template": {
     "argv": [
       "npm",

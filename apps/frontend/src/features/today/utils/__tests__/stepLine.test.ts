@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/__tests__/stepLine.test.ts
  * @description The plan-card line, in the wireframe's wording (Epic 51 / Story 51-4). The read clause and the review part

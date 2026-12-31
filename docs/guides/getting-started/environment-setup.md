@@ -30,6 +30,9 @@ mandarin-vite-react-ts/
 
 ## Environment Variable Catalog
 
+`npm run db:local` writes `.env.db.local`, loaded before `.env.local`, so the database variables then point at this
+machine ([Database Setup](../setup/database.md)). `npm run env:doctor` shows which values a command would use.
+
 | Variable                          | Required                                                                                                                                                                                                                    | Source (file)                                           | Validated at startup?                        | Since   |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------- | ------- |
 | `DATABASE_URL`                    | ✅ **Mandatory** (app and Prisma). During `npm run test:integration` in `apps/backend`, `tests/setup.ts` replaces it with `TEST_DATABASE_URL`                                                                               | `shared/config/index.js`                                | ✅ `validateConfig()`                        | Epic 13 |
@@ -349,7 +352,7 @@ GOOGLE_API_KEY=your-google-api-key-here
 npx tsc -b
 
 # Frontend only
-npm run type-check --workspace=@mandarin/frontend
+npm run typecheck --workspace=@mandarin/frontend
 
 # Specific file
 npx tsc --noEmit apps/frontend/src/path/to/file.tsx
@@ -502,7 +505,7 @@ npx prettier --write "**/*.{ts,tsx,js,json,css}"
 
 # Type Check
 npx tsc -b                                # All TypeScript workspaces
-npm run type-check --workspace=@mandarin/frontend
+npm run typecheck --workspace=@mandarin/frontend
 
 # Test
 npm test                                  # All workspaces

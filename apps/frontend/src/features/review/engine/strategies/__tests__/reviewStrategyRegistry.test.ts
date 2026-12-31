@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/review/engine/strategies/__tests__/reviewStrategyRegistry.test.ts
  * @description Epic 35 / Story 35-3 (AC3) — every canonical `SRS_ITEM_TYPES`

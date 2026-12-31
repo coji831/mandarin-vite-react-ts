@@ -16,6 +16,7 @@
  * Usage:
  *   node scripts/test-changed.mjs apps/frontend --project=!storybook
  *   node scripts/test-changed.mjs apps/backend
+ *   node scripts/test-changed.mjs apps/backend --base=origin/main   # committed work too
  *
  * Exit codes: 0 = the selected (or fallback) suite passed · 1 = it failed · 2 = usage/unreadable.
  */
@@ -28,7 +29,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const workspace = argv[0];
-const extra = argv.slice(1);
+const base = argv.find((arg) => arg.startsWith("--base="))?.slice("--base=".length) ?? "HEAD";
+const extra = argv.slice(1).filter((arg) => !arg.startsWith("--base="));
 
 if (!workspace || workspace.startsWith("-")) {
   console.error("test-changed: name a workspace directory, e.g. apps/frontend");
@@ -45,9 +47,9 @@ function git(args) {
   return spawnSync("git", args, { cwd: ROOT, encoding: "utf8" });
 }
 
-/** Files this workspace owns that differ from HEAD, including untracked ones. */
+/** Files this workspace owns that differ from the base, including untracked ones. */
 function changed() {
-  const tracked = git(["diff", "--name-only", "--diff-filter=ACMR", "HEAD", "--", workspace]);
+  const tracked = git(["diff", "--name-only", "--diff-filter=ACMR", base, "--", workspace]);
   const other = git(["ls-files", "--others", "--exclude-standard", "--", workspace]);
   if (tracked.status !== 0) return { error: true };
   return {
@@ -59,7 +61,7 @@ function changed() {
 }
 
 function runVitest(changedOnly) {
-  const args = ["vitest", "run", ...(changedOnly ? ["--changed"] : []), ...extra];
+  const args = ["vitest", "run", ...(changedOnly ? ["--changed", base] : []), ...extra];
   const run = spawnSync("npx", args, {
     cwd,
     encoding: "utf8",
@@ -87,6 +89,13 @@ if (change.error) {
 
 if (change.files.length === 0) {
   console.log(`test-changed: nothing changed in ${workspace} — no tests to run`);
+  process.exit(0);
+}
+
+// Markdown and the Playwright walks are in no vitest project, so they select nothing and would fall
+// through to the full suite below. CSS stays in: an `@import` edit can change a test (vitest#12120).
+if (change.files.every((file) => /\.md$|\/e2e\//.test(file))) {
+  console.log(`test-changed: only docs or e2e files changed in ${workspace} — no tests to run`);
   process.exit(0);
 }
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/__tests__/sentenceUnits.test.ts
  * @description Punctuation stays with the word before it and is never a unit of its own (Epic 54 / Story 54-3).

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/radicalProgressService.test.ts
  * @description Tests for radicalProgressService

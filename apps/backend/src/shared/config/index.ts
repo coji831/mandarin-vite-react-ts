@@ -33,6 +33,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // as scripts/verify/query.ts must keep stdout to their own output.
 if (process.env.NODE_ENV !== "production" && !process.env.VITEST) {
   const envFile = path.resolve(__dirname, "..", "..", "..", "..", "..", ".env.local");
+  // .env.db.local (npm run db:local) goes first: dotenv keeps the first value it sees.
+  dotenv.config({ path: path.resolve(path.dirname(envFile), ".env.db.local"), quiet: true });
   dotenv.config({ path: envFile, quiet: true });
   log.debug("Loaded .env.local", { path: envFile });
 }

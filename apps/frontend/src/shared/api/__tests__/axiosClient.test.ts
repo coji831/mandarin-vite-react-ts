@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import axios from "axios";
 import MockAdapter from "axios-mock-adapter";
 import { apiClient, generateRequestId } from "../axiosClient";
 import { API_CONFIG } from "shared/config";
@@ -19,6 +20,8 @@ describe("axiosClient", () => {
 
   beforeEach(() => {
     mock = new MockAdapter(apiClient);
+    // The token refresh uses the plain axios instance; without this it leaves the test.
+    new MockAdapter(axios).onPost().networkError();
     // Clear console.error spy between tests
     vi.spyOn(console, "error").mockImplementation(() => {});
   });

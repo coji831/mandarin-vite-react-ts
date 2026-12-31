@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Tests for uiStore (Zustand)
  * Story 17.5: Migrate UI reducer to Zustand store

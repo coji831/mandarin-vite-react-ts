@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * assistantTurnService.test.ts — Epic 43 / Story 43-07. POST /v1/assistant/turns returns 202 {turnId}
  * and the service unwraps response.data; the body is `{sessionId, message}` only.

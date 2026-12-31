@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * ComprehensionStrategy — Story 35-12 (Q8 FE).
  *

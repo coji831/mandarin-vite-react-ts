@@ -1,7 +1,8 @@
-import "@testing-library/jest-dom";
-import { afterEach, vi } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { afterAll, afterEach, vi } from "vitest";
 import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
+import { blockNetwork } from "../../../scripts/no-network.mjs";
+
+afterAll(blockNetwork());
 
 // Node 24 + jsdom realm alignment: jsdom injects its own Blob/File/FormData while the
 // test runtime's Request/Response (undici) is Node-native. A FormData holding a jsdom
@@ -14,26 +15,30 @@ globalThis.Blob = NodeBlob as unknown as typeof Blob;
 globalThis.File = NodeFile as unknown as typeof File;
 globalThis.FormData = nodeFormData.constructor as typeof FormData;
 
-// Comprehensive cleanup after each test (industry standard)
-afterEach(() => {
-  cleanup();
+// Files in the node environment skip the DOM helpers: loading them costs more than the tests.
+if (typeof window !== "undefined") {
+  await import("@testing-library/jest-dom/vitest");
+  const { cleanup } = await import("@testing-library/react");
   // Mocks are auto-reset via vitest config (clearMocks, mockReset, restoreMocks)
-});
+  afterEach(() => cleanup());
+}
 
-// Mock window.matchMedia (required for many component tests)
-Object.defineProperty(window, "matchMedia", {
-  writable: true,
-  value: vi.fn().mockImplementation((query) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: vi.fn(), // Deprecated
-    removeListener: vi.fn(), // Deprecated
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })),
-});
+if (typeof window !== "undefined") {
+  // Mock window.matchMedia (required for many component tests)
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: vi.fn().mockImplementation((query) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(), // Deprecated
+      removeListener: vi.fn(), // Deprecated
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
 
 // Mock IntersectionObserver (common for lazy loading, animations)
 global.IntersectionObserver = class IntersectionObserver {

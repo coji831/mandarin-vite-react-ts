@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * The four Epic 26 practice formats are registered strategies.
  *

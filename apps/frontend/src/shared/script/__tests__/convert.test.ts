@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file apps/frontend/src/shared/script/__tests__/convert.test.ts
  * @description The converter against the committed script map and the real corpora (Story 49-1).

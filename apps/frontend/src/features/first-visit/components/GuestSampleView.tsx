@@ -5,7 +5,7 @@
  *   the container owns the hook.
  */
 import { Box, Progress } from "@coji831/spine-react";
-import { Button, PageShell, PageStack } from "shared/components";
+import { Button, PageShell, PageStack, ButtonRow, CentredWords } from "shared/components";
 import type { Rating } from "../../review/types";
 import { GUEST_SAMPLE, GUEST_SAMPLE_COPY } from "../constants";
 import type { GuestSampleStep } from "../hooks/useGuestSample";
@@ -79,12 +79,9 @@ export function GuestSampleView({
         {step === "front" ? (
           <>
             <h1 className="sr-only">Review</h1>
-            <p
-              className="first-visit__hanzi font-4xl fw-600 text-center text-primary m-0"
-              lang="zh-Hans"
-            >
+            <CentredWords className="first-visit__hanzi font-4xl fw-600" lang="zh-Hans">
               {GUEST_SAMPLE.word}
-            </p>
+            </CentredWords>
             <p className="font-md text-secondary m-0">{GUEST_SAMPLE_COPY.prompt}</p>
             <div className="first-visit__push" />
             <Button variant="secondary" onClick={onSkip}>
@@ -99,22 +96,19 @@ export function GuestSampleView({
         {step === "answer" ? (
           <>
             <h1 className="sr-only">Review</h1>
-            <p
-              className="first-visit__hanzi font-4xl fw-600 text-center text-primary m-0"
-              lang="zh-Hans"
-            >
+            <CentredWords className="first-visit__hanzi font-4xl fw-600" lang="zh-Hans">
               {GUEST_SAMPLE.word}
-            </p>
+            </CentredWords>
             <p className="font-lg fw-600 text-primary m-0">{PINYIN_LINE}</p>
             <div className="first-visit__push" />
-            <div className="flex gap-sm">
-              <Button variant="secondary" className="flex-1" onClick={() => onRate("again")}>
+            <ButtonRow>
+              <Button variant="secondary" onClick={() => onRate("again")}>
                 {GUEST_SAMPLE_COPY.again}
               </Button>
-              <Button variant="secondary" className="flex-1" onClick={() => onRate("good")}>
+              <Button variant="secondary" onClick={() => onRate("good")}>
                 {GUEST_SAMPLE_COPY.good}
               </Button>
-            </div>
+            </ButtonRow>
           </>
         ) : null}
 
@@ -123,9 +117,9 @@ export function GuestSampleView({
             <h1 className="font-2xl fw-600 tracking-tight text-primary m-0">
               {GUEST_SAMPLE_COPY.readHeading}
             </h1>
-            <p className="first-visit__hanzi font-4xl text-center text-primary m-0" lang="zh-Hans">
+            <CentredWords className="first-visit__hanzi font-4xl" lang="zh-Hans">
               {GUEST_SAMPLE.sentence}
-            </p>
+            </CentredWords>
             <Button variant="secondary" aria-expanded={meaningShown} onClick={onToggleMeaning}>
               {GUEST_SAMPLE_COPY.showMeaning}
             </Button>

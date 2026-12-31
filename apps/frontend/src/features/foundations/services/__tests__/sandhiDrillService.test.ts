@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/__tests__/sandhiDrillService.test.ts
  * @description Tests for sandhiDrillService (Story 21.17)

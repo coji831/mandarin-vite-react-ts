@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/__tests__/pivotStatusService.test.ts
  * @description Tests for the reader pivot service (Epic 40 / Story 40-6): the status GET

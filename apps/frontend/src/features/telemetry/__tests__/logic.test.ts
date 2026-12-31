@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * logic.test.ts — Epic 47 / Story 47-10. The pure helpers: an insufficient ratio is an em-dash (never 0%), the
  * missing CR/PS row check, the empty-report test and the JSON export payload.

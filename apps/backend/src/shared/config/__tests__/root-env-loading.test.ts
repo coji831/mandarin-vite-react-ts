@@ -26,7 +26,7 @@ describe("root env loading under Vitest", () => {
     expect(loadEnvFile).not.toHaveBeenCalled();
   });
 
-  it("happens once, in the test setup, when the integration flag is set", async () => {
+  it("reads the local database file, then .env.local, when the integration flag is set", async () => {
     vi.stubEnv("LOAD_ROOT_ENV", "true");
     // The integration guard in tests/setup.ts requires TEST_DATABASE_URL and refuses when it equals
     // DATABASE_URL. dotenv is mocked here, so both values are stubbed with distinct fake URLs.
@@ -36,6 +36,9 @@ describe("root env loading under Vitest", () => {
     await import("../../../../tests/setup.js");
     await import("../index.js");
 
-    expect(loadEnvFile).toHaveBeenCalledTimes(1);
+    expect(loadEnvFile.mock.calls.map(([options]) => String(options.path))).toEqual([
+      expect.stringMatching(/\.env\.db\.local$/),
+      expect.stringMatching(/\.env\.local$/),
+    ]);
   });
 });

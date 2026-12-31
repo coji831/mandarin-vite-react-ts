@@ -6,6 +6,7 @@
 
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { apiClient } from "shared/api";
 import { PhoneticFamilyNode } from "../PhoneticFamilyNode";
 import * as phoneticTreeService from "../../services/phoneticTreeService";
 import type { PhoneticFamily } from "../../services/phoneticTreeService";
@@ -83,6 +84,11 @@ const SAMPLE_ENRICHED_FAMILY: PhoneticFamily = {
     },
   ],
 };
+
+// No API in a unit test: requests fail as they do with no server running.
+beforeEach(() => {
+  vi.spyOn(apiClient, "get").mockRejectedValue(new Error("no API in unit tests"));
+});
 
 describe("PhoneticFamilyNode", () => {
   beforeEach(() => {

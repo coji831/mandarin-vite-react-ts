@@ -1,14 +1,14 @@
 ---
 purpose: Get the app running locally
 status: active
-last-verified: 2026-12-25
+last-verified: 2026-12-31
 type: guide
 audience: new-dev
 ---
 
 # Quick Start Guide
 
-**Last Updated:** December 25, 2026
+**Last Updated:** December 31, 2026
 **Purpose:** Get the app running locally
 **Audience:** New developers getting started
 
@@ -21,7 +21,7 @@ audience: new-dev
 - **Node.js:** v24+ (check: `node --version`)
 - **Git**
 - **GitHub token** with `read:packages`, for the private `@coji831` packages
-- A PostgreSQL database and Google Cloud credentials (see [Environment Setup](./environment-setup.md))
+- Docker (for the local database) or a PostgreSQL database, and Google Cloud credentials (see [Environment Setup](./environment-setup.md))
 
 ---
 
@@ -43,6 +43,9 @@ cp .env.example .env.local
 ```
 
 Fill in every uncommented line. The backend stops at startup and lists whatever is missing. On Windows, with access to the project's non-production accounts, `.\scripts\setup-local-env.ps1` fills the gaps for you.
+
+For a database on your own machine run `npm run db:local` (Docker): it starts, migrates and seeds it, and
+commands use it until `npm run db:local -- off`.
 
 ### 3. Start
 

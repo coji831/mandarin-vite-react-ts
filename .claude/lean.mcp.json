@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "codegraph": {
+      "type": "stdio",
+      "command": "codegraph",
+      "args": ["serve", "--mcp"],
+      "tools": ["*"]
+    },
+    "spine": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@coji831/spine-mcp@0.1.0"],
+      "tools": ["*"]
+    }
+  }
+}

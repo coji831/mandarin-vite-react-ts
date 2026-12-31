@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file shared/audio/contracts/__tests__/word.test.ts
  * @description Unit tests for the default word contract (Phase 2).

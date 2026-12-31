@@ -24,6 +24,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { compareLayout, readLayout, readTone } from "./layout.mjs";
 
 const PORT = 5197;
 const BASE_URL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
@@ -37,9 +38,16 @@ const VIEWPORTS = [
   { name: "360", width: 360, height: 740, phone: true },
   { name: "desktop", width: 1280, height: 800, phone: false },
 ];
+/** Rows, equal widths, centring and dark or light are compared too; `LAYOUT=0` leaves them out. */
+const LAYOUT = process.env.LAYOUT !== "0";
 /** The viewport the wireframe is laid over. */
 const OVERLAY = VIEWPORTS.find((v) => v.name === "360");
 const TARGET_MIN = 44;
+/** Screens checked at the same time (`SCREEN_JOBS=1` runs them one by one). */
+const JOBS = Number(process.env.SCREEN_JOBS ?? 4);
+/** `SCREEN_SHARD=2/3` runs the second third of the screens; the whole-app walks run in the first. */
+const [SHARD, SHARDS] = (process.env.SCREEN_SHARD ?? "1/1").split("/").map(Number);
+assert.ok(SHARD >= 1 && SHARD <= SHARDS, `SCREEN_SHARD must be like 1/3`);
 /**
  * The epic being built, from `EPIC=<n>` (default 54). Entries waiting for a later epic fail until that epic is built,
  * so the run is always the one for the epic named.
@@ -340,7 +348,13 @@ const SCREENS = [
   {
     id: "read-empty",
     address: "/read",
-    state: { auth: "user", listState: "empty", press: ["HSK 3"] },
+    state: {
+      auth: "user",
+      listState: "empty",
+      press: ["HSK 3"],
+      // Level 1 shows the same empty title; only HSK 3 offers an easier level.
+      waitForButton: "Show an easier level",
+    },
   },
   { id: "read-loading", address: "/read", state: { auth: "user", listState: "loading" } },
   {
@@ -504,7 +518,10 @@ async function readWireframes(browser) {
       });
     }, OVERLAY);
     const shot = await figure.locator(".phone").screenshot();
-    expected.set(id, { ...data, shot });
+    const content = figure.locator(".phone .scrim, .phone main").first();
+    const layout = (await content.count()) ? await content.evaluate(readLayout) : {};
+    const tone = (await content.count()) ? await content.evaluate(readTone) : null;
+    expected.set(id, { ...data, shot, layout, tone });
   }
   await context.close();
   assert.equal(
@@ -1202,6 +1219,11 @@ async function checkScreen(page, screen, wanted, viewport) {
     failures.push(...(await checkFrame(page, screen, wanted)));
     failures.push(...(await sidewaysScroll(page)).map((line) => `sideways scroll: ${line}`));
   }
+  if (LAYOUT && viewport.name === OVERLAY.name && !screen.rebuiltIn && !wanted.menu) {
+    const content = page.locator('[role="dialog"], main').last();
+    failures.push(...compareLayout(wanted.layout, await content.evaluate(readLayout)));
+    if (wanted.tone) compare(failures, "surface", await content.evaluate(readTone), wanted.tone);
+  }
   // A recorded small target (a later epic's control) is reported once in the run notes, not as a failure.
   const exempt = screen.smallTargetsLater ?? [];
   failures.push(
@@ -1422,10 +1444,49 @@ function stopServer(server) {
 }
 
 /** Prints one line per check and returns the number of failures. */
-function report(label, failures) {
-  console.log(`  ${label}: ${failures.length === 0 ? "PASS" : "FAIL"}`);
-  for (const line of failures) console.log(`    - ${line}`);
+function report(label, failures, print = console.log) {
+  print(`  ${label}: ${failures.length === 0 ? "PASS" : "FAIL"}`);
+  for (const line of failures) print(`    - ${line}`);
   return failures.length;
+}
+
+/** One screen at every width. Returns its number of failures; `print` collects its lines. */
+async function checkOne(browser, screen, wanted, print) {
+  let failed = 0;
+  for (const exempt of screen.smallTargetsLater ?? []) {
+    print(`  note ${screen.id} small targets (later epic ${exempt.epic}): ${exempt.why}`);
+  }
+  for (const [check, { why }] of Object.entries(screen.differs ?? {})) {
+    print(`  note ${screen.id} differs (${check}): ${why}`);
+  }
+  for (const [label, epic] of Object.entries(screen.deferred ?? {})) {
+    print(`  note ${screen.id} lacks "${label}" until epic ${epic}`);
+  }
+  for (const viewport of VIEWPORTS) {
+    let opened;
+    try {
+      opened = await openScreen(browser, viewport, screen.address, screen.state);
+    } catch (error) {
+      // A screen that never shows its heading is a failure of that screen, not of the run.
+      failed += report(
+        `${screen.id} @ ${viewport.name}`,
+        [`did not load: ${error.message.split("\n")[0]}`],
+        print,
+      );
+      continue;
+    }
+    const { context, page } = opened;
+    try {
+      const failures = await checkScreen(page, screen, wanted, viewport);
+      const path = `${SHOTS}${screen.id}-${viewport.name}.png`;
+      const built = await page.screenshot();
+      await saveSideBySide(browser, path, wanted.shot, built, viewport === OVERLAY);
+      failed += report(`${screen.id} @ ${viewport.name}`, failures, print);
+    } finally {
+      await context.close();
+    }
+  }
+  return failed;
 }
 
 async function main() {
@@ -1439,51 +1500,36 @@ async function main() {
     await waitForServer(BASE_URL);
     await mkdir(SHOTS, { recursive: true });
     let failed = 0;
-    for (const screen of SCREENS.filter((s) => !ONLY || ONLY.includes(s.id))) {
-      for (const exempt of screen.smallTargetsLater ?? []) {
-        console.log(`  note ${screen.id} small targets (later epic ${exempt.epic}): ${exempt.why}`);
+    const queue = SCREENS.filter((s) => !ONLY || ONLY.includes(s.id)).filter(
+      (_, at) => at % SHARDS === SHARD - 1,
+    );
+    const outputs = queue.map(() => []);
+    let next = 0;
+    const worker = async () => {
+      while (next < queue.length) {
+        const at = next++;
+        const count = await checkOne(browser, queue[at], wireframes.get(queue[at].id), (line) =>
+          outputs[at].push(line),
+        );
+        // Added after the await: `failed += await` would drop other workers' counts.
+        failed += count;
       }
-      for (const [check, { why }] of Object.entries(screen.differs ?? {})) {
-        console.log(`  note ${screen.id} differs (${check}): ${why}`);
+    };
+    await Promise.all(Array.from({ length: JOBS }, worker));
+    for (const line of outputs.flat()) console.log(line);
+    if (SHARD === 1) {
+      for (const viewport of VIEWPORTS.filter((v) => v.phone)) {
+        failed += report(
+          `last item above the bottom bar @ ${viewport.name}`,
+          await checkLastItemAboveBar(browser, viewport),
+        );
       }
-      for (const [label, epic] of Object.entries(screen.deferred ?? {})) {
-        console.log(`  note ${screen.id} lacks "${label}" until epic ${epic}`);
-      }
-      const wanted = wireframes.get(screen.id);
-      for (const viewport of VIEWPORTS) {
-        let opened;
-        try {
-          opened = await openScreen(browser, viewport, screen.address, screen.state);
-        } catch (error) {
-          // A screen that never shows its heading is a failure of that screen, not of the run.
-          failed += report(`${screen.id} @ ${viewport.name}`, [
-            `did not load: ${error.message.split("\n")[0]}`,
-          ]);
-          continue;
-        }
-        const { context, page } = opened;
-        try {
-          const failures = await checkScreen(page, screen, wanted, viewport);
-          const path = `${SHOTS}${screen.id}-${viewport.name}.png`;
-          const built = await page.screenshot();
-          await saveSideBySide(browser, path, wanted.shot, built, viewport === OVERLAY);
-          failed += report(`${screen.id} @ ${viewport.name}`, failures);
-        } finally {
-          await context.close();
-        }
-      }
-    }
-    for (const viewport of VIEWPORTS.filter((v) => v.phone)) {
+      failed += report("reachability through the buttons @ 360", await checkReachability(browser));
       failed += report(
-        `last item above the bottom bar @ ${viewport.name}`,
-        await checkLastItemAboveBar(browser, viewport),
+        "keyboard walk: list, reader, word sheet, character sheet, back @ 360",
+        await checkKeyboardWalk(browser),
       );
     }
-    failed += report("reachability through the buttons @ 360", await checkReachability(browser));
-    failed += report(
-      "keyboard walk: list, reader, word sheet, character sheet, back @ 360",
-      await checkKeyboardWalk(browser),
-    );
     console.log(`  screenshots: ${SHOTS}`);
     assert.equal(failed, 0, `${failed} screen check failure(s)`);
   } finally {

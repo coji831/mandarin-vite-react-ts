@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/first-visit/services/__tests__/firstRunService.test.ts
  * @description Story 52-2: the first-run service sends `{ step, skipped }` to `ROUTE_PATTERNS.preferencesFirstRun` and

@@ -37,10 +37,9 @@ landed). No SHA (`epic:close` derives it) and no implementation prose.
 ## Exit gate
 
 The story's AC is true against the code, the Tier 1 gates pass (`quality-gates`), and the owner has said
-**"commit allowed"** — an ambiguous "go ahead" is not permission. Then make the one commit.
+**"commit allowed"**, or the epic README's **Run approvals** covers story commits. Then make the one commit.
 
-Before the last handoff: walk client-server changes on a real backend as each user kind; run `check`, `lint`,
-`format:check`, and tests scoped to the change (`test:changed:*`, `SCREEN=`; full suites at epic close).
-Report any not run.
+Before the last handoff, per `references/build-checks.md`: `npm run story:check` (full suites at epic
+close), `check`, `format:check`, and `npm run smoke` for client-server changes. Report any not run.
 
 Hand off to the next story, or to `epic-close` when this was the epic's last.

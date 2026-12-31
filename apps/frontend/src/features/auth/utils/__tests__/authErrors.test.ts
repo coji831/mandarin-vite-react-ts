@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/auth/utils/__tests__/authErrors.test.ts
  * @description Tests for the sign-in and create-account notice mapping (Epic 52 / Story 52-4): the notice comes from

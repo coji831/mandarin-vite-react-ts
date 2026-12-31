@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/session/utils/__tests__/runStep.test.ts
  * @description The run's steps: review, read, write, sentence. Numbers count the parts the run shows (Epic 54 / Story 54-6).

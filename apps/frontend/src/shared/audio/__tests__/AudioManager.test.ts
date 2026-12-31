@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file shared/audio/__tests__/AudioManager.test.ts
  * @description Integration tests for AudioManager as a PURE TRANSPORT with a

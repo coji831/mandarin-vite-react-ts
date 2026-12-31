@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file mnemonicService.test.ts
  * @description Tests for mnemonicService API calls

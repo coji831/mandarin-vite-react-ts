@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/quiz/engine/strategies/__tests__/AudioToPinyinAndToneStrategy.test.ts
  * @description Grading-parity tests for the Phase 1 gate quiz strategy.

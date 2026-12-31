@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/session/services/__tests__/runService.test.ts
  * @description Tests for the daily run's rating path (Epic 51 / Story 51-6, extended in 51-9): a signed-in rating is kept

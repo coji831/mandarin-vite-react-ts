@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/__tests__/recommendationService.test.ts
  * @description Tests for the Browse "Next to read" service (Epic 39 / Story 39-7).

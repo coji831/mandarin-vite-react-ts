@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/__tests__/passageService.test.ts
  * @description Tests for passageService API calls

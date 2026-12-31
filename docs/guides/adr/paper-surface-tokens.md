@@ -14,6 +14,8 @@ audience: agents
 **Date:** 2026-10-26
 **Decided by:** agent implementation under ADR-011 consequence 3 + the ADR-005 procedure
 
+> **2026-12-30, epic 54:** the reading page was built dark, so no page uses the paper surface. The tokens stay.
+
 ## Context
 
 ADR-011 (Night Bench) ratified a **per-archetype register**: the dark instrument surface carries data,

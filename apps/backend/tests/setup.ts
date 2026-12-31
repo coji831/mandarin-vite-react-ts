@@ -23,6 +23,8 @@
 
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
+import { afterAll } from "vitest";
+import { blockNetwork } from "../../../scripts/no-network.mjs";
 import { resolveIntegrationDatabaseUrl } from "../scripts/database/test-database-target.js";
 
 process.env.JWT_ACCESS_SECRET = "ci-only-test-jwt-secret-not-a-real-secret-0123456789abcdef0123";
@@ -44,9 +46,17 @@ function bindIntegrationDatabase(): void {
 // Load the monorepo-root .env.local explicitly (tests/ → apps/backend → apps → repo root).
 // `quiet: true` keeps dotenv's "injected env" line out of the test output.
 if (process.env.LOAD_ROOT_ENV === "true") {
+  // The local database (npm run db:local) wins over .env.local.
+  dotenv.config({
+    path: fileURLToPath(new URL("../../../.env.db.local", import.meta.url)),
+    quiet: true,
+  });
   dotenv.config({
     path: fileURLToPath(new URL("../../../.env.local", import.meta.url)),
     quiet: true,
   });
   bindIntegrationDatabase();
 }
+
+// Unit runs touch nothing outside their own process.
+if (process.env.LOAD_ROOT_ENV !== "true") afterAll(blockNetwork());

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file utils/__tests__/promptTimer.test.ts
  * @description Pure timer math and log rules (Epic 37 Story 37-6): pinned clock,

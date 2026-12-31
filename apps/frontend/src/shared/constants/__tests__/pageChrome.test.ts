@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file shared/constants/__tests__/pageChrome.test.ts
  * @description Unit tests for the mode/chrome derivation (dual-mode chrome law,

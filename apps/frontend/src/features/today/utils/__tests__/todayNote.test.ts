@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/today/utils/__tests__/todayNote.test.ts
  * @description Story 52-7: the skipped-step note chooser. Carry failed takes the slot; then the focus note (start

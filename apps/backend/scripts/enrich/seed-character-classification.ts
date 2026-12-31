@@ -142,6 +142,7 @@ export async function seedCharacterClassification(prisma: {
 async function main(): Promise<void> {
   // Load dotenv for standalone execution (same path as prisma.config.ts)
   const dotenv = (await import("dotenv")).default;
+  dotenv.config({ path: path.resolve(__dirname, "../../../../.env.db.local") });
   dotenv.config({ path: path.resolve(__dirname, "../../../../.env.local") });
 
   console.log("📦 Seeding character classifications...");

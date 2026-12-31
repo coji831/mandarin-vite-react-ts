@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file constants/__tests__/tones.test.ts
  * @description Unit tests for the tone-gate reference content and target

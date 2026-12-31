@@ -6,7 +6,7 @@
  */
 import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
-import { Button, PageHeader } from "shared/components";
+import { Button, PageHeader, TitleWithBack } from "shared/components";
 import { hsk_page, login_page, progress_page, test_quiz } from "shared/constants";
 import type { ExamAttemptRow, QuizAttemptRow } from "../types/studyHistory";
 import { examPartName, formatHistoryDate, quizName } from "../utils/studyHistoryFormat";
@@ -14,12 +14,9 @@ import { examPartName, formatHistoryDate, quizName } from "../utils/studyHistory
 export function ExamsTitleRow() {
   const navigate = useNavigate();
   return (
-    <div className="flex gap-sm items-center">
-      <Button variant="secondary" className="shrink-0" onClick={() => navigate(progress_page)}>
-        Back
-      </Button>
+    <TitleWithBack onBack={() => navigate(progress_page)}>
       <PageHeader title="Quizzes and past exams" />
-    </div>
+    </TitleWithBack>
   );
 }
 

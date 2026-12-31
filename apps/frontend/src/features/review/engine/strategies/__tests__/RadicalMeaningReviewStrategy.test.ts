@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { radicalMeaningReviewStrategy } from "../RadicalMeaningReviewStrategy";
 import { characterRadicalReviewStrategy } from "../CharacterRadicalReviewStrategy";
 import type { ReviewItem } from "../../../types/review";

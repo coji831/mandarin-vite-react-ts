@@ -20,13 +20,21 @@ stay narrow, and end-to-end covers a few critical journeys.
 
 ## Minimum per tier
 
-- **New logic** gets a unit test for the branch that is not obvious, and an integration test for the
-  behaviour a user would notice.
+- **New logic** gets one test at the level a user would notice (integration); add a unit test only for a
+  branch that is hard to reach from there.
 - **A new component** gets a story (the component contract) plus an integration test for its states.
-- **A service** gets an integration test against MSW handlers, not against a live backend.
+- **A frontend service** gets an integration test against MSW handlers, not against a live backend.
+- **A repository or a pass-through controller** is tested against the database, not a faked Prisma client
+  or a test that only checks which method was called.
 - **A bug fix** gets a test that fails before the fix. A fix without one is a fix that can regress
   silently.
 - **A backend endpoint** gets a service test and, where it carries a contract, an api-spec entry.
+
+## Keep the suite small
+
+A change that adds a test looks for one it replaces: merge cases that fail together, and delete a test
+that only repeats a type or a mock's own setup. To judge whether tests catch faults, run mutation testing on
+the module (StrykerJS, `inPlace`); do not count cases.
 
 ## Never ship untested
 
@@ -40,8 +48,8 @@ stay narrow, and end-to-end covers a few critical journeys.
 
 ## Gates
 
-Tiers 1 and 2 live in the `quality-gates` skill, the only gate list. Run `npm test` for the changed scope
-while working; `npm run test:full` before a story closes.
+Tiers 1 and 2 live in the `quality-gates` skill, the only gate list. `npm run story:check` picks the layers
+from the files changed, leaving database tests and the screen check for epic close unless the schema or contract moved; the full suite runs once, at epic close (`npm run verify:pr`).
 A failure that already exists belongs in `docs/guides/testing/known-failures.md`: match it there first
 rather than re-triaging from scratch.
 

@@ -15,6 +15,8 @@ const __dirname = path.dirname(__filename);
 /** Load .env.local from the monorepo root (2 levels up from apps/backend/). */
 export function loadEnv(): void {
   const envPath = path.resolve(__dirname, "../../../.env.local");
+  // .env.db.local (npm run db:local) goes first: dotenv keeps the first value it sees.
+  dotenv.config({ path: path.resolve(__dirname, "../../../.env.db.local"), quiet: true });
   if (fs.existsSync(envPath)) {
     dotenv.config({ path: envPath });
   } else {

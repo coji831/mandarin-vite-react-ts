@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file shared/audio/__tests__/AudioUrlCache.test.ts
  * @description Unit tests for the session cache + in-flight dedupe.

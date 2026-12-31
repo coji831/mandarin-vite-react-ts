@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * explainService.test.ts — Epic 42 / Story 42-7. The explain POST uses the assistantExplain route
  * and the feedback POST uses the assistantFeedback route; both unwrap response.data.

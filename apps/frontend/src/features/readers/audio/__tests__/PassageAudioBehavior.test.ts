@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/readers/audio/__tests__/PassageAudioBehavior.test.ts
  * @description Unit tests for buildPassageAudioBehavior (Phase D1 → 2).

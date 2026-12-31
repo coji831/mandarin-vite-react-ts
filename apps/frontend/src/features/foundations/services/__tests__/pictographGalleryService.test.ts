@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file services/__tests__/pictographGalleryService.test.ts
  * @description Tests for pictographGalleryService

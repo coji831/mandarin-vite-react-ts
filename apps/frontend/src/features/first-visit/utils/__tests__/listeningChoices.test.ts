@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * @file features/first-visit/utils/__tests__/listeningChoices.test.ts
  * @description Unit tests for the pair helpers of the listening practice (Epic 52 / Story 52-3): the correct and swapped

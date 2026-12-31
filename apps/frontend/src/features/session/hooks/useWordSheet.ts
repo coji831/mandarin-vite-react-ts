@@ -16,7 +16,7 @@ import {
   type UseSaveWordResult,
   type UseWordLookupResult,
   type WordLookupResponse,
-} from "features/readers";
+} from "features/readers/step";
 
 export type UseWordSheetResult = {
   lookup: UseWordLookupResult;

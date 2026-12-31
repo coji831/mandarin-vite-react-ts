@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * examSessionStore.test.ts — Epic 46 / Story 46-7. begin sets the deadline, select keeps answers, finish clears the
  * live mock and records a guest attempt only for a guest, reset keeps the guest's session attempts.

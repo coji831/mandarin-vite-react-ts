@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * quizSessionStore — the session announcement + the guest completion path.
  *

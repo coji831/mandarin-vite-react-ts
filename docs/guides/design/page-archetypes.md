@@ -16,6 +16,9 @@ audience: all
 
 ---
 
+The frames' repeated layouts (title with Back, a row of equal buttons, centred words) are
+`shared/components/FrameLayout`; use them, do not rebuild them.
+
 ## §0 Focus-First Paradigm
 
 **PinyinPal is a Focus-First app — a dual-mode consumer learning app.** Browsing is a launcher; every learning action happens in a chrome-recessed, single-primary-action Focus surface. The product's unit of value is the **session** (a review, a quiz, a reading, a conversation, a timed exam, a speaking drill). Every minute the user is either **(a) choosing the next session (Browse)** or **(b) inside a session (Focus)**. There is no third kind of moment.
@@ -73,7 +76,7 @@ register per-archetype: the dark instrument surface carries data, wayfinding and
 surface is the long-form reading page only** (the case `focus-media` used to name). Because long-form
 reading is now `detail` with a different body, the archetype id alone cannot select the register — the
 reading page **declares** it: `PageShell surface="paper"` (ADR-012). Every other page, and all chrome,
-stays on the instrument register; a page never paints a register in its own CSS, and the declaration is
+stays on the instrument register (since epic 54 the reader does too, so no page declares `paper` today); a page never paints a register in its own CSS, and the declaration is
 never a theme switch (ADR-001 stands). The reading page's own content surface is a separate epic's job.
 
 ---

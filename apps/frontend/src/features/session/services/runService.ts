@@ -12,7 +12,7 @@ import {
   fetchPassages,
   type PassageSummary,
   type SentenceData,
-} from "features/readers";
+} from "features/readers/step";
 import { reviewService } from "../../review/services/reviewService";
 import { fetchGuestReviewItems, recordGuestRating } from "../../review/services/guestReviewSource";
 import {
