@@ -250,18 +250,13 @@ const SCREENS = [
     id: "session-write",
     address: "/session",
     state: { auth: "user", focus: "hsk", savedRun: "write" },
-    textDiffers: [{ text: "chá · tea", epic: 55 }],
   },
   // A write result is not saved, so it is reached by drawing a stroke and checking it.
   {
     id: "session-write-result",
     address: "/session",
     state: { auth: "user", focus: "hsk", savedRun: "write", draw: true },
-    textDiffers: [
-      { text: "chá · tea", epic: 55 },
-      { text: "8 strokes written", epic: 55 },
-      { text: "茶", epic: 55 },
-    ],
+    textDiffers: [{ text: "8 strokes written", epic: 55 }],
   },
   {
     id: "session-sentence",
@@ -668,10 +663,10 @@ const runItem = (item, isNew = false) => ({
   isNew,
   skillDimension: item.skillDimension,
 });
-/** The write frames show 茶, which the writing subset lacks (epic 55), so a saved write step holds 大. */
-const WRITE_DUE = reviewItem("w_da", "大", "da4", "big");
+/** The write frames show 茶 (epic 55 adds 茶 and 喝 to the writing subset), so a saved write step holds 茶. */
+const WRITE_DUE = reviewItem("w_cha", "茶", "cha2", "tea");
 const WRITTEN = runItem(WRITE_DUE);
-/** The HSK focus run holds a writing-subset character (大), so its write step is on screen (four steps in all). */
+/** The HSK focus run holds a writing-subset character (茶), so its write step is on screen (four steps in all). */
 const RUN_WORDS = [...DUE_ITEMS.map((item) => runItem(item)), runItem(NEW_WORD, true), WRITTEN];
 /** Five subset words: the HSK card's "Write 5 characters". */
 const HSK_ITEMS = ["大", "人", "一", "中", "上"].map((c, i) =>
