@@ -531,7 +531,7 @@
     {
       "route": "/write",
       "component": "WritingPracticePage",
-      "archetype": "wizard",
+      "archetype": "detail",
       "mode": "focus",
       "chrome": {
         "rail": "collapsed",
@@ -539,7 +539,7 @@
       },
       "anatomy": {
         "shell": "PageShell",
-        "measure": "wizard",
+        "measure": "detail",
         "gutter": "default",
         "header": "PageHeader"
       },

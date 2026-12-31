@@ -1,6 +1,6 @@
 # Story 55-11: Writing practice and result (frontend)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -35,13 +35,17 @@ Rows that do not apply: `write-result` has no canvas.
 
 ## Verification
 
-| Command                                                               | Result                                 |
-| --------------------------------------------------------------------- | -------------------------------------- |
-| `npm run test` (in `apps/frontend`)                                   | <pass, or the key line of the failure> |
-| `npm run e2e:screens --workspace=@mandarin/frontend` (with `EPIC=55`) | <pass, or the key line of the failure> |
-| `npm run check`                                                       | <pass, or the key line of the failure> |
+| Command                                                                                                    | Result                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test` (in `apps/frontend`)                                                                        | writing-practice suite 13 of 13 pass; full run 2771 pass, 2 fail in pageReachability (`/hsk/grammar` link, from story 55-10, not this story) |
+| `npm run e2e:screens --workspace=@mandarin/frontend` (with `EPIC=55`)                                      | not run (needs the running app; epic close)                                                                                                  |
+| `npm run check`                                                                                            | 13 of 14 gates pass; `check:doc-links` FAIL with 0 new and 0 stale links against the baseline (pre-existing)                                 |
+| `npm run lint`, `lint:css`, `build`, `format:check`                                                        | pass (0 errors; warnings are advisory)                                                                                                       |
+| `npm run design-audit:foundation`, `check:page-inventory`, `check:design-parity`, `check:registry-stories` | pass                                                                                                                                         |
 
 ## Status
 
-- Commits: <one line: what landed>
-- Not done / limitations: <what was left, and where it went>
+- Commits: `/write` now renders the write frame (HSK level and character RadioGroup, temporary writing canvas, Show strokes, Clear, Check) and the write-result frame (stroke count from the check, Done, Next character). The writing list reads 102 characters (74 at level 1, 28 at level 2, split pinned to the seed). Where the stroke data is missing, the frame offers self-grade (Got it, Missed it) through `POST /v1/study/handwriting/rate` with `mode: clean_recall`. The old trace wizard is removed from `/write`; `TraceOverlay` (the canvas) and `useTraceCycle` stay.
+- Report button: removed from `write`; its destination is deferred to epic 57.
+- Spine issue (logged here, not yet filed): "spine: add handwriting canvas component". Replace the temporary canvas (`TraceOverlay`, registry entry `TraceOverlay`) when spine ships one.
+- Not done / limitations: (a) `write-result` shows the glyph without pinyin and meaning; the frontend has no per-character data source for them. (b) Stroke-data coverage for the 102 characters is open (owner/content); characters without data self-grade at runtime. (c) The `/write` route archetype is `detail`; spine has no completion archetype. (d) `features/review` (`WRITING_SUBSET_COPY`) still reads "100 chars"; it is a separate surface and was not changed here. (e) Progress "Write" count is unchanged (level 1, 74), per owner decision.

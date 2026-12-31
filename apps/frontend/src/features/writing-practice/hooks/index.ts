@@ -4,4 +4,6 @@
  */
 export { useTraceCycle } from "./useTraceCycle";
 export type { UseTraceCycleResult } from "./useTraceCycle";
+export { useWritePractice, WRITE_PICK_COUNT } from "./useWritePractice";
+export type { UseWritePracticeResult, WriteView } from "./useWritePractice";
 export { usePrefersReducedMotion } from "./usePrefersReducedMotion";

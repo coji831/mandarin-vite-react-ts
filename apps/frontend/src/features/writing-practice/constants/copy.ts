@@ -1,55 +1,43 @@
 /**
  * @file constants/copy.ts
- * @description Step and error copy for the trace-and-self-grade canvas (Epic 36 / Story 36-3).
+ * @description Copy for the writing practice (Epic 36 / Story 36-3; Epic 55 / Story 55-11): the write frame, its result,
+ * the trace overlay and the rating errors.
  */
 import type { TraceStep } from "../types";
 
 export const TRACE_STEPS: readonly TraceStep[] = ["watch", "trace", "reveal", "grade"];
 
 export const SUBSET_COPY =
-  "Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)";
-export const SUBSET_PICKER_LABEL = "Writing subset characters";
+  "Official HSK 1–2 Writing Subset: 102 chars (80% of study focuses on recognition)";
 
-export const PROGRESS_LABEL = "Writing practice progress";
+export const WRITE_TITLE = "Writing";
+export const WRITE_DESCRIPTION = "Write the character from memory, then check your strokes.";
+export const WRITE_LEVEL_LABEL = "HSK level";
+export const WRITE_PICK_LABEL = "Character";
+export const WRITE_PROMPT = "Write the character from memory. Pick one:";
+export const LOADING_STROKES_MESSAGE = "Loading the stroke data...";
+export const NO_STROKE_DATA_TITLE = "No stroke data for this character";
+export const NO_STROKE_DATA_DESCRIPTION =
+  "Check your writing against the character yourself, then choose a grade.";
+export const SHOW_STROKES_LABEL = "Show strokes";
+export const HIDE_STROKES_LABEL = "Hide strokes";
+export const CLEAR_LABEL = "Clear";
+export const CHECK_LABEL = "Check";
+export const BACK_LABEL = "Back";
+export const GOT_IT_LABEL = "Got it";
+export const MISSED_IT_LABEL = "Missed it";
+export const DONE_LABEL = "Done";
+export const NEXT_CHARACTER_LABEL = "Next character";
+export const SAVING_GRADE_MESSAGE = "Saving your grade...";
 
-export const STEP_COPY: Record<TraceStep, { title: string; description: string; cta: string }> = {
-  watch: {
-    title: "Watch the strokes",
-    description: "Follow the guide to see the stroke order.",
-    cta: "Start tracing",
-  },
-  trace: {
-    title: "Trace the character",
-    description: "Draw over the faint outline with your finger or pointer.",
-    cta: "Reveal reference",
-  },
-  reveal: {
-    title: "Compare with the reference",
-    description: "Your drawing stays on top of the reference strokes.",
-    cta: "Grade my trace",
-  },
-  grade: {
-    title: "How did it go?",
-    description: "Choose the grade that matches your trace.",
-    cta: "",
-  },
-};
+export const RESULT_TONE_GOT_IT = "Marked as got it.";
+export const RESULT_TONE_MISSED = "Marked as missed. Practise it again.";
 
-export const GRADE_LABELS = {
-  needs_practice: "Needs practice",
-  got_it: "Got it",
-} as const;
-
-export const CLEAR_LABEL = "Clear drawing";
-export const RESTART_LABEL = "Practise again";
-export const SAVED_MESSAGE = "Grade saved.";
-export const SAVING_MESSAGE = "Saving your grade...";
-export const NO_CHARACTER_MESSAGE = "Choose a character to practise.";
-export const OVERLAY_LABEL = "Drawing area. Draw over the outline with a pointer or finger.";
-
-export function stepEyebrow(index: number, count: number): string {
-  return `Step ${index} of ${count}`;
+export function correctStrokesCopy(correct: number, total: number): string {
+  return `Correct: ${correct} of ${total} strokes.`;
 }
+
+export const OVERLAY_LABEL = "Drawing area. Draw the character with a pointer or finger.";
 
 export const RATING_ERROR_MESSAGES = {
   suppressed: "Handwriting practice is switched off for your current study track.",

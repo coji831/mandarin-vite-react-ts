@@ -38,11 +38,17 @@ import axe from "axe-core";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { AuthContext, type AuthContextValue } from "features/auth";
 import { handlers } from "src/mocks/server";
 import MainRoutes from "src/router/Router";
+
+// The stroke player loads its stroke data from a CDN; a page-level axe run fakes that load (no network in unit tests).
+vi.mock("shared/components", async (orig) => ({
+  ...(await orig<object>()),
+  CharacterStrokePlayer: () => null,
+}));
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const INVENTORY_PATH = path.resolve(here, "../../../../.github/page-inventory.json");

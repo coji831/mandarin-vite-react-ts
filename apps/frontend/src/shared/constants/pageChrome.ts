@@ -102,7 +102,7 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/speak/prompt", exact: true, archetype: "detail" }, // SpeakingPromptPage (Epic 37 37-6)
   { path: "/hsk", exact: true, archetype: "list" }, // ExamPrepPage (Epic 46 46-7)
   { path: "/hsk/bridge", exact: true, archetype: "wizard" }, // BridgeTransitionPage (Epic 41 41-8)
-  { path: "/write", exact: true, archetype: "wizard" }, // WritingPracticePage (Epic 36 36-3)
+  { path: "/write", exact: true, archetype: "detail" }, // WritingPracticePage (Epic 36 36-3; Epic 55 55-11 Focus detail)
   { path: "/library", archetype: "list" }, // LibraryPage
   { path: "/library/radicals", exact: true, archetype: "overview" }, // RadicalsPage
   { path: "/library/grammar", exact: true, archetype: "overview" }, // GrammarPage

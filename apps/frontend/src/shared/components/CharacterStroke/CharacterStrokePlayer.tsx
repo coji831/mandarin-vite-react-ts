@@ -12,6 +12,8 @@
  * Extracted from features/foundations to shared/components/CharacterStroke.
  * Epic 51 / Story 51-7: `onStrokeCount` reports the character's stroke total once its stroke data has loaded, so a
  * consumer can compare a learner's strokes with it (the write step). It never fires while the data is missing.
+ * Epic 55 / Story 55-11: `onLoadError` fires once when the stroke data fails to load, so the writing frame can offer
+ * the self-grade fallback.
  */
 
 import { useEffect, useRef } from "react";
@@ -38,6 +40,8 @@ export type CharacterStrokePlayerProps = {
   className?: string;
   /** Called once with the stroke total when the character's stroke data has loaded. */
   onStrokeCount?: (totalStrokes: number) => void;
+  /** Called once when the stroke data fails to load (no data for this character). */
+  onLoadError?: () => void;
 };
 
 export function CharacterStrokePlayer({
@@ -47,6 +51,7 @@ export function CharacterStrokePlayer({
   autoPlay = true,
   className = "",
   onStrokeCount,
+  onLoadError,
 }: CharacterStrokePlayerProps) {
   const {
     canvasRef,
@@ -72,6 +77,12 @@ export function CharacterStrokePlayer({
   useEffect(() => {
     if (isReady && totalStrokes > 0) strokeCountRef.current?.(totalStrokes);
   }, [isReady, totalStrokes]);
+
+  const loadErrorRef = useRef(onLoadError);
+  loadErrorRef.current = onLoadError;
+  useEffect(() => {
+    if (error) loadErrorRef.current?.();
+  }, [error]);
 
   const { play } = useAudioItemPlayback();
   // ── Mini mode: compact player for embedding ──────────────────────
