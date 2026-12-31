@@ -12,7 +12,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
 | A1 Frontend Features | 8 | 4 | 22 | 34 | 34 |
-| A2 Frontend Pages | 32 | 0 | 0 | 32 | 32 |
+| A2 Frontend Pages | 33 | 0 | 0 | 33 | 33 |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | 13 |
 | A4 Backend Modules | 24 | 13 | 1 | 38 | 38 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
@@ -66,7 +66,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a2"></a>
 
-## A2 — Frontend Pages (32)  ·  score 32/32 documented · 0 partial · 0 undocumented
+## A2 — Frontend Pages (33)  ·  score 33/33 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | /start/tone | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /assistant | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /hsk | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /hsk/grammar | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /test/mock | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /test/results | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /admin/telemetry | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |

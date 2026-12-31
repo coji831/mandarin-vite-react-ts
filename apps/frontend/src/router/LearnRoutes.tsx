@@ -30,6 +30,7 @@ import { Route } from "react-router-dom";
 import {
   assistant_page,
   hsk_bridge,
+  hsk_grammar,
   hsk_page,
   library_foundations,
   library_foundations_reference,
@@ -68,6 +69,7 @@ import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
 import { ReadListPage } from "../pages/learn/readers/ReadListPage";
 import { TypingPage } from "../pages/learn/readers/TypingPage";
 import { HskPage } from "../pages/learn/hsk/HskPage";
+import { HskGrammarPage } from "../pages/learn/hsk-grammar/HskGrammarPage";
 import { ExamMockPage } from "../pages/learn/exam-prep/ExamMockPage";
 import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
 
@@ -114,6 +116,8 @@ export const learnRoutes = (
     <Route path={assistant_page} element={<AssistantPage />} />
     {/* HSK page (Epic 55 Story 55-8): level, counts and resume; unguarded, a guest reads the goal from the device. */}
     <Route path={hsk_page} element={<HskPage />} />
+    {/* Grammar patterns by HSK level (Epic 55 / Story 55-10): levels 1 and 2; each row opens the grammar hub. */}
+    <Route path={hsk_grammar} element={<HskGrammarPage />} />
     <Route path={test_mock} element={<ExamMockPage />} />
     <Route path={test_results} element={<ExamResultsPage />} />
   </Route>

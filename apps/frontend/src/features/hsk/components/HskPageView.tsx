@@ -10,7 +10,7 @@ import { Alert, Box, Empty, RadioGroup } from "@coji831/spine-react";
 import { Button, PageLinks } from "shared/components";
 import {
   hsk_bridge,
-  library_grammar,
+  hsk_grammar,
   session_page,
   test_mock,
   test_quiz,
@@ -54,7 +54,7 @@ const WRITING_AND_TESTS = [
 /** The links a frame offers. The study-path switch is for a Fast Casual learner only. */
 function practiceLinks(isFastCasual: boolean, withGrammar: boolean) {
   const base = withGrammar
-    ? [...WRITING_AND_TESTS, { label: "Grammar by level", to: library_grammar }]
+    ? [...WRITING_AND_TESTS, { label: "Grammar by level", to: hsk_grammar }]
     : WRITING_AND_TESTS;
   return isFastCasual ? [...base, { label: "Switch your study path", to: hsk_bridge }] : base;
 }

@@ -2,7 +2,7 @@
  * @file features/hsk/index.ts
  * @description Barrel for the HSK feature (Epic 55 / Stories 55-8, 55-9). Re-exports only.
  */
-export { useHskPage } from "./hooks/useHskPage";
+export { useHskPage, DEFAULT_HSK_LEVEL } from "./hooks/useHskPage";
 export type { UseHskPageResult } from "./hooks/useHskPage";
 export { useHskGoal } from "./hooks/useHskGoal";
 export type { UseHskGoalResult, GoalSaveStatus, GoalStatus } from "./hooks/useHskGoal";

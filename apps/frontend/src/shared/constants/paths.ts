@@ -34,6 +34,8 @@ const speak_prompt = "/speak/prompt";
 // HSK tab
 const hsk_page = "/hsk";
 const hsk_bridge = "/hsk/bridge";
+// Grammar patterns by HSK level (Epic 55 / Story 55-10): levels 1 and 2 only, not the library grammar filter.
+const hsk_grammar = "/hsk/grammar";
 const write_page = "/write";
 
 // Library
@@ -82,6 +84,7 @@ export {
   speak_prompt,
   hsk_page,
   hsk_bridge,
+  hsk_grammar,
   write_page,
   library_page,
   library_radicals,

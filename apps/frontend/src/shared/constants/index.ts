@@ -19,6 +19,7 @@ export {
   speak_prompt,
   hsk_page,
   hsk_bridge,
+  hsk_grammar,
   write_page,
   library_page,
   library_radicals,

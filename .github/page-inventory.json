@@ -427,6 +427,23 @@
       "status": "conforms"
     },
     {
+      "route": "/hsk/grammar",
+      "component": "HskGrammarPage",
+      "archetype": "list",
+      "mode": "browse",
+      "chrome": {
+        "rail": "expanded",
+        "topbar": "standard"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "list",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
       "route": "/test/mock",
       "component": "ExamMockPage",
       "archetype": "detail",
