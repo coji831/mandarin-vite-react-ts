@@ -55,9 +55,11 @@ the rule, because nothing else will.
 | --- | --- | --- |
 | one feature | Zustand, or Context + `useReducer` for complex transitions | `features/<name>/stores/` |
 | cross-cutting | Zustand | `shared/store/` |
-| one component | `useState` / `useReducer` | in the component |
+| one component | none: state lives in a hook (`useState` / `useReducer` inside a `use*` hook) | `features/<name>/hooks/` or `shared/hooks/`, exported through the barrel; never in `components/` |
 
-A store never lives under a `components/` directory. Check: `ls -d **/components/**/*Store*` is empty.
+A store and component state never live under a `components/` directory. Components and stories render
+props and call a hook; they do not hold `useState`. Check: `ls -d **/components/**/*Store*` is empty, and
+`grep -rln "useState\|useReducer" apps/frontend/src/**/components --include=*.tsx | grep -v __tests__` is empty.
 
 ## Token discipline and the design gates
 
