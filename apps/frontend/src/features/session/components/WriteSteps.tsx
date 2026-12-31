@@ -5,7 +5,6 @@
  *   over it. The frame and the main "Check" button come from `RunFrame`. The result shows the verdict, the character,
  *   the stroke count and the save line.
  */
-import { useState } from "react";
 import { Alert } from "@coji831/spine-react";
 import { Button, CharacterStrokePlayer } from "shared/components";
 import { TraceOverlay } from "../../writing-practice";
@@ -13,11 +12,12 @@ import type { SessionRunItem } from "@mandarin/shared-types";
 import { RUN_COPY } from "../constants/runCopy";
 import type { RatingStatus } from "../hooks/useSessionRun";
 import type { UseWriteStepResult, WriteResult } from "../hooks/useWriteStep";
+import { useStrokesToggle } from "../hooks/useStrokesToggle";
 import { pinyinLine } from "./RunSteps";
 import "./WriteSteps.css";
 
 export function WriteBody({ item, write }: { item: SessionRunItem; write: UseWriteStepResult }) {
-  const [showStrokes, setShowStrokes] = useState(false);
+  const { showStrokes, toggleStrokes } = useStrokesToggle();
   return (
     <>
       <p className="font-sm text-secondary m-0">{pinyinLine(item)}</p>
@@ -46,7 +46,7 @@ export function WriteBody({ item, write }: { item: SessionRunItem; write: UseWri
           variant="secondary"
           className="flex-1"
           aria-expanded={showStrokes}
-          onClick={() => setShowStrokes((open) => !open)}
+          onClick={toggleStrokes}
         >
           {RUN_COPY.showStrokes}
         </Button>

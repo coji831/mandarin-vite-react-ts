@@ -4,7 +4,7 @@
  *   main and skip buttons come from `RunFrame`; these render the content. Read uses the reader's `SentenceDisplay`
  *   and `useAudioItemPlayback`; a tapped word opens the session word sheet (51-3).
  */
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Alert } from "@coji831/spine-react";
 import type { SessionRunItem } from "@mandarin/shared-types";
 import { Button, ButtonRow } from "shared/components";
@@ -16,6 +16,7 @@ import { readPinyin, toneNames } from "../utils/pinyinMarks";
 import { missTip } from "../utils/missTip";
 import { useRunAudio } from "shared/hooks";
 import type { RatingStatus } from "../hooks/useSessionRun";
+import { useReadBodyState } from "../hooks/useReadBodyState";
 import type { RunPassage } from "../services/runService";
 import { WordSheet } from "./WordSheet";
 
@@ -130,8 +131,7 @@ export function ReadBody({
   /** The rating status on read-rated; null on the plain read step. */
   rated: RatingStatus | null;
 }) {
-  const [showMeaning, setShowMeaning] = useState(false);
-  const [openGlyph, setOpenGlyph] = useState<string | null>(null);
+  const { showMeaning, toggleMeaning, openGlyph, openWord, closeWord } = useReadBodyState();
   const playingIndex = useAudioStore((s) => s.currentIndex);
 
   if (!passage || !passage.sentence) {
@@ -154,15 +154,11 @@ export function ReadBody({
         isActive={playingIndex === sentence.index}
         showPinyin={false}
         showMeaning={false}
-        onWordOpen={(glyph) => setOpenGlyph(glyph)}
+        onWordOpen={openWord}
       />
       {passage.translation === null ? null : (
         <>
-          <Button
-            variant="secondary"
-            aria-expanded={showMeaning}
-            onClick={() => setShowMeaning((open) => !open)}
-          >
+          <Button variant="secondary" aria-expanded={showMeaning} onClick={toggleMeaning}>
             {RUN_COPY.showMeaning}
           </Button>
           {showMeaning ? <p className="font-sm text-secondary m-0">{passage.translation}</p> : null}
@@ -171,9 +167,7 @@ export function ReadBody({
       {rated !== null && rated !== "sending" ? (
         <p className="font-sm text-secondary m-0">{RUN_COPY.answerSaved}</p>
       ) : null}
-      {openGlyph !== null ? (
-        <WordSheet isOpen onClose={() => setOpenGlyph(null)} glyph={openGlyph} />
-      ) : null}
+      {openGlyph !== null ? <WordSheet isOpen onClose={closeWord} glyph={openGlyph} /> : null}
     </section>
   );
 }
