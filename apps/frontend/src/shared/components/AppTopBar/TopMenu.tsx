@@ -7,7 +7,6 @@
  * The sheet closes on any navigation: a link click (the current page included)
  * and a change of history entry such as browser Back.
  */
-import { useCallback, useState, type MouseEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@coji831/spine-react";
 import {
@@ -19,6 +18,7 @@ import {
   start_page,
   start_tone,
 } from "shared/constants";
+import { useTopMenuSheet } from "shared/hooks";
 import { Sheet } from "../Sheet/Sheet";
 
 type MenuItem = { label: string; to: string; keepsOrigin?: boolean };
@@ -84,21 +84,7 @@ export function TopMenuLinks({ isAuthenticated, onSelect }: TopMenuLinksProps) {
 type TopMenuProps = { isAuthenticated: boolean };
 
 export function TopMenu({ isAuthenticated }: TopMenuProps) {
-  const { key } = useLocation();
-  const [isOpen, setIsOpen] = useState(false);
-  const [seenKey, setSeenKey] = useState(key);
-  if (seenKey !== key) {
-    setSeenKey(key);
-    setIsOpen(false);
-  }
-
-  const open = (event: MouseEvent<HTMLButtonElement>) => {
-    // Safari does not focus a clicked button; the sheet returns focus to
-    // whatever held it on open.
-    event.currentTarget.focus();
-    setIsOpen(true);
-  };
-  const close = useCallback(() => setIsOpen(false), []);
+  const { isOpen, open, close } = useTopMenuSheet();
 
   return (
     <>

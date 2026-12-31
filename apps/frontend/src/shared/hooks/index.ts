@@ -3,6 +3,8 @@ export type { UseFocusTrapOptions } from "./useFocusTrap";
 export { useMediaQuery } from "./useMediaQuery";
 export { usePageTitle } from "./usePageTitle";
 export { usePhaseGate } from "./usePhaseGate";
+export { useTopMenuSheet } from "./useTopMenuSheet";
+export type { UseTopMenuSheetResult } from "./useTopMenuSheet";
 export { useReview } from "./useReview";
 export { useAudioManager } from "./useAudioManager";
 export type { UseAudioManagerOptions, UseAudioManagerReturn } from "./useAudioManager";
