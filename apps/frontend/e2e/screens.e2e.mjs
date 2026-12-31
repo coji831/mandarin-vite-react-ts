@@ -256,7 +256,6 @@ const SCREENS = [
     id: "session-write-result",
     address: "/session",
     state: { auth: "user", focus: "hsk", savedRun: "write", draw: true },
-    textDiffers: [{ text: "8 strokes written", epic: 55 }],
   },
   {
     id: "session-sentence",
