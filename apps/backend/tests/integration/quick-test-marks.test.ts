@@ -27,6 +27,8 @@ import { QuickTestRepository } from "../../src/modules/quick-test/repositories/Q
 import { QuickTestService } from "../../src/modules/quick-test/services/QuickTestService.js";
 import { QuickTestInputError } from "../../src/modules/quick-test/types/quick-test.js";
 import { ProgressSummaryRepository } from "../../src/modules/progress/repositories/ProgressSummaryRepository.js";
+import { ReviewRepository } from "../../src/modules/review/repositories/ReviewRepository.js";
+import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import { checkDatabase, disconnectDatabase } from "./helpers/db.js";
 
 const db = await checkDatabase();
@@ -65,6 +67,7 @@ const createdQuestionIds: string[] = [];
 const repo = new QuickTestRepository();
 const service = new QuickTestService(repo);
 const progress = new ProgressSummaryRepository();
+const reviewRepo = new ReviewRepository();
 
 const firstTwo = seedQuestions.slice(0, 2);
 const correctAnswers = (questions: SeedQuestion[]) =>
@@ -75,9 +78,25 @@ async function readCount(): Promise<number> {
   return progress.countReadWords(userId, wordIds);
 }
 
+async function dueWordIds(): Promise<string[]> {
+  const rows = await reviewRepo.findDueItems(userId, "word", 100);
+  return rows.map((row) => row.itemId);
+}
+
 beforeAll(async () => {
   await prisma.user.create({
     data: { id: userId, email: `quick-test-55-6-${userId}@example.test`, passwordHash: "not-used" },
+  });
+  // The first word already has a due recognition row, so its submit takes the update path and undo has a prior
+  // review date to restore. The second word has no row, so its submit creates one and undo deletes it.
+  await prisma.srsCardState.create({
+    data: {
+      userId,
+      itemType: "word",
+      itemId: firstTwo[0].wordId,
+      skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
+      nextReview: new Date(Date.now() - 86_400_000),
+    },
   });
   for (const question of seedQuestions) {
     const existing = await prisma.word.findUnique({
@@ -156,6 +175,23 @@ describe("quick test authored set and marks against the test database (Epic 55 /
     expect(await readCount()).toBe(before + 2);
   });
 
+  it("keeps the marked words out of the review queue while they still count in Progress", async () => {
+    const due = await dueWordIds();
+    for (const question of firstTwo) {
+      expect(due).not.toContain(question.wordId);
+    }
+    const row = await prisma.srsCardState.findFirst({
+      where: {
+        userId,
+        itemType: "word",
+        itemId: firstTwo[0].wordId,
+        skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
+      },
+    });
+    expect(row?.correctCount).toBeGreaterThan(0);
+    expect(row?.nextReview.getTime()).toBeGreaterThan(Date.now());
+  });
+
   it("undo reverses the last submit's marks and the Progress count goes back", async () => {
     const before = await readCount();
     const result = await service.undoLast(userId);
@@ -164,6 +200,21 @@ describe("quick test authored set and marks against the test database (Epic 55 /
     expect(await readCount()).toBe(before - 2);
     const row = await prisma.quickTestSubmit.findUnique({ where: { id: result.submitId } });
     expect(row?.undoneAt).not.toBeNull();
+  });
+
+  it("undo puts a word that had a row back into the review queue on its prior date", async () => {
+    const due = await dueWordIds();
+    expect(due).toContain(firstTwo[0].wordId);
+    expect(due).not.toContain(firstTwo[1].wordId);
+    const row = await prisma.srsCardState.findFirst({
+      where: {
+        userId,
+        itemType: "word",
+        itemId: firstTwo[0].wordId,
+        skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
+      },
+    });
+    expect(row?.nextReview.getTime()).toBeLessThanOrEqual(Date.now());
   });
 
   it("a second undo is refused once the last submit is undone, and the marks it reversed stay reversed", async () => {

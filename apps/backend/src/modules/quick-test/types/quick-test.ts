@@ -16,10 +16,15 @@ export interface QuickTestQuestionRecord {
   correctOptionId: string;
 }
 
-/** One word a submit marked known. `created` is true when the submit created the progress row (undo deletes it). */
+/**
+ * One word a submit marked known. `created` is true when the submit created the progress row (undo deletes it).
+ * `priorNextReview` is the row's review date before the mark (ISO), so undo can put a pre-existing row back into the
+ * review queue; null or absent when the submit created the row or the mark predates this field.
+ */
 export interface QuickTestMark {
   wordId: string;
   created: boolean;
+  priorNextReview?: string | null;
 }
 
 /** The learner's most recent submit, with whether it has been undone. */

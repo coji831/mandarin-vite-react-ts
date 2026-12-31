@@ -16,6 +16,11 @@ import type {
 
 const ITEM_TYPE = "word";
 const SKILL = SKILL_DIMENSIONS.DIGITAL_RECOGNITION;
+/**
+ * A marked-known word is scheduled this far out so the review queue (every reader filters on `nextReview <= now`)
+ * never picks it up, while the Progress read count (which reads `correctCount`) still counts it.
+ */
+const KNOWN_NEXT_REVIEW = new Date("2999-12-31T00:00:00.000Z");
 
 function isOptionList(value: unknown): value is QuickTestOption[] {
   return (
@@ -86,9 +91,15 @@ export class QuickTestRepository implements QuickTestStore {
               skillDimension: SKILL,
             },
           };
-          const existing = await tx.srsCardState.findUnique({ where: key, select: { id: true } });
+          const existing = await tx.srsCardState.findUnique({
+            where: key,
+            select: { id: true, nextReview: true },
+          });
           if (existing) {
-            await tx.srsCardState.update({ where: key, data: { correctCount: { increment: 1 } } });
+            await tx.srsCardState.update({
+              where: key,
+              data: { correctCount: { increment: 1 }, nextReview: KNOWN_NEXT_REVIEW },
+            });
           } else {
             await tx.srsCardState.create({
               data: {
@@ -97,10 +108,15 @@ export class QuickTestRepository implements QuickTestStore {
                 itemId: wordId,
                 skillDimension: SKILL,
                 correctCount: 1,
+                nextReview: KNOWN_NEXT_REVIEW,
               },
             });
           }
-          marks.push({ wordId, created: !existing });
+          marks.push({
+            wordId,
+            created: !existing,
+            priorNextReview: existing ? existing.nextReview.toISOString() : null,
+          });
         }
         const row = await tx.quickTestSubmit.create({
           data: { userId, marks: marks.map((mark) => ({ ...mark })) },
@@ -145,7 +161,10 @@ export class QuickTestRepository implements QuickTestStore {
           } else {
             await tx.srsCardState.updateMany({
               where: { ...where, correctCount: { gt: 0 } },
-              data: { correctCount: { decrement: 1 } },
+              data: {
+                correctCount: { decrement: 1 },
+                ...(mark.priorNextReview ? { nextReview: new Date(mark.priorNextReview) } : {}),
+              },
             });
           }
         }
