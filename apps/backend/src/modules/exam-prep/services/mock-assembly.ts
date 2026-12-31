@@ -7,8 +7,8 @@
 import { pinyinStringToToneMarks } from "../../../shared/utils/pinyinFormatUtils.js";
 import {
   MOCK_ITEM_COUNT,
+  MOCK_TIME_LIMIT_SECONDS,
   OPTION_COUNT,
-  SECONDS_PER_ITEM_DEFAULT,
   type AssembledItem,
   type AssembledMock,
   type ExamItemRecord,
@@ -89,18 +89,19 @@ export function countAuthoredItems(pool: readonly ExamItemRecord[], part: ExamPa
 }
 
 /**
- * Assemble one mock. Returns `null` when the part has no authored items (the empty state).
+ * Assemble one mock part. Returns `null` when the pool cannot supply `count` items (the caller
+ * maps this to an error); a short pool is never shortened into a smaller mock.
  */
 export function assembleMock(
   pool: readonly ExamItemRecord[],
   spec: { level: number; part: ExamPart; seed: number; count?: number },
 ): AssembledMock | null {
   const candidates = candidatesFor(pool, spec.part);
-  if (candidates.length < OPTION_COUNT) return null;
+  const count = spec.count ?? MOCK_ITEM_COUNT;
+  if (candidates.length < OPTION_COUNT || candidates.length < count) return null;
 
   const partSpec = PART_SPECS[spec.part];
   const rng = createRng(spec.seed);
-  const count = Math.min(spec.count ?? MOCK_ITEM_COUNT, candidates.length);
   const chosen = shuffled(candidates, rng).slice(0, count);
 
   const items: AssembledItem[] = chosen.map((entry) => {
@@ -124,8 +125,8 @@ export function assembleMock(
     level: spec.level,
     part: spec.part,
     seed: spec.seed,
-    timeLimitSeconds: items.length * SECONDS_PER_ITEM_DEFAULT,
-    timeLimitSource: "per_item_default",
+    timeLimitSeconds: MOCK_TIME_LIMIT_SECONDS,
+    timeLimitSource: "mock_contract",
     items,
   };
 }

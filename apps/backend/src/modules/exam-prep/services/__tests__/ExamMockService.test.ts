@@ -6,7 +6,12 @@
 import { describe, it, expect, vi } from "vitest";
 import { ExamMockService, levelLabelFor } from "../ExamMockService.js";
 import { DefaultSyllabusSource } from "../DefaultSyllabusSource.js";
-import { ExamPartEmptyError, type ExamItemSource } from "../../types/index.js";
+import {
+  ExamPartEmptyError,
+  ExamPoolShortError,
+  MOCK_ITEM_COUNT,
+  type ExamItemSource,
+} from "../../types/index.js";
 import { makePool } from "./test-pool.js";
 
 function build(poolByLevel: Record<number, ReturnType<typeof makePool>>) {
@@ -28,7 +33,18 @@ describe("ExamMockService (Story 46-4)", () => {
       newWords: 300,
       recognitionCharacters: 246,
     });
-    expect(mock.timeLimitSeconds).toBe(mock.items.length * 60);
+    expect(mock.items).toHaveLength(MOCK_ITEM_COUNT);
+    expect(mock.timeLimitSeconds).toBe(1200);
+  });
+
+  it("refuses a part whose pool is one item short, and reports the counts", async () => {
+    const { service } = build({ 1: makePool(MOCK_ITEM_COUNT - 1) });
+    const start = service.startMock({ level: 1, part: "reading" });
+    await expect(start).rejects.toBeInstanceOf(ExamPoolShortError);
+    await expect(start).rejects.toMatchObject({
+      available: MOCK_ITEM_COUNT - 1,
+      required: MOCK_ITEM_COUNT,
+    });
   });
 
   it("uses a supplied seed and repeats the same mock for it", async () => {

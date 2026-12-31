@@ -603,6 +603,8 @@ model Word {
   casualSpokenRank Int?
   // Epic 27 (Story 27-7): the foundation-first anchor set (top 100 by frequencyRank).
   isFoundationalAnchor Boolean @default(false)
+  // Epic 55 (Story 55-4): exam topic for mock "misses by topic". Null for an untagged row, shown as "Unsorted".
+  topic         String?
   content_hash  String? @db.Char(64) // delta-sync diff key
 
   wordCharacters   WordCharacter[]

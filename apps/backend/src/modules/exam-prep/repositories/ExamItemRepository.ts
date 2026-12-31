@@ -17,7 +17,7 @@ export class ExamItemRepository implements ExamItemSource {
           pinyin: { not: null },
           meaning: { not: null },
         },
-        select: { id: true, simplified: true, pinyin: true, meaning: true },
+        select: { id: true, simplified: true, pinyin: true, meaning: true, topic: true },
         orderBy: { id: "asc" },
       });
       const records: ExamItemRecord[] = [];
@@ -28,6 +28,7 @@ export class ExamItemRepository implements ExamItemSource {
             simplified: row.simplified,
             pinyin: row.pinyin,
             meaning: row.meaning,
+            topic: row.topic ?? null,
           });
         }
       }

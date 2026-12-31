@@ -12,6 +12,7 @@ export function makePool(size: number): ExamItemRecord[] {
       simplified: `词${n}`,
       pinyin: `ci${index + 1}`,
       meaning: `meaning ${index + 1}; second sense ${index + 1}; third sense ${index + 1}`,
+      topic: null,
     };
   });
 }

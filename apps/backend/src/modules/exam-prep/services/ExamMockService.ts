@@ -12,6 +12,8 @@ import {
 } from "@mandarin/shared-constants";
 import {
   ExamPartEmptyError,
+  ExamPoolShortError,
+  MOCK_ITEM_COUNT,
   type AssembledMock,
   type ExamItemSource,
   type ExamPart,
@@ -22,7 +24,7 @@ import {
   type SeedGenerator,
   type SyllabusSource,
 } from "../types/index.js";
-import { assembleMock, toMockView } from "./mock-assembly.js";
+import { assembleMock, countAuthoredItems, toMockView } from "./mock-assembly.js";
 import { scoreMock } from "./mock-scoring.js";
 
 /** Level label read from the 2025 count series, never re-measured. */
@@ -43,7 +45,7 @@ export class ExamMockService {
     private readonly generateSeed: SeedGenerator,
   ) {}
 
-  /** Assemble a mock. Throws `ExamPartEmptyError` when the part has no authored items. */
+  /** Assemble a mock. Throws `ExamPoolShortError` (an `ExamPartEmptyError`) when the pool cannot supply the mock. */
   async startMock(input: { level: number; part: ExamPart; seed?: number }): Promise<MockExamView> {
     const syllabus = await this.syllabusSource.resolve();
     const mock = await this.assemble(input.level, input.part, input.seed ?? this.generateSeed());
@@ -63,6 +65,10 @@ export class ExamMockService {
 
   private async assemble(level: number, part: ExamPart, seed: number): Promise<AssembledMock> {
     const pool = await this.items.findAuthoredWords(level);
+    const available = countAuthoredItems(pool, part);
+    if (available < MOCK_ITEM_COUNT) {
+      throw new ExamPoolShortError(level, part, available, MOCK_ITEM_COUNT);
+    }
     const mock = assembleMock(pool, { level, part, seed });
     if (!mock) throw new ExamPartEmptyError(level, part);
     return mock;

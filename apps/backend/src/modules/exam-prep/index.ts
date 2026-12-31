@@ -11,6 +11,7 @@ export {
   EXAM_PARTS,
   ExamAnswerError,
   ExamPartEmptyError,
+  ExamPoolShortError,
   type ExamAttemptView,
   type ExamPart,
   type ExamPersistence,

@@ -12,6 +12,7 @@ import {
   toMockView,
 } from "../mock-assembly.js";
 import { MOCK_ITEM_COUNT, OPTION_COUNT, type ExamItemRecord } from "../../types/index.js";
+
 import { levelLabelFor } from "../ExamMockService.js";
 import { makePool } from "./test-pool.js";
 
@@ -65,16 +66,18 @@ describe("assembleMock (Story 46-4)", () => {
     expect(listenKey?.text).toBe(listenWord?.pinyin);
   });
 
-  it("sets the timer to one minute per item (owner default)", () => {
+  it("sets the 1200-second mock contract regardless of the item count", () => {
     const mock = assembleMock(POOL, { level: 1, part: "reading", seed: 1, count: 5 });
     expect(mock?.items).toHaveLength(5);
-    expect(mock?.timeLimitSeconds).toBe(300);
-    expect(mock?.timeLimitSource).toBe("per_item_default");
+    expect(mock?.timeLimitSeconds).toBe(1200);
+    expect(mock?.timeLimitSource).toBe("mock_contract");
   });
 
-  it("caps the item count at the authored pool", () => {
-    const mock = assembleMock(makePool(6), { level: 1, part: "reading", seed: 1 });
-    expect(mock?.items).toHaveLength(6);
+  it("never shortens a mock: a pool below the item count returns null", () => {
+    expect(assembleMock(makePool(19), { level: 1, part: "reading", seed: 1 })).toBeNull();
+    expect(
+      assembleMock(makePool(MOCK_ITEM_COUNT), { level: 1, part: "reading", seed: 1 })?.items,
+    ).toHaveLength(MOCK_ITEM_COUNT);
   });
 
   it("offers no part when there are no authored items", () => {

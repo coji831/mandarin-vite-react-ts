@@ -13,17 +13,18 @@ export const EXAM_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 
 /** Options per item: one key and three distractors. */
 export const OPTION_COUNT = 4;
-/** Items per assembled mock, capped by the authored pool. */
+/** Items per assembled mock part (owner decision, epic 55: 20 listening and 20 reading). A short pool is an error, never a shorter mock. */
 export const MOCK_ITEM_COUNT = 20;
-/** Owner default (epic 46): until a per-part published time is authored, 1 minute per item. */
-export const SECONDS_PER_ITEM_DEFAULT = 60;
+/** Mock time limit (owner decision, epic 55): 1200 seconds, 20 minutes, matching the wireframe. */
+export const MOCK_TIME_LIMIT_SECONDS = 1200;
 
-/** An authored word row with every field a mock item needs. */
+/** An authored word row with every field a mock item needs. `topic` is null for an untagged row ("Unsorted"). */
 export interface ExamItemRecord {
   id: string;
   simplified: string;
   pinyin: string;
   meaning: string;
+  topic: string | null;
 }
 
 /** Read port for the authored items of one HSK level. */
@@ -61,7 +62,7 @@ export interface AssembledItem extends ExamItemView {
   correctOptionId: string;
 }
 
-export type TimeLimitSource = "per_item_default";
+export type TimeLimitSource = "mock_contract";
 
 export interface AssembledMock {
   level: number;
@@ -126,6 +127,20 @@ export class ExamPartEmptyError extends Error {
   ) {
     super(`No authored items for HSK ${level} ${part}`);
     this.name = "ExamPartEmptyError";
+  }
+}
+
+/** The authored pool holds fewer items than the mock needs: the mock is refused, never shortened. */
+export class ExamPoolShortError extends ExamPartEmptyError {
+  constructor(
+    level: number,
+    part: ExamPart,
+    public readonly available: number,
+    public readonly required: number,
+  ) {
+    super(level, part);
+    this.message = `HSK ${level} ${part} has ${available} authored items; ${required} are required`;
+    this.name = "ExamPoolShortError";
   }
 }
 

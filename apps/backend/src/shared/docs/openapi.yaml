@@ -1068,7 +1068,7 @@ components:
           type: integer
         timeLimitSource:
           type: string
-          enum: [per_item_default]
+          enum: [mock_contract]
         items:
           type: array
           items:
