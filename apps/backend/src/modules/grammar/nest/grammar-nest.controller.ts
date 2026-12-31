@@ -42,7 +42,7 @@ export class GrammarNestController {
    * GET /api/v1/grammar/patterns
    * List patterns with optional `search` / `hskLevel` / `phase` filters and
    * `page` / `pageSize` pagination. All filters are optional and additive.
-   * `hskLevel` accepts only 1 or 2; any other value is a 400 VALIDATION_ERROR.
+   * `hskLevel` accepts integers 1 to 6; any other value is a 400 VALIDATION_ERROR.
    */
   @Get()
   async list(@Query() query: Record<string, unknown>): Promise<unknown> {

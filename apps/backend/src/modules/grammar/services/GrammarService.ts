@@ -34,8 +34,8 @@ const logger = createLogger("GrammarService");
 
 /** Valid roadmap phases (Core 300 / Network / Advanced Fluidity). */
 const VALID_PHASES = new Set<number>([2, 3, 4]);
-/** HSK levels the grammar list filter accepts (Epic 55 / Story 55-3). */
-const SUPPORTED_HSK_LEVELS = new Set<number>([1, 2]);
+const MIN_HSK_LEVEL = 1;
+const MAX_HSK_LEVEL = 6;
 const MIN_PAGE = 1;
 const MIN_PAGE_SIZE = 1;
 const MAX_PAGE_SIZE = PAGINATION.MAX_PAGE_SIZE;
@@ -59,7 +59,7 @@ export class GrammarService {
    *
    * @param query - Raw (uncoerced) list query; `page`/`pageSize` defaulted here
    * @returns `{ items, total, page, pageSize }`
-   * @throws GrammarValidationError on invalid phase, hskLevel (only 1 or 2), page or pageSize
+   * @throws GrammarValidationError on invalid phase, hskLevel (integer 1 to 6), page or pageSize
    */
   async listPatterns(query: GrammarListQuery): Promise<GrammarListResponse> {
     const params = this.validateListQuery(query);
@@ -97,7 +97,10 @@ export class GrammarService {
     if (phase !== undefined && (!Number.isInteger(phase) || !VALID_PHASES.has(phase))) {
       throw new GrammarValidationError();
     }
-    if (hskLevel !== undefined && !SUPPORTED_HSK_LEVELS.has(hskLevel)) {
+    if (
+      hskLevel !== undefined &&
+      (!Number.isInteger(hskLevel) || hskLevel < MIN_HSK_LEVEL || hskLevel > MAX_HSK_LEVEL)
+    ) {
       throw new GrammarValidationError();
     }
     if (!Number.isInteger(page) || page < MIN_PAGE) {

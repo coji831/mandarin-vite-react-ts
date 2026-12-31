@@ -1,9 +1,10 @@
 /**
  * @file apps/backend/tests/integration/grammar-by-level.test.ts
- * @description HTTP integration test for `GET /api/v1/grammar/patterns?hskLevel=1|2`
+ * @description HTTP integration test for `GET /api/v1/grammar/patterns?hskLevel=1..6`
  * (Epic 55 / Story 55-3). Boots the Nest shell against the seeded local test
- * database and asserts that the level filter returns only patterns of that level,
- * that the unfiltered route is unchanged, and that other levels are rejected with
+ * database and asserts that the level filter returns only patterns of that level
+ * for HSK 1 to 6, that the unfiltered route is unchanged, and that values outside
+ * integers 1 to 6 are rejected with
  * the project's `{ code, message, requestId }` validation envelope.
  *
  * Requires TEST_DATABASE_URL (the local disposable database). Run via:
@@ -31,7 +32,14 @@ const BASE = "/api/v1/grammar/patterns";
 describe.skipIf(!db.available)("GET /v1/grammar/patterns hskLevel filter (integration, DB)", () => {
   let nestApp: INestApplication | undefined;
   let server: Server;
-  let seededCounts: Record<"1" | "2", number> = { "1": 0, "2": 0 };
+  let seededCounts: Record<"1" | "2" | "3" | "4" | "5" | "6", number> = {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+  };
 
   beforeAll(async () => {
     nestApp = await NestFactory.create(AppModule, {
@@ -47,6 +55,10 @@ describe.skipIf(!db.available)("GET /v1/grammar/patterns hskLevel filter (integr
     seededCounts = {
       "1": await prisma.grammarPattern.count({ where: { hskLevel: 1 } }),
       "2": await prisma.grammarPattern.count({ where: { hskLevel: 2 } }),
+      "3": await prisma.grammarPattern.count({ where: { hskLevel: 3 } }),
+      "4": await prisma.grammarPattern.count({ where: { hskLevel: 4 } }),
+      "5": await prisma.grammarPattern.count({ where: { hskLevel: 5 } }),
+      "6": await prisma.grammarPattern.count({ where: { hskLevel: 6 } }),
     };
   });
 
@@ -55,14 +67,16 @@ describe.skipIf(!db.available)("GET /v1/grammar/patterns hskLevel filter (integr
     await disconnectDatabase();
   });
 
-  it.each([1, 2] as const)(
+  it.each([1, 2, 3, 4, 5, 6] as const)(
     "hskLevel=%d returns only patterns of that level, matching the seed count",
     async (level) => {
       const res = await request(server).get(`${BASE}?hskLevel=${level}&pageSize=100`);
 
       expect(res.status).toBe(200);
-      expect(res.body.total).toBe(seededCounts[String(level) as "1" | "2"]);
-      expect(res.body.items.length).toBeGreaterThan(0);
+      expect(res.body.total).toBe(seededCounts[String(level) as "1" | "2" | "3" | "4" | "5" | "6"]);
+      expect(res.body.items.length).toBe(
+        seededCounts[String(level) as "1" | "2" | "3" | "4" | "5" | "6"],
+      );
       expect(res.body.items.every((item: { hskLevel: number }) => item.hskLevel === level)).toBe(
         true,
       );
@@ -78,7 +92,7 @@ describe.skipIf(!db.available)("GET /v1/grammar/patterns hskLevel filter (integr
     expect(res.body.total).toBe(await prisma.grammarPattern.count());
   });
 
-  it.each(["3", "0", "abc"])(
+  it.each(["0", "7", "1.5", "abc"])(
     "hskLevel=%s is rejected with 400 and the validation envelope",
     async (value) => {
       const res = await request(server).get(`${BASE}?hskLevel=${value}`);

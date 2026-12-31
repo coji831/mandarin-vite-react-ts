@@ -3,7 +3,7 @@
  * @description Unit tests for GrammarService — validation + error + mapping.
  *
  * Story 22.2 — Grammar Backend API. The service is the single source of
- * truth for filter/pagination validation: phase ∈ {2,3,4}, hskLevel ∈ {1,2},
+ * truth for filter/pagination validation: phase ∈ {2,3,4}, hskLevel ∈ 1–6,
  * page ≥ 1, pageSize ∈ 1–100 (bounds mirror shared-constants `PAGINATION`).
  * Invalid values throw GrammarValidationError; a missing pattern throws
  * GrammarNotFoundError.
@@ -91,13 +91,13 @@ describe("GrammarService", () => {
       await expect(service.listPatterns({ phase })).resolves.toBeDefined();
     });
 
-    it.each([1, 2])("accepts hskLevel %d", async (hskLevel) => {
+    it.each([1, 2, 3, 4, 5, 6])("accepts hskLevel %d", async (hskLevel) => {
       mockRepository.findPatterns.mockResolvedValue({ items: [], total: 0 });
       await expect(service.listPatterns({ hskLevel })).resolves.toBeDefined();
     });
 
-    it.each([0, 3, 6, 7, 1.5])(
-      "rejects hskLevel %d (∉ {1,2}) with VALIDATION_ERROR",
+    it.each([0, 7, 1.5])(
+      "rejects hskLevel %d (∉ integers 1 to 6) with VALIDATION_ERROR",
       async (hskLevel) => {
         await expect(service.listPatterns({ hskLevel })).rejects.toBeInstanceOf(
           GrammarValidationError,

@@ -115,8 +115,16 @@ describe("GET /v1/grammar/patterns?hskLevel=1|2 (Story 35-10 / AC11)", () => {
     expect(level1.total + level2.total).toBe(148);
   });
 
-  it.each(["3", "0", "", "abc", "1.5"])(
-    "rejects hskLevel %j (not 1 or 2) with 400 before the repository is queried",
+  it.each(["3", "4", "5", "6"])(
+    "accepts hskLevel %j (HSK 1 to 6) and passes it through to the repository",
+    async (hskLevel) => {
+      await expect(controller.list({ hskLevel, pageSize: "100" })).resolves.toBeDefined();
+      expect(lastParams?.hskLevel).toBe(Number(hskLevel));
+    },
+  );
+
+  it.each(["7", "0", "", "abc", "1.5"])(
+    "rejects hskLevel %j (not an integer 1 to 6) with 400 before the repository is queried",
     async (hskLevel) => {
       await expect(controller.list({ hskLevel })).rejects.toBeInstanceOf(BadRequestException);
       expect(findPatterns).not.toHaveBeenCalled();
