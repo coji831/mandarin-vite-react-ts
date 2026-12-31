@@ -24,6 +24,7 @@ const values = {
   TEST_DATABASE_URL: url("app_test"),
   REDIS_URL: "redis://localhost:6380",
   REDIS_KEY_PREFIX: "pinyinpal:local:",
+  RATE_LIMIT_OFF: "true",
 };
 
 /** With no .env.local at all, the app still needs these to start. None is a real credential. */

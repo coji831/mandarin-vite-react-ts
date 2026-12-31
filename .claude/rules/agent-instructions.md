@@ -91,6 +91,8 @@ Node 24 or newer (`engines`); CI and production use 24 (`.nvmrc`). Database test
 A merge deploys nothing to staging or production: that is `railway up`, on the owner's yes
 (`docs/guides/operations/deployment.md`).
 
+A lean session (the two MCP servers that get used): `claude --strict-mcp-config --mcp-config .claude/lean.mcp.json`.
+
 ## Where to read next
 
 Rules load by their own `paths` or `description`, so each arrives when its subject is touched. `.claude/rules/`

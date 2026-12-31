@@ -37,6 +37,7 @@ import {
   rateLimitQuizFeedback,
   rateLimitReadersByAuth,
   rateLimitWordsByAuth,
+  identifyForRateLimit,
 } from "./rate-limit.config.js";
 
 /**
@@ -90,30 +91,36 @@ export function configureNestShellApp(app: INestApplication): void {
   // Readers' generate gate is the shared daily AI quota
   // (`IAIQuota.consume`) plus the 5-passage storage cap
   // (`ReadersService.checkStorageLimit`); no express-rate-limit on that route.
-  expressApp.use("/api/v1/words", rateLimitWordsByAuth);
-  expressApp.use("/api/v1/auth/register", rateLimitAuth);
-  expressApp.use("/api/v1/auth/login", rateLimitAuth);
-  expressApp.use("/api/v1/mnemonics", rateLimitMnemonics);
-  expressApp.use("/api/v1/readers/passages", rateLimitReadersByAuth);
-  // Quiz AI-feedback limiter (10/min per IP) — path-scoped so it guards only
-  // the POST /v1/quiz/feedback route.
-  expressApp.use("/api/v1/quiz/feedback", rateLimitQuizFeedback);
-  // Assistant feedback limiter (10/min per IP, Epic 42 / Story 42-6) — path-scoped so it guards
-  // only the POST /v1/assistant/feedback route.
-  expressApp.use("/api/v1/assistant/feedback", rateLimitAssistantFeedback);
-  // Client-error capture limiter (30/min per IP, Epic 33 / Story 33-8) —
-  // path-scoped to the public POST /v1/client-errors route.
-  expressApp.use("/api/v1/client-errors", rateLimitClientErrors);
-  // Exam-prep limiter (20/min per IP, Epic 46) — path-scoped to the four public POST routes
-  // (mocks/start, mocks/submit, predictions, summaries); GET attempts is authenticated and unlimited.
-  for (const path of EXAM_PREP_LIMITED_PATHS) {
-    expressApp.use(path, rateLimitExamPrep);
+  // A local walk or smoke run makes more requests a minute than a person does. Never in production.
+  const limitsOff = process.env.RATE_LIMIT_OFF === "true" && process.env.NODE_ENV !== "production";
+  if (!limitsOff) {
+    expressApp.use(["/api/v1/words", "/api/v1/readers/passages"], identifyForRateLimit);
+    expressApp.use("/api/v1/words", rateLimitWordsByAuth);
+    expressApp.use("/api/v1/auth/register", rateLimitAuth);
+    expressApp.use("/api/v1/auth/login", rateLimitAuth);
+    expressApp.use("/api/v1/mnemonics", rateLimitMnemonics);
+    expressApp.use("/api/v1/readers/passages", rateLimitReadersByAuth);
+    // Quiz AI-feedback limiter (10/min per IP) — path-scoped so it guards only
+    // the POST /v1/quiz/feedback route.
+    expressApp.use("/api/v1/quiz/feedback", rateLimitQuizFeedback);
+    // Assistant feedback limiter (10/min per IP, Epic 42 / Story 42-6) — path-scoped so it guards
+    // only the POST /v1/assistant/feedback route.
+    expressApp.use("/api/v1/assistant/feedback", rateLimitAssistantFeedback);
+    // Client-error capture limiter (30/min per IP, Epic 33 / Story 33-8) —
+    // path-scoped to the public POST /v1/client-errors route.
+    expressApp.use("/api/v1/client-errors", rateLimitClientErrors);
+    // Exam-prep limiter (20/min per IP, Epic 46) — path-scoped to the four public POST routes
+    // (mocks/start, mocks/submit, predictions, summaries); GET attempts is authenticated and unlimited.
+    for (const path of EXAM_PREP_LIMITED_PATHS) {
+      expressApp.use(path, rateLimitExamPrep);
+    }
+
+    // Swagger (24-15): mounts the `/api-docs` UI + `/api-docs.json` spec
+    // (swagger-ui-express) on the Express adapter before the error bridge. The
+    // spec is `src/shared/docs/openapi.yaml` (reconciled at 24-15 to the real
+    // Nest route set).
   }
 
-  // Swagger (24-15): mounts the `/api-docs` UI + `/api-docs.json` spec
-  // (swagger-ui-express) on the Express adapter before the error bridge. The
-  // spec is `src/shared/docs/openapi.yaml` (reconciled at 24-15 to the real
-  // Nest route set).
   expressApp.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
   expressApp.get("/api-docs.json", (_req, res) => {
     res.setHeader("Content-Type", "application/json");

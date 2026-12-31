@@ -11,4 +11,5 @@
 - **"Already broken"** is claimed only after a run on `main`; "CI will fail" names the job.
 - **Flaky or known** only after running that test file 10 times.
 - The shared UI package is in `apps/frontend/node_modules/@coji831/spine-react`; never search from `/`.
+- Start the app with `npm run smoke` or `npm run e2e:screens`; both stop what they start.
 - Put more than a one-line script in a file and run it; shell quoting breaks inline scripts.

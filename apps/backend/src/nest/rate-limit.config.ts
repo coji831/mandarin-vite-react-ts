@@ -25,10 +25,32 @@
  */
 
 import { rateLimit, ipKeyGenerator, type Options } from "express-rate-limit";
+import { JwtService } from "../shared/infrastructure/security/JwtService.js";
+import { attachAuthUser, resolveAccessToken } from "./guards/auth-guard.shared.js";
 import type { NextFunction, Request, Response } from "express";
 
 /** Configs are passed to `rateLimit()` which accepts `Partial<Options>`. */
 type LimiterConfig = Partial<Options>;
+
+const jwt = new JwtService();
+
+// ── who is asking ──────────────────────────────────────────────────────────
+
+/**
+ * The limiters run before the Nest guards, so they must read the token themselves: without this every
+ * signed-in reader was held to the guest limit. A missing or bad token stays a guest.
+ */
+export function identifyForRateLimit(req: Request, _res: Response, next: NextFunction): void {
+  const token = resolveAccessToken(req);
+  if (token) {
+    try {
+      attachAuthUser(req, jwt.verifyAccessToken(token));
+    } catch {
+      // Not a valid token: the guard refuses it later where a user is required.
+    }
+  }
+  next();
+}
 
 // ── words — [APPLIED] ──────────────────────────────────────────────────────
 
@@ -240,13 +262,7 @@ const readersGuestGetLimiter = rateLimit(READERS_GUEST_GET_LIMITER_CONFIG);
  * `configure-app.ts`; the GET-only method check keeps the audio POST
  * (`/passages/:id/audio`) un-limited, exactly like the previous surface.
  *
- * NOTE (same as the mnemonics dispatch): the shell mounts this before the Nest
- * guards run, so `req.userId` is not yet attached for authenticated requests
- * and the limiter keys by IP for everyone. This is a rate-limit KEY difference
- * only (max-per-bucket is the same); the 24-12 readers parity harness uses
- * unique `X-Forwarded-For` IPs per request so it never trips any limiter. The
- * 429 body (default express-rate-limit handler sending the `message` object
- * directly) is byte-identical to Express — no envelope.
+ * `identifyForRateLimit` runs first, so a signed-in reader gets the signed-in limit.
  */
 export function rateLimitReadersByAuth(req: Request, res: Response, next: NextFunction): void {
   if (req.method !== "GET") {
