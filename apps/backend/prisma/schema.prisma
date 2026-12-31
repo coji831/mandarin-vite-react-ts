@@ -47,6 +47,7 @@ model User {
   srsParams           UserSrsParams?
   hskGoal             HskGoal?
   examAttempts        ExamAttempt[]
+  quickTestSubmits    QuickTestSubmit[]
   nudgePreference     NudgePreference?
   sessionRun          SessionRun?
 
@@ -607,13 +608,14 @@ model Word {
   topic                String?
   content_hash         String? @db.Char(64) // delta-sync diff key
 
-  wordCharacters   WordCharacter[]
-  wordHskLevels    WordHskLevel[]
-  wordStudyContext WordStudyContext[]
-  wordLookupEvents WordLookupEvent[]
-  measureWordWords MeasureWordWord[]
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  wordCharacters     WordCharacter[]
+  wordHskLevels      WordHskLevel[]
+  wordStudyContext   WordStudyContext[]
+  wordLookupEvents   WordLookupEvent[]
+  quickTestQuestions QuickTestQuestion[]
+  measureWordWords   MeasureWordWord[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
   @@index([simplified])
   @@index([hskLevel])
@@ -1503,4 +1505,35 @@ model HskGoal {
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// QuickTestQuestion: the authored 10-question quick test (Epic 55 / Story 55-6, ADDITIVE). Inert reference data seeded
+// from content/seed/phase2/quick-test-questions.json. `correctOptionId` is graded on the server and is never sent to a
+// client. Each question tests one HSK 1 word; the answer key is the word's meaning.
+model QuickTestQuestion {
+  id              String   @id // "qt-01"
+  position        Int      @unique // 1..10, the order the learner sees
+  wordId          String
+  options         Json // [{ "id": "a", "meaning": "..." }, ...]
+  correctOptionId String
+  content_hash    String?  @db.Char(64) // delta-sync diff key
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+}
+
+// QuickTestSubmit: one signed-in quick test submit (Epic 55 / Story 55-6, ADDITIVE). `marks` lists the words the submit
+// marked known, each with `created` true when the submit created the SrsCardState row (undo deletes it) or false when
+// the row existed (undo decrements its correctCount). `undoneAt` is set when the submit is undone.
+model QuickTestSubmit {
+  id        String    @id @default(uuid())
+  userId    String
+  marks     Json // [{ "wordId": "w_00003", "created": true }, ...]
+  createdAt DateTime  @default(now())
+  undoneAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

@@ -56,7 +56,8 @@ describe("evaluateSeedCounts", () => {
     expect(result.lines.every((line) => line.includes("✅"))).toBe(true);
     expect(EXPECTED_TABLE_COUNTS.PinyinPhoneme).toBe(59);
     expect(EXPECTED_TABLE_COUNTS.ToneGateDrill).toBe(20);
-    expect(Object.keys(EXPECTED_TABLE_COUNTS)).toHaveLength(27);
+    expect(Object.keys(EXPECTED_TABLE_COUNTS)).toHaveLength(28);
+    expect(EXPECTED_TABLE_COUNTS.QuickTestQuestion).toBe(10);
     expect(EXPECTED_DATASET_COUNTS.hskCoverageFloor).toBe(500);
     expect(EXPECTED_DATASET_COUNTS.grammarHsk1To2).toBe(148);
     expect(EXPECTED_MANIFEST_ENTRIES["grammar-patterns.json"]).toBe(153);

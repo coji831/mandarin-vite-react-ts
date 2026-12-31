@@ -103,6 +103,10 @@
       "entries": 40,
       "sha256": "7a582760339737206f578bb6dae51f4b6d898ac09d0dd49085c187dbdab586d8"
     },
+    "quick-test-questions.json": {
+      "entries": 10,
+      "sha256": "4af760210d776b862dc8ca4171e76b7f53842d6930872968d9d54a05ce85f024"
+    },
     "radicals.json": {
       "entries": 20,
       "sha256": "ac0e6812b7ddb91ef8e6e4a5bf653cb7029248de3d91702b866b6e2325462f5e"

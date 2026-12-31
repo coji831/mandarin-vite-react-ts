@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-29
-covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quick-test, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
@@ -56,6 +56,7 @@ src/
 │   ├── pivot/                    ← Pivot module barrel: the neutral cross-module surface for pivot status (Epic 40, Story 40-5)
 │   ├── progress/                 ← Study activity: the one reader of what the learner studied (events, mock exams, reading), read by Today and the speaking guardrail (53-1)
 │   ├── progression/              ← Clean Architecture (learner progression)
+│   ├── quick-test/               ← Epic 55 quick test: GET /v1/quick-test/questions (public), POST submit and undo (signed-in), marks in SrsCardState (55-6)
 │   ├── quiz/                     ← Clean Architecture (strategies/, services/, repositories/)
 │   ├── radicals/                 ← Simple CRUD (radical data)
 │   ├── readers/                  ← Graded readers: passages, sessions, bookmarks, audio

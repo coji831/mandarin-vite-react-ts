@@ -1284,6 +1284,14 @@ export const toneGateDrillCfg: SyncTableConfig = {
   ],
 };
 
+/** Epic 55 / Story 55-6: the authored quick test. FK to Word, so it syncs after the Word step. */
+export const quickTestQuestionCfg: SyncTableConfig = {
+  label: "QuickTestQuestion",
+  prismaModel: "quickTestQuestion",
+  keySpec: singleKey("id"),
+  hashFields: ["position", "wordId", "options", "correctOptionId"],
+};
+
 export const toneRuleCfg: SyncTableConfig = {
   label: "ToneRule",
   prismaModel: "toneRule",

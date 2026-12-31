@@ -112,6 +112,9 @@ export const ROUTE_PATTERNS = {
   preferencesFocus: "/v1/preferences/focus",
   preferencesFirstRun: "/v1/preferences/first-run",
   hskGoal: "/v1/hsk/goal",
+  quickTestQuestions: "/v1/quick-test/questions",
+  quickTestSubmit: "/v1/quick-test/submit",
+  quickTestUndo: "/v1/quick-test/undo",
   sessionRun: "/v1/session/run",
 };
 

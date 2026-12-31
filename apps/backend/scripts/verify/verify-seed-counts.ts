@@ -83,6 +83,7 @@ export const EXPECTED_TABLE_COUNTS: Record<string, number> = {
   PinyinPhoneme: 59,
   TonePair: 6,
   ToneGateDrill: 20, // Epic 29 / Story 29.1 — 20 inert minimal-pair drills
+  QuickTestQuestion: 10, // Epic 55 / Story 55-6 — the authored 10-question quick test
   ToneRule: 3,
   PinyinSyllable: 2045,
   MeasureWord: 52,
@@ -123,6 +124,7 @@ export const EXPECTED_MANIFEST_ENTRIES: Record<string, number> = {
   "word-tags.json": 200,
   "grammar-patterns.json": 153,
   "tone-gate-drills.json": 20,
+  "quick-test-questions.json": 10,
 };
 
 /**
@@ -285,6 +287,7 @@ async function collectLiveCounts(): Promise<{
       PinyinPhoneme: await prisma.pinyinPhoneme.count(),
       TonePair: await prisma.tonePair.count(),
       ToneGateDrill: await prisma.toneGateDrill.count(),
+      QuickTestQuestion: await prisma.quickTestQuestion.count(),
       ToneRule: await prisma.toneRule.count(),
       PinyinSyllable: await prisma.pinyinSyllable.count(),
       MeasureWord: await prisma.measureWord.count(),
