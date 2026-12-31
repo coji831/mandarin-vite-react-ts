@@ -3,11 +3,9 @@
  * Styled to match app theme (#646cff primary color, dark mode)
  */
 
-import { useState, FormEvent } from "react";
-import { useAuth } from "../context/AuthContext";
 import { Alert, Input } from "@coji831/spine-react";
 import { Button } from "shared/components";
-import { authNotice } from "../utils/authErrors";
+import { useLoginForm } from "../hooks/useLoginForm";
 import "./AuthForm.css";
 
 type LoginFormProps = {
@@ -18,26 +16,9 @@ type LoginFormProps = {
 };
 
 export function LoginForm({ onSwitchToRegister, onClose, onSuccess }: LoginFormProps) {
-  const { login } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
-
-    try {
-      await login({ email, password });
-      onSuccess?.();
-    } catch (err) {
-      setError(authNotice(err, "Login failed"));
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { email, setEmail, password, setPassword, error, isLoading, handleSubmit } = useLoginForm({
+    onSuccess,
+  });
 
   return (
     <form className="flex flex-col gap-md min-w-0 w-full" onSubmit={handleSubmit}>
