@@ -9,3 +9,4 @@ export { LexicalHubRouter, HubSheet, HUB_SHEET_MODAL_QUERY } from "./components"
 export type { HubSheetProps } from "./components";
 export { entityHubRegistry } from "./entityHubRegistry";
 export type { EntityHubProps } from "./entityHubRegistry";
+export { useHubRetryAttempt } from "./hooks/useHubRetryAttempt";
