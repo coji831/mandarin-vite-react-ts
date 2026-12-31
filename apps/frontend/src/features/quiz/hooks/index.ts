@@ -4,3 +4,13 @@
  */
 
 export { useQuizEngine } from "./useQuizEngine";
+export { useAnswerInput } from "./useAnswerInput";
+export type { UseAnswerInputResult } from "./useAnswerInput";
+export { useAudioPlayer } from "./useAudioPlayer";
+export type { UseAudioPlayerOptions } from "./useAudioPlayer";
+export { useClozeQuestion } from "./useClozeQuestion";
+export { useDictationQuestion } from "./useDictationQuestion";
+export { useToneJudgmentQuestion } from "./useToneJudgmentQuestion";
+export { useSentenceBuilderQuestion } from "./useSentenceBuilderQuestion";
+export { useComprehensionQuestion } from "./useComprehensionQuestion";
+export { useIMEQuestionView } from "./useIMEQuestionView";

@@ -7,8 +7,8 @@
  *  - a typed question renders the prompt + labelled `Input` + Submit button.
  *
  * The graded state is the router-level `FeedbackView` (phase `FEEDBACK`); this
- * container never nests it. Typed correctness is server-graded — the store
- * replaces the optimistic verdict with the server's.
+ * container never nests it. State and the Enter/submit contract live in
+ * `useComprehensionQuestion`.
  *
  * Accessibility contract (mirrors the Epic 26 format views):
  *  - Enter submits, guarded against IME composition (`isComposingKey`);
@@ -17,39 +17,35 @@
  *  - the heading is the focus target on a question swap (`tabIndex={-1}`);
  *  - no local live region — `QuizSessionPage` owns the single `role="status"`.
  */
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Alert, Box, Empty, Input, Spinner } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import { test_quiz } from "shared/constants";
-import { useHanzi } from "shared/hooks";
-import { useQuizSessionStore } from "../../stores/quizSessionStore";
+import { useComprehensionQuestion } from "../../hooks/useComprehensionQuestion";
 import { MultipleChoiceView } from "../MultipleChoiceView";
-import { isComposingKey } from "./keyGuard";
 import "../Quiz.css";
 
 const VIEW_LABEL = "Comprehension question";
 
 export function ComprehensionQuestionView() {
   const navigate = useNavigate();
-  const questions = useQuizSessionStore((s) => s.questions);
-  const currentIndex = useQuizSessionStore((s) => s.currentIndex);
-  const submitAnswer = useQuizSessionStore((s) => s.submitAnswer);
-  const error = useQuizSessionStore((s) => s.error);
-  const question = questions[currentIndex];
-
-  const { text, answer: toGraded, lang } = useHanzi();
-
-  const [answer, setAnswer] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const fieldId = useId();
-
-  useEffect(() => {
-    setAnswer("");
-    setSubmitting(false);
-    headingRef.current?.focus();
-  }, [currentIndex, question?.id]);
+  const {
+    question,
+    text,
+    lang,
+    error,
+    answer,
+    setAnswer,
+    submitting,
+    isLocked,
+    canCommit,
+    prompt,
+    sentence,
+    commit,
+    handleKeyDown,
+    headingRef,
+    fieldId,
+  } = useComprehensionQuestion();
 
   if (!question) {
     return (
@@ -72,25 +68,6 @@ export function ComprehensionQuestionView() {
   if (question.answerMode !== "typed") {
     return <MultipleChoiceView />;
   }
-
-  const isLocked = submitting;
-  const canCommit = answer.trim().length > 0 && !isLocked;
-  const prompt = question.question ?? question.prompt ?? "Answer the comprehension question";
-  const sentence = question.sentence ?? question.chinese ?? "";
-
-  const commit = () => {
-    if (!canCommit) return;
-    setSubmitting(true);
-    const expected =
-      question.acceptedAnswers ?? (question.correctAnswer ? [question.correctAnswer] : []);
-    void submitAnswer(toGraded(answer.trim(), expected), 0).finally(() => setSubmitting(false));
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== "Enter" || isComposingKey(event)) return;
-    event.preventDefault();
-    commit();
-  };
 
   return (
     <Box
