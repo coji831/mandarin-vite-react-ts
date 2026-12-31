@@ -22,12 +22,13 @@ export type {
   HskGrammarViewProps,
 } from "./components";
 
-export { useGrammar, useGrammarDetail, useGrammarByLevel } from "./hooks";
+export { useGrammar, useGrammarDetail, useGrammarByLevel, useHskGrammarLevel } from "./hooks";
 export type {
   UseGrammarReturn,
   UseGrammarDetailReturn,
   UseGrammarByLevelResult,
   GrammarByLevelStatus,
+  UseHskGrammarLevelResult,
 } from "./hooks";
 
 export { grammarService } from "./services";

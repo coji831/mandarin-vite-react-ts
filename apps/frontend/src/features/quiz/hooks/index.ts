@@ -14,3 +14,5 @@ export { useToneJudgmentQuestion } from "./useToneJudgmentQuestion";
 export { useSentenceBuilderQuestion } from "./useSentenceBuilderQuestion";
 export { useComprehensionQuestion } from "./useComprehensionQuestion";
 export { useIMEQuestionView } from "./useIMEQuestionView";
+export { useQuizWindowExpiry } from "./useQuizWindowExpiry";
+export type { UseQuizWindowExpiryResult } from "./useQuizWindowExpiry";

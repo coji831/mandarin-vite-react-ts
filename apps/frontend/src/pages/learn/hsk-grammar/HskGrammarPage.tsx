@@ -6,23 +6,23 @@
  *   detail view the library grammar page uses. Composes PageShell -> PageHeader -> PageStack; the data comes from
  *   `useGrammarByLevel`.
  */
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import type { HskGoalLevel } from "@mandarin/shared-types";
 import { Button, PageHeader, PageShell, PageStack } from "shared/components";
 import { hsk_page } from "shared/constants";
 import { openHub } from "shared/hub-entry";
 import { useAuth } from "features/auth";
-import { DEFAULT_HSK_LEVEL, useHskGoal } from "features/hsk";
-import { HskGrammarView, useGrammarByLevel, type GrammarPatternData } from "features/grammar";
+import {
+  HskGrammarView,
+  useGrammarByLevel,
+  useHskGrammarLevel,
+  type GrammarPatternData,
+} from "features/grammar";
 
 export function HskGrammarPage() {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const signedIn = isAuthenticated && !authLoading;
-  const goal = useHskGoal(signedIn);
-  const [picked, setPicked] = useState<HskGoalLevel | null>(null);
-  const level: HskGoalLevel = picked ?? goal.level ?? DEFAULT_HSK_LEVEL;
+  const { level, pickLevel } = useHskGrammarLevel(signedIn);
   const grammar = useGrammarByLevel(level);
 
   const handlePatternClick = (pattern: GrammarPatternData) => {
@@ -44,7 +44,7 @@ export function HskGrammarPage() {
           level={level}
           status={grammar.status}
           patterns={grammar.patterns}
-          onLevelChange={setPicked}
+          onLevelChange={pickLevel}
           onRetry={grammar.retry}
           onPatternClick={handlePatternClick}
         />

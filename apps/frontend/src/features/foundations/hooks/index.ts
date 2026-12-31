@@ -22,3 +22,5 @@ export { usePinyinTonesPool } from "./usePinyinTonesPool";
 export type { UsePinyinTonesPoolResult } from "./usePinyinTonesPool";
 export { useTonesTab } from "./useTonesTab";
 export type { UseTonesTabResult } from "./useTonesTab";
+export { useStrokeCharacter, DEFAULT_STROKE_CHARACTER } from "./useStrokeCharacter";
+export type { UseStrokeCharacterResult } from "./useStrokeCharacter";

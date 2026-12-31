@@ -7,18 +7,17 @@
  * Composes: CharacterSearchBar, AnimationPanel, SuggestionPanel
  */
 
-import { useState } from "react";
-
 import {
   CharacterSearchBar,
   AnimationPanel,
   SuggestionPanel,
 } from "features/foundations/components";
+import { useStrokeCharacter } from "features/foundations";
 import { Box } from "@coji831/spine-react";
 import "./StrokeAnimationTab.css";
 
 export function StrokeAnimationTab() {
-  const [character, setCharacter] = useState<string>("水");
+  const { character, setCharacter } = useStrokeCharacter();
 
   return (
     <div className="stroke-anim-tab flex-col gap-xs mx-auto">

@@ -43,7 +43,8 @@ export { PhaseGateBadge } from "./components/results/PhaseGateBadge";
 export { IMEQuestionView } from "./components/ime-input/IMEQuestionView";
 
 // Hooks
-export { useQuizEngine } from "./hooks";
+export { useQuizEngine, useQuizWindowExpiry } from "./hooks";
+export type { UseQuizWindowExpiryResult } from "./hooks";
 export { useQuizCard, quizLabel } from "./hooks/useQuizCard";
 export type { QuizAssessment, PhaseTimelineEntry, PhaseTimelineState } from "./hooks/useQuizCard";
 

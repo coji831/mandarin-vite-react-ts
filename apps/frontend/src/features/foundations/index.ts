@@ -50,6 +50,8 @@ export {
 export type { BlueprintPosition } from "./hooks/useBlueprintPosition";
 export { isValidHanzi } from "./hooks/useCharacterSearch";
 export { useStrokeReferenceData } from "./hooks/useStrokeReferenceData";
+export { useStrokeCharacter } from "./hooks/useStrokeCharacter";
+export type { UseStrokeCharacterResult } from "./hooks/useStrokeCharacter";
 export { foundationsService } from "./services/foundationsService";
 export { getSandhiDrillQuestions } from "./services/sandhiDrillService";
 export type { DrillQuestion } from "./services/sandhiDrillService";
