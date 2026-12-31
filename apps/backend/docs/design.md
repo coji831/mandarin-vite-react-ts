@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-29
-covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quick-test, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quick-test, quiz, radicals, readers, release-flags, retrieval, review, session-run, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
@@ -63,6 +63,7 @@ src/
 │   ├── release-flags/            ← FeatureFlag store and API/router evaluation; PUT /v1/admin/flags/:flagKey audited (48-4)
 │   ├── retrieval/                ← Retriever seam, its types and the v1 deterministic implementation (Epic 42, Story 42-1); service code only, no Nest module
 │   ├── review/                   ← Clean Architecture (SRS review)
+│   ├── session-run/              ← The learner's saved daily run: GET, PUT and DELETE /v1/session/run, one SessionRun row per learner (55)
 │   ├── speaking-guardrail/       ← Speaking guardrail: weekly speaking target + study budget, GET /v1/speaking/status, POST /v1/speaking/log, GET/PUT /v1/speaking/target, nudge evaluation + speaking activity events (37)
 │   ├── speech-scoring/           ← Scoring seam + fixture scorer (M1), idempotent ToneGateAttempt store, guest attempt budget, POST /v1/speaking/attempts (31-2..31-5)
 │   ├── study/                    ← Standard HSK study queue: guarded GET /v1/study/queue, band allocator + AC5 rebalancer, candidate pools (recognition reachability, writing subset, grammar order), PS-02 suppression, confusable interleaving, chunk frames (35-5..35-7)
