@@ -4,16 +4,16 @@
  * field bounded 120..1200 and a primary "Save target" button. Out-of-range input
  * shows an inline field error and makes no request. A failed save keeps the typed
  * value and shows `role="alert"` with a Retry. Guests see the read-only default
- * and a sign-in hint; they never reach the service.
+ * and a sign-in hint; they never reach the service. Draft and outcome state live in
+ * `useSpeakingTargetSetting`.
  */
-import { useState, type FormEvent } from "react";
 import { Box, Input } from "@coji831/spine-react";
 import {
   SPEAKING_TARGET_FLOOR_MINUTES,
   SPEAKING_TARGET_MAX_MINUTES,
 } from "@mandarin/shared-constants";
 import { Button, GuestUpsell } from "shared/components";
-import { useSaveSpeakingTarget } from "../hooks/useSaveSpeakingTarget";
+import { useSpeakingTargetSetting } from "../hooks/useSpeakingTargetSetting";
 
 export interface SpeakingTargetSettingProps {
   isGuest: boolean;
@@ -38,34 +38,8 @@ export function SpeakingTargetSetting({
   targetMinutes,
   disabled = false,
 }: SpeakingTargetSettingProps) {
-  const { save, isSaving } = useSaveSpeakingTarget();
-  const [draft, setDraft] = useState<string | null>(null);
-  const [fieldError, setFieldError] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<"saved" | "failed" | null>(null);
-
-  const shown = disabled ? "" : (draft ?? String(targetMinutes ?? SPEAKING_TARGET_FLOOR_MINUTES));
-
-  const submit = async () => {
-    if (disabled) return;
-    setOutcome(null);
-    const result = await save(shown);
-    if (result.status === "invalid") {
-      setFieldError(result.error);
-      return;
-    }
-    setFieldError(null);
-    if (result.status === "saved") {
-      setDraft(String(result.minutes));
-      setOutcome("saved");
-    } else {
-      setOutcome("failed");
-    }
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    void submit();
-  };
+  const { shown, fieldError, outcome, isSaving, handleChange, submit, handleSubmit } =
+    useSpeakingTargetSetting({ targetMinutes, disabled });
 
   if (isGuest) {
     return (
@@ -100,10 +74,7 @@ export function SpeakingTargetSetting({
           step={1}
           value={shown}
           disabled={disabled}
-          onChange={(e) => {
-            setDraft(e.target.value);
-            setOutcome(null);
-          }}
+          onChange={(e) => handleChange(e.target.value)}
           aria-invalid={fieldError ? true : undefined}
           aria-describedby={fieldError ? "speaking-target-error" : undefined}
         />

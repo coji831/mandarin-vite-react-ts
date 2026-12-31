@@ -7,14 +7,11 @@
  *
  * The log contract carries no note and no session subtype (the server accepts
  * only `prompt` and `external`), so the form is a minutes field and a button.
+ * Field, validation and outcome state live in `useExternalLogForm`.
  */
-import { useState, type FormEvent } from "react";
 import { Box, Input } from "@coji831/spine-react";
-import { SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
 import { Button } from "shared/components";
-import { useLogSpeaking } from "../hooks/useLogSpeaking";
-import type { LogSpeakingOutcome, SpeakingSessionType } from "../types";
-import { validateExternalMinutes } from "../utils/promptTimer";
+import { useExternalLogForm } from "../hooks/useExternalLogForm";
 
 export interface ExternalLogFormProps {
   isGuest: boolean;
@@ -33,27 +30,8 @@ export const EXTERNAL_LOG_QUEUED =
   "Could not save right now. Your minutes are kept and will be sent when you are back online.";
 
 export function ExternalLogForm({ isGuest, userId }: ExternalLogFormProps) {
-  const { log, isSubmitting } = useLogSpeaking({ isGuest, userId });
-  const [value, setValue] = useState("");
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<LogSpeakingOutcome | null>(null);
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setOutcome(null);
-    const result = validateExternalMinutes(value);
-    if (!result.ok) {
-      setValidationError(result.error);
-      return;
-    }
-    setValidationError(null);
-    const next = await log({
-      sessionType: SPEAKING_SESSION_TYPES.EXTERNAL as SpeakingSessionType,
-      durationMinutes: result.minutes,
-    });
-    setOutcome(next);
-    if (next !== "queued" && next !== "failed") setValue("");
-  };
+  const { value, setValue, validationError, outcome, isSubmitting, handleSubmit } =
+    useExternalLogForm({ isGuest, userId });
 
   return (
     <Box variant="card" className="flex flex-col gap-sm speaking-prompt__section">
