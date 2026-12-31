@@ -47,6 +47,7 @@ import {
   test_mock,
   test_mock_question,
   test_results,
+  test_results_sitting,
   write_page,
 } from "shared/constants";
 import { LearnLayout } from "../shared/layouts/LearnLayout";
@@ -124,5 +125,7 @@ export const learnRoutes = (
     <Route path={test_mock} element={<ExamMockIntroPage />} />
     <Route path={test_mock_question} element={<ExamMockQuestionPage />} />
     <Route path={test_results} element={<ExamResultsPage />} />
+    {/* A past mock as a whole (Epic 55 / Story 55-13): the same results view, read from the stored sitting. */}
+    <Route path={test_results_sitting} element={<ExamResultsPage />} />
   </Route>
 );

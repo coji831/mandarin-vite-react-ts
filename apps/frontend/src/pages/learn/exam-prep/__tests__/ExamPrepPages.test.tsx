@@ -5,20 +5,18 @@
  * on render.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { HISTORY, MOCK, PREDICTION, SCORE } from "features/exam-prep/__fixtures__/examFixtures";
+import { MOCK, SCORE, SITTING } from "features/exam-prep/__fixtures__/examFixtures";
 
 const startMock = vi.fn();
-const fetchAttempts = vi.fn();
-const fetchPrediction = vi.fn();
+const fetchSitting = vi.fn();
 let authed = true;
 
 vi.mock("features/exam-prep/services", () => ({
   startMock: (...a: unknown[]) => startMock(...a),
   submitMock: vi.fn(),
-  fetchAttempts: () => fetchAttempts(),
-  fetchPrediction: (...a: unknown[]) => fetchPrediction(...a),
+  fetchSitting: (...a: unknown[]) => fetchSitting(...a),
   isNotFound: (e: unknown) => (e as { status?: number })?.status === 404,
 }));
 vi.mock("features/auth", () => ({
@@ -47,6 +45,8 @@ function renderAt(path: string) {
         <Route path="/test/mock" element={<ExamMockIntroPage />} />
         <Route path="/test/mock/question" element={<ExamMockQuestionPage />} />
         <Route path="/test/results" element={<ExamResultsPage />} />
+        <Route path="/test/results/:sittingId" element={<ExamResultsPage />} />
+        <Route path="/session" element={<p>Session page</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -54,8 +54,7 @@ function renderAt(path: string) {
 
 beforeEach(() => {
   startMock.mockReset();
-  fetchAttempts.mockReset().mockResolvedValue(HISTORY);
-  fetchPrediction.mockReset().mockResolvedValue(PREDICTION);
+  fetchSitting.mockReset().mockResolvedValue(SITTING);
   authed = true;
   useExamSessionStore.setState({ guestAttempts: [] });
   useExamSessionStore.getState().reset();
@@ -104,26 +103,34 @@ describe("ExamMockQuestionPage", () => {
 });
 
 describe("ExamResultsPage", () => {
-  it("without a score, shows an empty state", () => {
+  it("without a score or a sitting, shows an empty state with a link to the mock", () => {
     renderAt("/test/results");
     expect(screen.getByText("No results yet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Take a mock" }));
+    expect(screen.getByRole("heading", { level: 1, name: "HSK 1 mock" })).toBeTruthy();
   });
 
-  it("a user sees score, prediction and history, and one primary button", async () => {
+  it("a user sees the session score with one primary button, Study the misses", () => {
     useExamSessionStore.setState({ score: SCORE });
     const { container } = renderAt("/test/results");
-    expect(screen.getByRole("heading", { level: 1, name: "Exam results" })).toBeTruthy();
-    await waitFor(() => expect(screen.getByRole("table")).toBeTruthy());
+    expect(screen.getByRole("heading", { level: 1, name: "Mock results" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "1 of 2" })).toBeTruthy();
     expect(container.querySelectorAll(".sp-btn-primary")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Study the misses" }));
+    expect(screen.getByText("Session page")).toBeTruthy();
   });
 
-  it("a guest sees the session score, a sign-in prompt and no history", async () => {
+  it("a signed-in learner opens a past sitting by its id", async () => {
+    renderAt("/test/results/s-1");
+    expect(await screen.findByRole("heading", { level: 2, name: "32 of 40" })).toBeTruthy();
+    expect(fetchSitting).toHaveBeenCalledWith("s-1");
+    expect(screen.getByText("Listening 14 of 20 · Reading 18 of 20")).toBeTruthy();
+  });
+
+  it("a guest gets the empty state and no past sitting is requested", () => {
     authed = false;
-    useExamSessionStore.setState({ score: SCORE });
-    renderAt("/test/results");
-    expect(screen.getByText("Sign in to save your scores")).toBeTruthy();
-    await waitFor(() => expect(fetchPrediction).toHaveBeenCalled());
-    expect(fetchAttempts).not.toHaveBeenCalled();
-    expect(screen.queryByRole("table")).toBeNull();
+    renderAt("/test/results/s-1");
+    expect(screen.getByText("No results yet")).toBeTruthy();
+    expect(fetchSitting).not.toHaveBeenCalled();
   });
 });

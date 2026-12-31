@@ -6,10 +6,11 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
-import { MOCK, SCORE, HISTORY, PREDICTION } from "../../__fixtures__/examFixtures";
+import { MOCK, SCORE, HISTORY, PREDICTION, SITTING } from "../../__fixtures__/examFixtures";
 import {
   fetchAttempts,
   fetchPrediction,
+  fetchSitting,
   fetchSummary,
   isNotFound,
   startMock,
@@ -51,6 +52,12 @@ describe("examPrepService", () => {
     get.mockResolvedValue({ data: { data: HISTORY } });
     expect(await fetchAttempts()).toEqual(HISTORY);
     expect(get).toHaveBeenCalledWith(ROUTE_PATTERNS.examPrepAttempts);
+  });
+
+  it("fetchSitting gets one sitting by id, with the id filled into the route", async () => {
+    get.mockResolvedValue({ data: { data: SITTING } });
+    expect(await fetchSitting("s-1")).toEqual(SITTING);
+    expect(get).toHaveBeenCalledWith("/v1/exam-prep/attempts/s-1");
   });
 
   it("fetchPrediction sends guest attempts only when given", async () => {

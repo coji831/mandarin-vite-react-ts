@@ -14,6 +14,7 @@ export {
   test_mock,
   test_mock_question,
   test_results,
+  test_results_sitting,
   read_page,
   read_typing,
   speak_page,

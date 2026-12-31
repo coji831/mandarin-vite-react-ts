@@ -1,75 +1,69 @@
 /**
  * @file features/exam-prep/components/ExamResultsView.tsx
- * @description Presentational results body (Epic 46 / Story 46-7; `reports` archetype). Headline Progress plus a Badge
- * with a text band label; a per-part prediction list; a spine DataTable of the learner's history. A guest sees the
- * session score and an info Alert with a sign-in action, and no history block. Props only.
+ * @description Presentational results body (Epic 46 / Story 46-7; Epic 55 / Story 55-13; `reports` archetype). Shows
+ * the whole mock's score, the pass line at the shared pass mark, both parts side by side as text, and the misses
+ * grouped by topic ("Unsorted" for untagged items). A perfect score has no misses block. Loading, error and the
+ * guest or unsaved notices are drawn here. Props only.
  *
- * The band is a word ("Pass range" / "Not yet"), never colour alone (WCAG 1.4.1).
+ * The band is a word ("Passed" / "Not passed"), never colour alone (WCAG 1.4.1).
  */
-import { Alert, Badge, Box, DataTable, Progress, Skeleton, Stack } from "@coji831/spine-react";
-import type { DataTableColumn } from "@coji831/spine-react";
+import { Alert, Badge, Box, Button, Progress, Skeleton, Stack } from "@coji831/spine-react";
 import {
   EXAM_ERROR_MESSAGE,
   EXAM_OFFLINE_MESSAGE,
   EXAM_PART_LABEL,
   EXAM_PASS_PERCENT,
 } from "../constants";
-import { BAND_LABEL, bandFor } from "./examLogic";
-import type {
-  ExamAttempt,
-  ExamLoadStatus,
-  MockScore,
-  PartPrediction,
-  ScorePrediction,
-} from "../types";
+import { missesByTopic } from "./examLogic";
+import type { ExamLoadStatus, MockResultsData } from "../types";
 
 export interface ExamResultsViewProps {
-  score: MockScore;
+  /** The results to draw; `null` while loading, on error, or when there is nothing to show. */
+  results: MockResultsData | null;
+  status: ExamLoadStatus;
   isGuest: boolean;
   offline: boolean;
-  history: ExamAttempt[];
-  historyStatus: ExamLoadStatus;
-  prediction: ScorePrediction | null;
-  predictionStatus: ExamLoadStatus;
   onRetry: () => void;
+  onStudy: () => void;
+  onBackToHsk: () => void;
   onSignIn: () => void;
 }
 
-function predictionText(entry: PartPrediction): string {
-  if (entry.status === "none") return `${EXAM_PART_LABEL[entry.part]}: no mock taken yet`;
-  return `${EXAM_PART_LABEL[entry.part]}: ${BAND_LABEL[entry.band]}, predicted ${entry.predictedScore} out of 100`;
+function passText(passed: boolean | null): string {
+  if (passed === null) return "This part-only attempt has no pass mark.";
+  return `Pass mark ${EXAM_PASS_PERCENT}%: ${passed ? "this passes" : "not yet"}.`;
 }
 
-const HISTORY_COLUMNS: DataTableColumn<ExamAttempt>[] = [
-  {
-    id: "completedAt",
-    header: "Date",
-    cell: (row) => new Date(row.completedAt).toLocaleDateString(undefined, { dateStyle: "medium" }),
-  },
-  { id: "part", header: "Part", cell: (row) => EXAM_PART_LABEL[row.part] },
-  { id: "level", header: "Level", cell: (row) => `HSK ${row.level}` },
-  { id: "score", header: "Score", align: "end", cell: (row) => `${row.score} of ${row.total}` },
-  { id: "band", header: "Band", cell: (row) => BAND_LABEL[bandFor(row.scaledScore)] },
-];
+function partsText(results: MockResultsData): string {
+  return results.parts
+    .map((part) => `${EXAM_PART_LABEL[part.part]} ${part.correct} of ${part.total}`)
+    .join(" · ");
+}
 
 export function ExamResultsView({
-  score,
+  results,
+  status,
   isGuest,
   offline,
-  history,
-  historyStatus,
-  prediction,
-  predictionStatus,
   onRetry,
+  onStudy,
+  onBackToHsk,
   onSignIn,
 }: ExamResultsViewProps) {
-  const band = bandFor(score.scaledScore);
-  const summary = `${score.correct} of ${score.total} correct, ${score.unanswered} unanswered`;
+  const groups = results ? missesByTopic(results.misses) : [];
 
   return (
     <Stack gap="md">
       {offline ? <Alert tone="warn" title={EXAM_OFFLINE_MESSAGE} /> : null}
-      {isGuest ? (
+      {status === "loading" && !offline ? <Skeleton variant="line" count={3} hidden /> : null}
+      {status === "error" ? (
+        <Alert
+          tone="error"
+          title={EXAM_ERROR_MESSAGE}
+          action={{ label: "Try again", onClick: onRetry }}
+        />
+      ) : null}
+      {results && isGuest ? (
         <Alert
           tone="info"
           title="Sign in to save your scores"
@@ -77,74 +71,66 @@ export function ExamResultsView({
         >
           This score is kept for this session only.
         </Alert>
-      ) : score.persistence.saved ? null : (
+      ) : null}
+      {results && !isGuest && !results.saved ? (
         <Alert tone="warn" title="This attempt was not saved">
           Your score is shown here, but it is not in your history yet.
         </Alert>
-      )}
+      ) : null}
 
-      <Box as="section" variant="card" padding="md" radius="lg" aria-label="Your score">
-        <Stack gap="md">
-          <Stack direction="row" gap="sm" align="center" wrap>
-            <h2 className="m-0">Mock score</h2>
-            <Badge variant="surface">{BAND_LABEL[band]}</Badge>
-          </Stack>
-          <Progress
-            value={score.scaledScore}
-            threshold={EXAM_PASS_PERCENT}
-            aria-label="Mock score"
-            label={`${score.scaledScore} out of 100, ${summary}`}
-          />
-          <p className="m-0">
-            {score.scaledScore} out of 100. {summary}.
-          </p>
-        </Stack>
-      </Box>
-
-      <Box as="section" variant="card" padding="md" radius="lg" aria-label="Score prediction">
-        <Stack gap="sm">
-          <h2 className="m-0">Prediction</h2>
-          {predictionStatus === "loading" && !offline ? (
-            <Skeleton variant="line" count={2} hidden />
-          ) : null}
-          {predictionStatus === "error" ? (
-            <Alert
-              tone="error"
-              title={EXAM_ERROR_MESSAGE}
-              action={{ label: "Try again", onClick: onRetry }}
-            />
-          ) : null}
-          {predictionStatus === "ready" && prediction ? (
-            <Stack as="ul" gap="xs">
-              {prediction.parts.map((entry) => (
-                <li key={entry.part}>{predictionText(entry)}</li>
-              ))}
+      {results ? (
+        <Box as="section" variant="card" padding="md" radius="lg" aria-label="Your score">
+          <Stack gap="md">
+            <Stack direction="row" gap="sm" align="center" wrap>
+              <h2 className="m-0">{`${results.correct} of ${results.total}`}</h2>
+              {results.passed === null ? null : (
+                <Badge variant="surface">{results.passed ? "Passed" : "Not passed"}</Badge>
+              )}
             </Stack>
-          ) : null}
-        </Stack>
-      </Box>
-
-      {isGuest ? null : (
-        <Box as="section" variant="card" padding="md" radius="lg" aria-label="Your history">
-          <Stack gap="sm">
-            <h2 className="m-0">History</h2>
-            <DataTable
-              caption="Your mock exam history"
-              columns={HISTORY_COLUMNS}
-              rows={history}
-              getRowId={(row) => row.id}
-              isLoading={historyStatus === "loading" && !offline}
-              error={
-                historyStatus === "error" ? { message: EXAM_ERROR_MESSAGE, onRetry } : undefined
-              }
-              empty={{
-                title: "No mocks yet",
-                description: "Your finished mocks will be listed here.",
-              }}
+            <Progress
+              value={results.scaledScore}
+              threshold={EXAM_PASS_PERCENT}
+              aria-label="Mock score"
+              label={`${results.scaledScore} out of 100`}
             />
+            <p className="m-0">{passText(results.passed)}</p>
+            <p className="m-0">{partsText(results)}</p>
           </Stack>
         </Box>
-      )}
+      ) : null}
+
+      {results && results.missesRecorded && results.misses.length > 0 ? (
+        <Box as="section" variant="card" padding="md" radius="lg" aria-label="Misses by topic">
+          <Stack gap="sm">
+            <h2 className="m-0">Misses by topic</h2>
+            <Stack as="ul" gap="xs">
+              {groups.map((group) => (
+                <li key={group.label}>{`${group.label} (${group.count})`}</li>
+              ))}
+            </Stack>
+            <Stack direction="row">
+              <Button variant="primary" onClick={onStudy}>
+                Study the misses
+              </Button>
+            </Stack>
+          </Stack>
+        </Box>
+      ) : null}
+
+      {results && !results.missesRecorded ? (
+        <p className="m-0">Misses were not recorded for this attempt.</p>
+      ) : null}
+
+      {results ? (
+        <Stack direction="row" gap="sm" wrap>
+          <Button variant="ghost" onClick={onBackToHsk}>
+            Skip words I got right
+          </Button>
+          <Button variant="ghost" onClick={onBackToHsk}>
+            Back to HSK
+          </Button>
+        </Stack>
+      ) : null}
     </Stack>
   );
 }

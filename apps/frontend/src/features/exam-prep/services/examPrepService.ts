@@ -10,6 +10,7 @@ import { apiClient } from "shared/api";
 import type {
   ExamAnswer,
   ExamAttempt,
+  ExamSittingView,
   ExamSummary,
   GuestAttempt,
   MockExam,
@@ -47,6 +48,13 @@ export async function submitMock(ref: MockRef, answers: ExamAnswer[]): Promise<M
 
 export async function fetchAttempts(): Promise<ExamAttempt[]> {
   const response = await apiClient.get<Envelope<ExamAttempt[]>>(ROUTE_PATTERNS.examPrepAttempts);
+  return response.data.data;
+}
+
+/** One past exam as a whole mock, with its misses. The route's `:sittingId` is filled from the id. */
+export async function fetchSitting(sittingId: string): Promise<ExamSittingView> {
+  const url = ROUTE_PATTERNS.examPrepAttempt.replace(":sittingId", encodeURIComponent(sittingId));
+  const response = await apiClient.get<Envelope<ExamSittingView>>(url);
   return response.data.data;
 }
 

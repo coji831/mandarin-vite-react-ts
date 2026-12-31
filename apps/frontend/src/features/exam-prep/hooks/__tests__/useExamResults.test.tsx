@@ -1,84 +1,78 @@
 /**
- * useExamResults.test.tsx — Epic 46 / Story 46-7. A user loads history and prediction; a guest loads only the
- * prediction (sent the session attempts) and never calls history; offline sends nothing; an error retries.
+ * useExamResults.test.tsx — Epic 46 / Story 46-7; Epic 55 / Story 55-13. The session score is read with no request; a
+ * signed-in learner's past sitting loads through the service; a guest never calls the sitting route; offline sends
+ * nothing; an error reloads on retry.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { HISTORY, PREDICTION, SCORE } from "../../__fixtures__/examFixtures";
+import { SCORE, SITTING } from "../../__fixtures__/examFixtures";
 import { useExamSessionStore } from "../../stores";
 import { useExamResults } from "../useExamResults";
 
-const fetchAttempts = vi.fn();
-const fetchPrediction = vi.fn();
+const fetchSitting = vi.fn();
 let online = true;
 let authed = true;
 
 vi.mock("../../services", () => ({
-  fetchAttempts: () => fetchAttempts(),
-  fetchPrediction: (...a: unknown[]) => fetchPrediction(...a),
+  fetchSitting: (...a: unknown[]) => fetchSitting(...a),
 }));
 vi.mock("features/auth", () => ({ useAuth: () => ({ isAuthenticated: authed }) }));
 vi.mock("features/audio-first", () => ({ useOnlineStatus: () => online }));
 
 beforeEach(() => {
-  fetchAttempts.mockReset();
-  fetchPrediction.mockReset();
+  fetchSitting.mockReset();
   online = true;
   authed = true;
-  useExamSessionStore.setState({ guestAttempts: [] });
   useExamSessionStore.getState().reset();
   useExamSessionStore.setState({ score: SCORE });
 });
 
 describe("useExamResults", () => {
-  it("a user loads history and prediction", async () => {
-    fetchAttempts.mockResolvedValue(HISTORY);
-    fetchPrediction.mockResolvedValue(PREDICTION);
+  it("reads the session score with no request, mapped to results", () => {
     const { result } = renderHook(() => useExamResults());
-    await waitFor(() => expect(result.current.historyStatus).toBe("ready"));
-    expect(result.current.history).toEqual(HISTORY);
-    expect(result.current.predictionStatus).toBe("ready");
-    expect(result.current.isGuest).toBe(false);
-    expect(fetchPrediction).toHaveBeenCalledWith(1, undefined);
+    expect(result.current.status).toBe("ready");
+    expect(result.current.results?.correct).toBe(1);
+    expect(result.current.results?.misses).toHaveLength(1);
+    expect(fetchSitting).not.toHaveBeenCalled();
   });
 
-  it("a guest loads only the prediction, sent the session attempts", async () => {
+  it("a signed-in learner loads a past sitting by its id", async () => {
+    fetchSitting.mockResolvedValue(SITTING);
+    const { result } = renderHook(() => useExamResults("s-1"));
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(fetchSitting).toHaveBeenCalledWith("s-1");
+    expect(result.current.results?.correct).toBe(32);
+    expect(result.current.results?.passed).toBe(true);
+  });
+
+  it("a guest never calls the sitting route and sees no results", () => {
     authed = false;
-    useExamSessionStore.setState({
-      guestAttempts: [{ part: "reading", score: 1, total: 2, completedAt: "2026-12-22T00:00:00Z" }],
-    });
-    fetchPrediction.mockResolvedValue(PREDICTION);
-    const { result } = renderHook(() => useExamResults());
-    await waitFor(() => expect(result.current.predictionStatus).toBe("ready"));
-    expect(fetchAttempts).not.toHaveBeenCalled();
-    expect(fetchPrediction).toHaveBeenCalledWith(1, [
-      { part: "reading", score: 1, total: 2, completedAt: "2026-12-22T00:00:00Z" },
-    ]);
+    const { result } = renderHook(() => useExamResults("s-1"));
+    expect(fetchSitting).not.toHaveBeenCalled();
+    expect(result.current.results).toBeNull();
+    expect(result.current.status).toBe("ready");
     expect(result.current.isGuest).toBe(true);
   });
 
-  it("offline sends nothing", () => {
+  it("offline sends no request for a past sitting", () => {
     online = false;
-    const { result } = renderHook(() => useExamResults());
+    const { result } = renderHook(() => useExamResults("s-1"));
     expect(result.current.offline).toBe(true);
-    expect(fetchAttempts).not.toHaveBeenCalled();
-    expect(fetchPrediction).not.toHaveBeenCalled();
+    expect(fetchSitting).not.toHaveBeenCalled();
   });
 
-  it("an error is reported and retry reloads", async () => {
-    fetchAttempts.mockRejectedValueOnce(new Error("x")).mockResolvedValueOnce(HISTORY);
-    fetchPrediction.mockRejectedValueOnce(new Error("x")).mockResolvedValueOnce(PREDICTION);
-    const { result } = renderHook(() => useExamResults());
-    await waitFor(() => expect(result.current.historyStatus).toBe("error"));
-    expect(result.current.predictionStatus).toBe("error");
+  it("an error is reported and retry reloads the sitting", async () => {
+    fetchSitting.mockRejectedValueOnce(new Error("x")).mockResolvedValueOnce(SITTING);
+    const { result } = renderHook(() => useExamResults("s-1"));
+    await waitFor(() => expect(result.current.status).toBe("error"));
     act(() => result.current.retry());
-    await waitFor(() => expect(result.current.historyStatus).toBe("ready"));
-    expect(result.current.predictionStatus).toBe("ready");
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(result.current.results?.correct).toBe(32);
   });
 
-  it("has no score without a finished mock", () => {
+  it("has no results without a finished mock or a sitting id", () => {
     useExamSessionStore.getState().reset();
     const { result } = renderHook(() => useExamResults());
-    expect(result.current.score).toBeNull();
+    expect(result.current.results).toBeNull();
   });
 });

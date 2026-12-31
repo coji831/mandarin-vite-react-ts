@@ -1,85 +1,72 @@
 /**
  * @file features/exam-prep/hooks/useExamResults.ts
- * @description Results state (Epic 46 / Story 46-7). The scored result comes from the session store.
- *   - Signed-in learner: loads the attempt history (`GET attempts`) and the prediction (`POST predictions`, server
- *     reads the stored attempts).
- *   - Guest: no history call. The prediction is sent the session-local attempts; the score is session-only and the
- *     page shows a sign-in prompt.
- *   - Offline: no request is sent and `offline` is true; the session score still shows.
- * `retry` reloads both blocks after an error.
+ * @description Results state (Epic 46 / Story 46-7; past sitting Epic 55 / Story 55-13). One hook feeds the results
+ * view, from one of two sources:
+ *   - No sitting id: the mock just scored in the session (the session store). Misses come from the scored items.
+ *   - A sitting id: a past exam read as a whole mock (`GET attempts/:sittingId`). Signed-in learners only.
+ * A guest never calls the sitting route; with no sitting id and no score the results are `null` (the empty state).
+ * Offline sends no request and `offline` is true. `retry` reloads a past sitting after an error.
  */
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "features/auth";
 import { useOnlineStatus } from "features/audio-first";
-import { fetchAttempts, fetchPrediction } from "../services";
+import { resultsFromScore, resultsFromSitting } from "../components/examLogic";
+import { fetchSitting } from "../services";
 import { useExamSessionStore } from "../stores";
-import type { ExamAttempt, ExamLoadStatus, MockScore, ScorePrediction } from "../types";
+import type { ExamLoadStatus, MockResultsData } from "../types";
 
 export interface UseExamResultsResult {
-  score: MockScore | null;
+  results: MockResultsData | null;
+  status: ExamLoadStatus;
   isGuest: boolean;
   offline: boolean;
-  history: ExamAttempt[];
-  historyStatus: ExamLoadStatus;
-  prediction: ScorePrediction | null;
-  predictionStatus: ExamLoadStatus;
   retry: () => void;
 }
 
-export function useExamResults(): UseExamResultsResult {
+export function useExamResults(sittingId?: string): UseExamResultsResult {
   const { isAuthenticated } = useAuth();
   const online = useOnlineStatus();
   const score = useExamSessionStore((s) => s.score);
-  const guestAttempts = useExamSessionStore((s) => s.guestAttempts);
-  const [history, setHistory] = useState<ExamAttempt[]>([]);
-  const [historyStatus, setHistoryStatus] = useState<ExamLoadStatus>("loading");
-  const [prediction, setPrediction] = useState<ScorePrediction | null>(null);
-  const [predictionStatus, setPredictionStatus] = useState<ExamLoadStatus>("loading");
+  const [sitting, setSitting] = useState<MockResultsData | null>(null);
+  const [status, setStatus] = useState<ExamLoadStatus>("loading");
   const [attempt, setAttempt] = useState(0);
 
-  const level = score?.level ?? null;
-  const hasScore = score !== null;
+  const loadsSitting = sittingId !== undefined && isAuthenticated;
 
   useEffect(() => {
-    if (!hasScore || level === null || !online) return;
+    if (!loadsSitting || sittingId === undefined || !online) return;
     let cancelled = false;
-    setPredictionStatus("loading");
-    fetchPrediction(level, isAuthenticated ? undefined : guestAttempts)
+    setStatus("loading");
+    fetchSitting(sittingId)
       .then((data) => {
         if (cancelled) return;
-        setPrediction(data);
-        setPredictionStatus("ready");
+        setSitting(resultsFromSitting(data));
+        setStatus("ready");
       })
       .catch(() => {
-        if (!cancelled) setPredictionStatus("error");
+        if (!cancelled) setStatus("error");
       });
-    if (isAuthenticated) {
-      setHistoryStatus("loading");
-      fetchAttempts()
-        .then((rows) => {
-          if (cancelled) return;
-          setHistory(rows);
-          setHistoryStatus("ready");
-        })
-        .catch(() => {
-          if (!cancelled) setHistoryStatus("error");
-        });
-    }
     return () => {
       cancelled = true;
     };
-  }, [hasScore, level, online, isAuthenticated, guestAttempts, attempt]);
+  }, [loadsSitting, sittingId, online, attempt]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
+  if (sittingId !== undefined) {
+    return {
+      results: loadsSitting ? sitting : null,
+      status: loadsSitting ? status : "ready",
+      isGuest: !isAuthenticated,
+      offline: !online,
+      retry,
+    };
+  }
   return {
-    score,
+    results: score ? resultsFromScore(score) : null,
+    status: "ready",
     isGuest: !isAuthenticated,
     offline: !online,
-    history,
-    historyStatus,
-    prediction,
-    predictionStatus,
     retry,
   };
 }

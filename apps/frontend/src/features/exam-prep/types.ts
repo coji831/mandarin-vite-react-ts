@@ -39,6 +39,8 @@ export interface ExamAnswer {
 export interface MockItemResult {
   itemId: string;
   part: ExamPart;
+  /** The authored topic; `null` for an untagged item, shown as "Unsorted". */
+  topic: string | null;
   correct: boolean;
   selectedOptionId: string | null;
   correctOptionId: string;
@@ -68,6 +70,55 @@ export interface MockScore {
   parts: MockPartScore[];
   results: MockItemResult[];
   persistence: ExamPersistence;
+}
+
+/** One miss on a stored sitting: the item, its topic (null = "Unsorted"), and both answers. */
+export interface ExamMiss {
+  itemId: string;
+  topic: string | null;
+  selectedOptionId: string | null;
+  correctOptionId: string;
+}
+
+/** One part of a stored sitting. `misses` is null on a row written before misses were recorded. */
+export interface ExamSittingPartView {
+  part: ExamPart;
+  score: number;
+  total: number;
+  scaledScore: number;
+  misses: ExamMiss[] | null;
+}
+
+/**
+ * A past exam shown as a whole mock (`GET attempts/:sittingId`). `complete` is false for a legacy sitting holding one
+ * part; `passed` is null then, because a half-mock has no pass or fail.
+ */
+export interface ExamSittingView {
+  sittingId: string;
+  level: number;
+  completedAt: string;
+  complete: boolean;
+  total: number;
+  correct: number;
+  scaledScore: number;
+  passThreshold: number;
+  passed: boolean | null;
+  parts: ExamSittingPartView[];
+}
+
+/**
+ * The results screen's data: one shape for a mock just scored in the session and for a past sitting. `passed` is null
+ * for an incomplete past sitting. `missesRecorded` is false for a stored sitting with no misses kept (before 55-5).
+ */
+export interface MockResultsData {
+  correct: number;
+  total: number;
+  scaledScore: number;
+  passed: boolean | null;
+  parts: MockPartScore[];
+  misses: ExamMiss[];
+  missesRecorded: boolean;
+  saved: boolean;
 }
 
 /** `GET attempts` row. */

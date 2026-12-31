@@ -99,6 +99,7 @@ import {
   hsk_grammar,
   test_mock_question,
   test_results,
+  test_results_sitting,
   profile_page,
   progress_exams_page,
   start_page,
@@ -241,11 +242,18 @@ describe("every page stays reachable", () => {
 
   // Epic 55 / Story 55-8: the HSK page no longer starts a mock, so the mock results are reached only from a started
   // mock. The mock start moves to the intro (55-12) and the results (55-13) restore this reach.
+  // Epic 55 / Story 55-13: the past-sitting results (/test/results/:sittingId) has no link yet. The progress exams
+  // frame draws no "See results" control (Epic 53 / 53-4), so only a typed address reaches it.
   // Epic 55 / Story 55-10: the HSK page links to /hsk/grammar only in its populated frame. The API is down for the
   // walk, so /hsk shows its error frame and the grammar link is not offered (the same reason as hsk_bridge below).
   it("reaches every page from the tabs and the menu when signed in, but the mock results and the HSK grammar link", async () => {
     auth.signedIn = true;
-    expect(unreached(await walk())).toEqual([hsk_grammar, test_mock_question, test_results]);
+    expect(unreached(await walk())).toEqual([
+      hsk_grammar,
+      test_mock_question,
+      test_results,
+      test_results_sitting,
+    ]);
   }, 60000);
 
   // Epic 52 / Story 52-5: guest Today no longer links the setup pages; a guest at /start or /start/tone goes to `/`.
@@ -258,6 +266,7 @@ describe("every page stays reachable", () => {
       hsk_grammar,
       test_mock_question,
       test_results,
+      test_results_sitting,
       progress_exams_page,
       profile_page,
     ]);

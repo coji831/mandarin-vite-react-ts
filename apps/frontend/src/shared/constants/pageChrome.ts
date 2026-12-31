@@ -95,6 +95,7 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/test/mock", exact: true, archetype: "detail" }, // ExamMockIntroPage (Epic 46 46-7; Epic 55 55-12)
   { path: "/test/mock/question", exact: true, archetype: "detail" }, // ExamMockQuestionPage (Epic 55 55-12)
   { path: "/test/results", exact: true, archetype: "reports" }, // ExamResultsPage (Epic 46 46-7)
+  { path: "/test/results/", archetype: "reports" }, // ExamResultsPage, a past sitting (Epic 55 55-13)
   { path: "/start", exact: true, archetype: "wizard" }, // StartPage (Epic 52 / 52-2)
   { path: "/start/tone", exact: true, archetype: "wizard" }, // ToneGatePage: listening practice (Epic 52 52-3)
   { path: "/read", exact: true, archetype: "overview" }, // ReadersPage (the list)

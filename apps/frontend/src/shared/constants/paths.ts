@@ -24,6 +24,8 @@ const test_mock = "/test/mock";
 // The timed mock's question screens (Epic 55 / Story 55-12): one 40-item mock, reached from the intro.
 const test_mock_question = "/test/mock/question";
 const test_results = "/test/results";
+// A past mock read as a whole (Epic 55 / Story 55-13): the same results view, from the stored sitting.
+const test_results_sitting = "/test/results/:sittingId";
 
 // Read tab
 const read_page = "/read";
@@ -81,6 +83,7 @@ export {
   test_mock,
   test_mock_question,
   test_results,
+  test_results_sitting,
   read_page,
   read_typing,
   speak_page,
