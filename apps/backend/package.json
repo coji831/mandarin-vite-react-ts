@@ -12,7 +12,6 @@
   "scripts": {
     "predev": "npm run build --workspace=@mandarin/shared-utils",
     "dev": "tsx watch src/nest/main.ts",
-    "dev:nest": "tsx watch src/nest/main.ts",
     "prebuild": "npm run build --workspace=@mandarin/shared-utils",
     "start": "node dist/nest/main.js",
     "start:nest": "node dist/nest/main.js",
@@ -23,7 +22,6 @@
     "lint": "eslint .",
     "test": "vitest run --changed",
     "test:full": "vitest run",
-    "test:unit": "vitest run",
     "test:integration": "vitest --config vitest.integration.config.ts",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
