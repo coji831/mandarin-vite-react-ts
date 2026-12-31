@@ -40,6 +40,10 @@ const hsk_page = "/hsk";
 const hsk_bridge = "/hsk/bridge";
 // Grammar patterns by HSK level (Epic 55 / Story 55-10): levels 1 and 2 only, not the library grammar filter.
 const hsk_grammar = "/hsk/grammar";
+// Quick test (Epic 55 / Story 55-14): the intro, the ten questions, and the result. Guests reach the first two only.
+const quick_test_intro = "/hsk/quick-test";
+const quick_test_question = "/hsk/quick-test/question";
+const quick_test_result = "/hsk/quick-test/result";
 const write_page = "/write";
 
 // Library
@@ -91,6 +95,9 @@ export {
   hsk_page,
   hsk_bridge,
   hsk_grammar,
+  quick_test_intro,
+  quick_test_question,
+  quick_test_result,
   write_page,
   library_page,
   library_radicals,

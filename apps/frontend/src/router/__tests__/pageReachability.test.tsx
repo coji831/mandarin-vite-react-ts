@@ -97,6 +97,9 @@ import {
   auth_page,
   hsk_bridge,
   hsk_grammar,
+  quick_test_intro,
+  quick_test_question,
+  quick_test_result,
   test_mock_question,
   test_results,
   test_results_sitting,
@@ -244,6 +247,8 @@ describe("every page stays reachable", () => {
   // mock. The mock start moves to the intro (55-12) and the results (55-13) restore this reach.
   // Epic 55 / Story 55-13: the past-sitting results (/test/results/:sittingId) has no link yet. The progress exams
   // frame draws no "See results" control (Epic 53 / 53-4), so only a typed address reaches it.
+  // Epic 55 / Story 55-14: the quick test link is drawn only by the HSK new-learner frame (`hsk-new`). The walk's
+  // HSK page is in its error frame, so the three quick-test routes are reached only from that frame, not in this walk.
   // Epic 55 / Story 55-10: the HSK page links to /hsk/grammar only in its populated frame. The API is down for the
   // walk, so /hsk shows its error frame and the grammar link is not offered (the same reason as hsk_bridge below).
   it("reaches every page from the tabs and the menu when signed in, but the mock results and the HSK grammar link", async () => {
@@ -253,6 +258,9 @@ describe("every page stays reachable", () => {
       test_mock_question,
       test_results,
       test_results_sitting,
+      quick_test_intro,
+      quick_test_question,
+      quick_test_result,
     ]);
   }, 60000);
 
@@ -267,6 +275,9 @@ describe("every page stays reachable", () => {
       test_mock_question,
       test_results,
       test_results_sitting,
+      quick_test_intro,
+      quick_test_question,
+      quick_test_result,
       progress_exams_page,
       profile_page,
     ]);

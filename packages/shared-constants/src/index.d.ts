@@ -112,6 +112,9 @@ export declare const ROUTE_PATTERNS: {
   readonly preferencesFirstRun: string;
   readonly sessionRun: string;
   readonly hskGoal: string;
+  readonly quickTestQuestions: string;
+  readonly quickTestSubmit: string;
+  readonly quickTestUndo: string;
 };
 
 // HSK Levels

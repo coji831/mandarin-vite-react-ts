@@ -4,13 +4,14 @@
  *   loading, error, guest and new states. Copy and controls follow the `hsk`, `hsk-guest`, `hsk-new` and `hsk-resume`
  *   frames. Presentational: the hook owns the data and the navigation targets are route constants from `paths.ts`.
  */
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { HskGoalLevel, ProgressSummary } from "@mandarin/shared-types";
-import { Alert, Box, Empty, RadioGroup } from "@coji831/spine-react";
+import { Alert, Box, Empty, RadioGroup, TextLink } from "@coji831/spine-react";
 import { Button, PageLinks } from "shared/components";
 import {
   hsk_bridge,
   hsk_grammar,
+  quick_test_intro,
   session_page,
   test_mock,
   test_quiz,
@@ -132,15 +133,20 @@ export function HskPageView({
 
   if (view === "new") {
     return (
-      <Empty
-        title="No HSK words studied yet"
-        description="Nothing studied at HSK 1 yet."
-        action={
-          <Button variant="primary" onClick={() => navigate(session_page)}>
-            Start HSK 1
-          </Button>
-        }
-      />
+      <div className="flex-col gap-md">
+        <Empty
+          title="No HSK words studied yet"
+          description="Nothing studied at HSK 1 yet."
+          action={
+            <Button variant="primary" onClick={() => navigate(session_page)}>
+              Start HSK 1
+            </Button>
+          }
+        />
+        <TextLink asChild>
+          <Link to={quick_test_intro}>I know some: take a quick test</Link>
+        </TextLink>
+      </div>
     );
   }
 

@@ -191,7 +191,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Purpose | Status | Link |
 | --- | --- | --- |
 | Shared-component registry — the machine-checked catalog | green | [.github/component-registry.json](../.github/component-registry.json) |
-| Page route→archetype→story consistency ledger — 34/34 conform · 0/34 diverges (0 doc-only) | green | [.github/page-inventory.json](../.github/page-inventory.json) |
+| Page route→archetype→story consistency ledger — 37/37 conform · 0/37 diverges (0 doc-only) | green | [.github/page-inventory.json](../.github/page-inventory.json) |
 
 </details>
 
@@ -489,8 +489,8 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 | Area | Documented | Partial | Undocumented | Active | Deep-link |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 8 | 4 | 22 | 34 | [coverage.md](coverage.md#a1) |
-| A2 Frontend Pages | 34 | 0 | 0 | 34 | [coverage.md](coverage.md#a2) |
+| A1 Frontend Features | 8 | 4 | 23 | 35 | [coverage.md](coverage.md#a1) |
+| A2 Frontend Pages | 37 | 0 | 0 | 37 | [coverage.md](coverage.md#a2) |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | [coverage.md](coverage.md#a3) |
 | A4 Backend Modules | 24 | 13 | 1 | 38 | [coverage.md](coverage.md#a4) |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | [coverage.md](coverage.md#a5) |
@@ -516,5 +516,5 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ features/README.md declares a docs/ per-feature convention; 22 feature(s) lack docs/design.md (assistant, audio-first, bridge, chengyu, content-plan, exam-prep, explain, focus, grammar, hsk, lexical-hub, library, made-for-you, phonetic-clusters, progress, session, speaking, speaking-guardrail, today, tone-gate, word-hub, writing-practice)
+- ⚠️ features/README.md declares a docs/ per-feature convention; 23 feature(s) lack docs/design.md (assistant, audio-first, bridge, chengyu, content-plan, exam-prep, explain, focus, grammar, hsk, lexical-hub, library, made-for-you, phonetic-clusters, progress, quick-test, session, speaking, speaking-guardrail, today, tone-gate, word-hub, writing-practice)
 <!-- /system-map:generated -->

@@ -32,6 +32,9 @@ import {
   hsk_bridge,
   hsk_grammar,
   hsk_page,
+  quick_test_intro,
+  quick_test_question,
+  quick_test_result,
   library_foundations,
   library_foundations_reference,
   library_grammar,
@@ -75,6 +78,9 @@ import { HskGrammarPage } from "../pages/learn/hsk-grammar/HskGrammarPage";
 import { ExamMockIntroPage } from "../pages/learn/exam-prep/ExamMockIntroPage";
 import { ExamMockQuestionPage } from "../pages/learn/exam-prep/ExamMockQuestionPage";
 import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
+import { QuickTestIntroPage } from "../pages/learn/quick-test/QuickTestIntroPage";
+import { QuickTestQuestionPage } from "../pages/learn/quick-test/QuickTestQuestionPage";
+import { QuickTestResultPage } from "../pages/learn/quick-test/QuickTestResultPage";
 
 export const learnRoutes = (
   <Route element={<LearnLayout />}>
@@ -127,5 +133,9 @@ export const learnRoutes = (
     <Route path={test_results} element={<ExamResultsPage />} />
     {/* A past mock as a whole (Epic 55 / Story 55-13): the same results view, read from the stored sitting. */}
     <Route path={test_results_sitting} element={<ExamResultsPage />} />
+    {/* Quick test (Epic 55 / Story 55-14): intro and questions are open to guests; the result needs sign-in. */}
+    <Route path={quick_test_intro} element={<QuickTestIntroPage />} />
+    <Route path={quick_test_question} element={<QuickTestQuestionPage />} />
+    <Route path={quick_test_result} element={<QuickTestResultPage />} />
   </Route>
 );
