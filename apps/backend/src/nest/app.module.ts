@@ -52,6 +52,7 @@ import { ReleaseFlagsModule } from "../modules/release-flags/nest/release-flags.
 import { CurriculumHskAdminModule } from "../modules/curriculum-hsk-admin/nest/curriculum-hsk-admin.module.js";
 import { CarryoverWeightModule } from "../modules/carryover-weight/nest/carryover-weight.module.js";
 import { PreferencesModule } from "../modules/preferences/nest/preferences.module.js";
+import { HskGoalModule } from "../modules/hsk-goal/nest/hsk-goal.module.js";
 import { SessionRunModule } from "../modules/session-run/nest/session-run.module.js";
 import { SharedModule } from "./shared/shared.module.js";
 import { GuardsModule } from "./guards/guards.module.js";
@@ -178,6 +179,8 @@ import { AppExceptionFilter } from "./exception.filter.js";
     // Preferences (Epic 49 / Story 49-2): `GET` and `PUT /v1/preferences/script` (RequireAuthGuard).
     // Path /v1/preferences/* shares no prefix with any other module.
     PreferencesModule,
+    // HSK goal (Epic 55 / Story 55-2): `GET` and `PUT /v1/hsk/goal` (RequireAuthGuard). Path /v1/hsk/* shares no prefix.
+    HskGoalModule,
     // Saved daily run (Epic 51 / Story 51-9): `GET`, `PUT` and `DELETE /v1/session/run` (RequireAuthGuard).
     SessionRunModule,
     SharedModule,

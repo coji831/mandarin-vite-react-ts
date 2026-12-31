@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-29
-covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
@@ -48,6 +48,7 @@ src/
 │   ├── goal-router/              ← Goal-based track decision: validate + recompute + write via LearnerTrackService (30-3); public read-only GET /v1/goal-router/preview + deterministic standard_hsk LoopPreview provider (35-13)
 │   ├── grammar/                  ← Read-only grammar pattern reference: search + detail (Prisma)
 │   ├── health/                   ← Simple (health check)
+│   ├── hsk-goal/                 ← Signed-in learner's HSK goal (level 1 or 2): GET and PUT /v1/hsk/goal, one HskGoal row per learner (55-2)
 │   ├── mnemonics/                ← AI mnemonic generation (Gemini)
 │   ├── observability/            ← Metrics snapshot (/v1/metrics), alert evaluator, client-error capture (/v1/client-errors) (33-4..33-8)
 │   ├── phonetic-clusters/        ← DB-driven phonetic cluster browser

@@ -45,6 +45,7 @@ model User {
   speakingNudges    SpeakingNudge[]
   assistantFeedback AssistantFeedback[]
   srsParams         UserSrsParams?
+  hskGoal           HskGoal?
   examAttempts      ExamAttempt[]
   nudgePreference   NudgePreference?
   sessionRun        SessionRun?
@@ -1479,6 +1480,17 @@ model NudgePreference {
   userId    String   @id
   optedIn   Boolean  @default(false)
   timeZone  String?
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// HskGoal: a signed-in learner's HSK goal level, 1 or 2 only (Epic 55 / Story 55-2, ADDITIVE). A missing row means no
+// goal is set. Guests never get a row: their goal stays in device storage (BM S9).
+model HskGoal {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  level     Int
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

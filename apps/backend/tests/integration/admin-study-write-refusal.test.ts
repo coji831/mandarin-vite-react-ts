@@ -64,6 +64,7 @@ const STUDY_WRITE_INVENTORY = [
   "POST /v1/exam-prep/predictions",
   "POST /v1/exam-prep/summaries",
   "POST /v1/goal-router/decisions",
+  "PUT /v1/hsk/goal",
   "POST /v1/mnemonics/:character",
   "PUT /v1/mnemonics/:character",
   "DELETE /v1/mnemonics/:character",

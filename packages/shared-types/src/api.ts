@@ -112,6 +112,25 @@ export interface FocusEnvelope {
   data: FocusData;
 }
 
+/** The HSK goal levels a learner can set (epic 55 / story 55-2). HSK 3 to 6 are not goals in this epic. */
+export type HskGoalLevel = 1 | 2;
+
+/** A signed-in learner's HSK goal. `level` is null when no goal is set. */
+export interface HskGoalData {
+  level: HskGoalLevel | null;
+}
+
+/** Request body of `PUT /v1/hsk/goal`. */
+export interface HskGoalUpdate {
+  level: HskGoalLevel;
+}
+
+/** Wire envelope for `GET` and `PUT /v1/hsk/goal` (`{ success, data }`). */
+export interface HskGoalEnvelope {
+  success: true;
+  data: HskGoalData;
+}
+
 /** The two skippable first-visit steps (epic 52 / story 52-2). */
 export type FirstRunStep = "start" | "toneCheck";
 
