@@ -11,55 +11,23 @@
  * - Error: ErrorScreen with retry
  *
  * Data flow:
- * 1. Fetches phonetic families list from Phonetic Clusters API
+ * 1. Fetches phonetic families list from Phonetic Clusters API (via `usePhoneticTree`)
  * 2. When user expands a family, fetches detail + enriches with classification
  */
 
-import { useState, useEffect, useCallback } from "react";
 import { Box, Empty, Skeleton } from "@coji831/spine-react";
 import { ErrorScreen, Icon } from "shared/components";
 import { PhoneticFamilyNode } from "./PhoneticFamilyNode";
-import { getPhoneticFamilies, type PhoneticFamily } from "../services/phoneticTreeService";
+import { usePhoneticTree, PHASE2_PREVIEW_COUNT } from "../hooks/usePhoneticTree";
 import "./PhoneticTreeView.css";
 
 interface PhoneticTreeViewProps {
   isPhase3: boolean;
 }
 
-/** Number of families shown in Phase 2 preview. */
-const PHASE2_PREVIEW_COUNT = 10;
-
 export function PhoneticTreeView({ isPhase3 }: PhoneticTreeViewProps) {
-  const [families, setFamilies] = useState<PhoneticFamily[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchFamilies = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const data = await getPhoneticFamilies();
-      setFamilies(data);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to load phonetic families";
-      setError(message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchFamilies();
-  }, [fetchFamilies]);
-
-  const handleRetry = useCallback(() => {
-    fetchFamilies();
-  }, [fetchFamilies]);
-
-  // Derive display families based on phase gating
-  const displayFamilies = isPhase3 ? families : families.slice(0, PHASE2_PREVIEW_COUNT);
-
-  const totalFamilyCount = families.length;
+  const { families, displayFamilies, totalFamilyCount, isLoading, error, handleRetry } =
+    usePhoneticTree(isPhase3);
 
   // ── Loading state ──
   if (isLoading) {

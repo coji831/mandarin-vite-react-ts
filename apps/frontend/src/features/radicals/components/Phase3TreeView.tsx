@@ -7,7 +7,6 @@
  * separator, selected indicator, single expandable tree root node, and tagline.
  */
 
-import { useState, useEffect } from "react";
 import { Box, Input, Skeleton } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import type { RadicalData } from "../types";
@@ -15,6 +14,7 @@ import { RadicalChipPicker } from "./RadicalChipPicker";
 import { TreeRootNode } from "./TreeRootNode";
 import "./Phase3TreeView.css";
 import { useHanzi } from "shared/hooks";
+import { usePhase3Tree } from "../hooks/usePhase3Tree";
 
 interface Phase3TreeViewProps {
   searchQuery: string;
@@ -43,28 +43,9 @@ export function Phase3TreeView({
   onRetry,
   getCharactersForRadical,
 }: Phase3TreeViewProps) {
-  const [treeCharacters, setTreeCharacters] = useState<
-    Array<{ glyph: string; pinyin: string; meaning: string }>
-  >([]);
-
+  const treeCharacters = usePhase3Tree(activeRadical, getCharactersForRadical);
   const { radical: shownRadical } = useHanzi();
 
-  // Fetch characters when activeRadical changes
-  useEffect(() => {
-    if (!activeRadical) {
-      setTreeCharacters([]);
-      return;
-    }
-    let cancelled = false;
-    getCharactersForRadical(activeRadical).then((chars) => {
-      if (!cancelled) {
-        setTreeCharacters(chars);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeRadical, getCharactersForRadical]);
   return (
     <>
       {/* Search bar — compact, inline (always visible in Phase 3) */}
