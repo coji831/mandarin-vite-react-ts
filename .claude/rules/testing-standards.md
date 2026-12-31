@@ -49,7 +49,7 @@ the module (StrykerJS, `inPlace`); do not count cases.
 ## Gates
 
 Tiers 1 and 2 live in the `quality-gates` skill, the only gate list. `npm run story:check` picks the layers
-from the files changed; the full suite runs once, at epic close (`npm run verify:pr`).
+from the files changed, leaving database tests and the screen check for epic close unless the schema or contract moved; the full suite runs once, at epic close (`npm run verify:pr`).
 A failure that already exists belongs in `docs/guides/testing/known-failures.md`: match it there first
 rather than re-triaging from scratch.
 

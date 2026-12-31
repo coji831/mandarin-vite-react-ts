@@ -5,8 +5,11 @@
  *   npm run story:check                       changes since HEAD (uncommitted)
  *   npm run story:check -- --base origin/main changes since a revision
  *   npm run story:check -- --dry              print the picks, run nothing
+ *   npm run story:check -- --close            also run the layers that are due at epic close
  *
- * The full suite is not here: it runs once, at epic close (`npm run verify:pr`).
+ * A story runs static checks and unit tests. Database tests and the screen check wait for epic close,
+ * except when the schema or the client-server contract changed. The full suite runs at epic close
+ * (`npm run verify:pr`).
  */
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -24,7 +27,12 @@ export function pickLayers(files, base = "HEAD") {
     touched.some((file) => pattern.test(file) && filter(file));
   const product = (file) => isCode(file) && !isTestOnly(file);
   const steps = [];
-  const add = (name, why, command) => steps.push({ name, why, command });
+  const add = (name, why, command, due = "now") => steps.push({ name, why, command, due });
+  // A schema, a migration, a route or a request/response shape: unit tests with fakes cannot see these.
+  const contract = any(
+    /^apps\/backend\/(prisma\/|src\/.*(\.controller|\.dto)\.ts$)|^packages\/shared-types\//,
+    product,
+  );
   const suffix = base === "HEAD" ? "" : ` -- --base=${base}`;
 
   if (any(/^(apps|packages|scripts)\//, isCode)) {
@@ -49,12 +57,18 @@ export function pickLayers(files, base = "HEAD") {
   ) {
     add(
       "database tests",
-      "an endpoint, query or schema changed",
+      contract ? "the schema or contract changed" : "an endpoint or query changed",
       "npm run test:integration --workspace=@mandarin/backend -- --run",
+      contract ? "now" : "close",
     );
   }
   if (any(/^apps\/frontend\/(src\/.*\.(tsx|css)$|e2e\/screens)/, (file) => !isTestOnly(file))) {
-    add("screen check", "a screen changed", "npm run e2e:screens --workspace=@mandarin/frontend");
+    add(
+      "screen check",
+      "a screen changed",
+      "npm run e2e:screens --workspace=@mandarin/frontend",
+      "close",
+    );
   }
   if (any(/(^|\/)(vite\.config|tsconfig[^/]*|package)\.(ts|json)$|^Dockerfile$/)) {
     add("build", "build settings changed", "npm run build");
@@ -81,11 +95,15 @@ function main() {
 
   const steps = pickLayers(files, base);
   console.log(`story:check: ${files.length} changed file(s) since ${base}`);
-  for (const step of steps) console.log(`  ${step.name.padEnd(16)} because ${step.why}`);
+  const runNow = steps.filter((step) => step.due === "now" || args.includes("--close"));
+  for (const step of steps) {
+    const later = runNow.includes(step) ? "" : " (due at epic close)";
+    console.log(`  ${step.name.padEnd(16)} because ${step.why}${later}`);
+  }
   if (steps.length === 0) console.log("  nothing to run");
   if (args.includes("--dry")) return;
 
-  const failed = steps.filter((step) => {
+  const failed = runNow.filter((step) => {
     console.log(`\n=== ${step.name}: ${step.command}`);
     return spawnSync(step.command, { cwd: ROOT, shell: true, stdio: "inherit" }).status !== 0;
   });
