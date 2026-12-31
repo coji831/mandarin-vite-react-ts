@@ -42,3 +42,5 @@ export { useDebouncedSearchInput } from "./useDebouncedSearchInput";
 export type { UseDebouncedSearchInputResult } from "./useDebouncedSearchInput";
 export { useAppLayoutState, SIDEBAR_COLLAPSE_KEY } from "./useAppLayoutState";
 export type { UseAppLayoutStateOptions } from "./useAppLayoutState";
+export { useDropdownDemo, useModalSizeDemo, useSheetDemo } from "./useStoryDemo";
+export type { ModalSize } from "./useStoryDemo";

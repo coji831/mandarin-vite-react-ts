@@ -2,10 +2,10 @@
  * Sheet stories — bottom sheet on a phone, side panel above 767px (switch the
  * viewport). The open stories carry the top menu, its first consumer.
  */
-import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { Button } from "@coji831/spine-react";
+import { useSheetDemo } from "shared/hooks";
 import { withRouter } from "../../../../.storybook/decorators";
 import { TopMenuLinks } from "../AppTopBar/TopMenu";
 import "../AppTopBar/AppTopBar.css";
@@ -24,7 +24,7 @@ export default meta;
 type Story = StoryObj<typeof Sheet>;
 
 function Trigger() {
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, setIsOpen } = useSheetDemo();
   return (
     <div className="p-md">
       <Button variant="secondary" aria-haspopup="dialog" onClick={() => setIsOpen(true)}>
