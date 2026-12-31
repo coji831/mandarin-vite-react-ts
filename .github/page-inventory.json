@@ -411,7 +411,7 @@
     },
     {
       "route": "/hsk",
-      "component": "ExamPrepPage",
+      "component": "HskPage",
       "archetype": "list",
       "mode": "browse",
       "chrome": {

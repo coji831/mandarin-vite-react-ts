@@ -111,6 +111,7 @@ export declare const ROUTE_PATTERNS: {
   readonly preferencesFocus: string;
   readonly preferencesFirstRun: string;
   readonly sessionRun: string;
+  readonly hskGoal: string;
 };
 
 // HSK Levels

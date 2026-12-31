@@ -1,6 +1,6 @@
 # Story 55-8: HSK page and resume (frontend)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -39,14 +39,18 @@ Rows that do not apply: `hsk-new` has no counts; `hsk-guest` has no server call.
 
 ## Verification
 
-| Command                                                               | Result                                 |
-| --------------------------------------------------------------------- | -------------------------------------- |
-| `npm run check:page-inventory`                                        | <pass, or the key line of the failure> |
-| `npm run design-audit:foundation`                                     | <pass, or the key line of the failure> |
-| `npm run e2e:screens --workspace=@mandarin/frontend` (with `EPIC=55`) | <pass, or the key line of the failure> |
-| `npm run check`                                                       | <pass, or the key line of the failure> |
+| Command                                                               | Result                                                |
+| --------------------------------------------------------------------- | ----------------------------------------------------- |
+| `npm run check:page-inventory`                                        | PASS: 32 entries, 32 conform, 0 diverge               |
+| `npm run design-audit:foundation`                                     | PASS: 0 page-anatomy findings                         |
+| `npm run e2e:screens --workspace=@mandarin/frontend` (with `EPIC=55`) | Not run: needs the browser screen check at epic close |
+| `npm run check`                                                       | Not run: Tier 2 gate at epic close                    |
+| `npm run lint`                                                        | PASS: exit 0                                          |
+| `npm run build`                                                       | PASS: frontend `tsc -b` and `vite build`              |
+| `npx vitest run` (apps/frontend)                                      | PASS: 423 files, 3055 tests                           |
+| `npx prettier --check` (touched files)                                | PASS                                                  |
 
 ## Status
 
-- Commits: <one line: what landed>
-- Not done / limitations: <what was left, and where it went>
+- Commits: HSK page at `/hsk` replaces the exam-prep picker, with the level picker, Progress counts, saved-session line, and new, guest, loading and error frames.
+- Not done / limitations: the level picker does not persist yet (goal set flow, 55-9). The guest frame shows no counts, since no device word store exists. "Grammar by level" links to the library grammar page until 55-10 adds its route. The quick test link is left out until its route exists (55-14). The mock-results route is reached only from a started mock, so the reachability test lists it as a known gap until 55-12 and 55-13. The e2e screen check and the Tier 2 gates are for epic close.

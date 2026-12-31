@@ -96,6 +96,7 @@ import {
   admin_telemetry_kpis,
   auth_page,
   hsk_bridge,
+  test_results,
   profile_page,
   progress_exams_page,
   start_page,
@@ -184,19 +185,6 @@ const ACTIONS: Record<string, (found: (path: string) => void) => Promise<void>> 
     await click(card);
     found(pathname);
   },
-  "/hsk": async (found) => {
-    const start = screen.queryByRole("button", { name: "Start mock" });
-    if (!start) return;
-    await click(start);
-    found(pathname);
-    const next = screen.queryByRole("button", { name: "Next" });
-    if (next) await click(next);
-    const submit = screen.queryByRole("button", { name: "Submit" });
-    if (!submit) return;
-    await click(submit);
-    await settle();
-    found(pathname);
-  },
 };
 
 async function walk(): Promise<string[]> {
@@ -249,9 +237,11 @@ describe("every page stays reachable", () => {
     expect(REQUIRED.length).toBeGreaterThanOrEqual(25);
   });
 
-  it("reaches every page from the tabs and the menu when signed in", async () => {
+  // Epic 55 / Story 55-8: the HSK page no longer starts a mock, so the mock results are reached only from a started
+  // mock. The mock start moves to the intro (55-12) and the results (55-13) restore this reach.
+  it("reaches every page from the tabs and the menu when signed in, but the mock results", async () => {
     auth.signedIn = true;
-    expect(unreached(await walk())).toEqual([]);
+    expect(unreached(await walk())).toEqual([test_results]);
   }, 60000);
 
   // Epic 52 / Story 52-5: guest Today no longer links the setup pages; a guest at /start or /start/tone goes to `/`.
@@ -261,6 +251,7 @@ describe("every page stays reachable", () => {
       start_page,
       start_tone,
       hsk_bridge,
+      test_results,
       progress_exams_page,
       profile_page,
     ]);

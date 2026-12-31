@@ -67,7 +67,7 @@ import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTra
 import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
 import { ReadListPage } from "../pages/learn/readers/ReadListPage";
 import { TypingPage } from "../pages/learn/readers/TypingPage";
-import { ExamPrepPage } from "../pages/learn/exam-prep/ExamPrepPage";
+import { HskPage } from "../pages/learn/hsk/HskPage";
 import { ExamMockPage } from "../pages/learn/exam-prep/ExamMockPage";
 import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
 
@@ -112,8 +112,8 @@ export const learnRoutes = (
     <Route path={hsk_bridge} element={<BridgeTransitionPage />} />
     {/* Assistant conversation panel (Epic 43 Story 43-08) — unguarded; guests are quota-capped server-side. */}
     <Route path={assistant_page} element={<AssistantPage />} />
-    {/* HSK exam prep (Epic 46 Story 46-7): picker, timed mock, results; unguarded, guests score session-locally. */}
-    <Route path={hsk_page} element={<ExamPrepPage />} />
+    {/* HSK page (Epic 55 Story 55-8): level, counts and resume; unguarded, a guest reads the goal from the device. */}
+    <Route path={hsk_page} element={<HskPage />} />
     <Route path={test_mock} element={<ExamMockPage />} />
     <Route path={test_results} element={<ExamResultsPage />} />
   </Route>
