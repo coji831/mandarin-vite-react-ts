@@ -13,6 +13,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { BadRequestException } from "@nestjs/common";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,6 +114,14 @@ describe("GET /v1/grammar/patterns?hskLevel=1|2 (Story 35-10 / AC11)", () => {
     expect(level1.total + level2.total).toBeGreaterThanOrEqual(148);
     expect(level1.total + level2.total).toBe(148);
   });
+
+  it.each(["3", "0", "", "abc", "1.5"])(
+    "rejects hskLevel %j (not 1 or 2) with 400 before the repository is queried",
+    async (hskLevel) => {
+      await expect(controller.list({ hskLevel })).rejects.toBeInstanceOf(BadRequestException);
+      expect(findPatterns).not.toHaveBeenCalled();
+    },
+  );
 
   it("unfiltered browse exposes all 153 patterns (L1 60 · L2 88 · L3 2 · L4 3)", async () => {
     const result = (await controller.list({ pageSize: "100" })) as { total: number };

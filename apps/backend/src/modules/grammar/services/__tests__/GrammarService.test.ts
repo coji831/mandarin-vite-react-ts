@@ -3,7 +3,7 @@
  * @description Unit tests for GrammarService — validation + error + mapping.
  *
  * Story 22.2 — Grammar Backend API. The service is the single source of
- * truth for filter/pagination validation: phase ∈ {2,3,4}, hskLevel ∈ 1–6,
+ * truth for filter/pagination validation: phase ∈ {2,3,4}, hskLevel ∈ {1,2},
  * page ≥ 1, pageSize ∈ 1–100 (bounds mirror shared-constants `PAGINATION`).
  * Invalid values throw GrammarValidationError; a missing pattern throws
  * GrammarNotFoundError.
@@ -74,10 +74,10 @@ describe("GrammarService", () => {
     it("passes search and hskLevel through to the repository", async () => {
       mockRepository.findPatterns.mockResolvedValue({ items: [], total: 1 });
 
-      await service.listPatterns({ search: "disposal", hskLevel: 4, page: 2, pageSize: 10 });
+      await service.listPatterns({ search: "disposal", hskLevel: 2, page: 2, pageSize: 10 });
 
       expect(mockRepository.findPatterns).toHaveBeenCalledWith(
-        expect.objectContaining({ search: "disposal", hskLevel: 4, page: 2, pageSize: 10 }),
+        expect.objectContaining({ search: "disposal", hskLevel: 2, page: 2, pageSize: 10 }),
       );
     });
 
@@ -91,11 +91,20 @@ describe("GrammarService", () => {
       await expect(service.listPatterns({ phase })).resolves.toBeDefined();
     });
 
-    it.each([0, 7, 1.5])("rejects hskLevel %d (∉ 1–6) with VALIDATION_ERROR", async (hskLevel) => {
-      await expect(service.listPatterns({ hskLevel })).rejects.toBeInstanceOf(
-        GrammarValidationError,
-      );
+    it.each([1, 2])("accepts hskLevel %d", async (hskLevel) => {
+      mockRepository.findPatterns.mockResolvedValue({ items: [], total: 0 });
+      await expect(service.listPatterns({ hskLevel })).resolves.toBeDefined();
     });
+
+    it.each([0, 3, 6, 7, 1.5])(
+      "rejects hskLevel %d (∉ {1,2}) with VALIDATION_ERROR",
+      async (hskLevel) => {
+        await expect(service.listPatterns({ hskLevel })).rejects.toBeInstanceOf(
+          GrammarValidationError,
+        );
+        expect(mockRepository.findPatterns).not.toHaveBeenCalled();
+      },
+    );
 
     it("rejects page < 1 with VALIDATION_ERROR", async () => {
       await expect(service.listPatterns({ page: 0 })).rejects.toBeInstanceOf(

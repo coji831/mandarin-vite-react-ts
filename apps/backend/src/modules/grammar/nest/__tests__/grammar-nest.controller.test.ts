@@ -82,7 +82,6 @@ describe("GrammarNestController.list", () => {
 
     await expect(controller.list({ hskLevel: "9" })).rejects.toBeInstanceOf(BadRequestException);
   });
-
   it("maps unexpected errors to InternalServerErrorException", async () => {
     mockService.listPatterns.mockRejectedValue(new Error("db down"));
 
