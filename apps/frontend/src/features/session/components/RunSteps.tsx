@@ -7,7 +7,7 @@
 import { useState, type ReactNode } from "react";
 import { Alert } from "@coji831/spine-react";
 import type { SessionRunItem } from "@mandarin/shared-types";
-import { Button } from "shared/components";
+import { Button, ButtonRow } from "shared/components";
 import { useAudioStore } from "shared/store";
 import { PLAYBACK_SPEEDS, SentenceDisplay, type SentenceData } from "features/readers";
 import type { Rating } from "../../review/types";
@@ -77,17 +77,17 @@ export function RatingActions({ onRate }: { onRate: (rating: Rating) => void }) 
       <Button variant="secondary" disabled>
         {RUN_COPY.report}
       </Button>
-      <div className="flex gap-sm">
-        <Button variant="secondary" className="flex-1" onClick={() => onRate("again")}>
+      <ButtonRow>
+        <Button variant="secondary" onClick={() => onRate("again")}>
           {RUN_COPY.again}
         </Button>
-        <Button variant="secondary" className="flex-1" onClick={() => onRate("good")}>
+        <Button variant="secondary" onClick={() => onRate("good")}>
           {RUN_COPY.good}
         </Button>
-        <Button variant="secondary" className="flex-1" onClick={() => onRate("easy")}>
+        <Button variant="secondary" onClick={() => onRate("easy")}>
           {RUN_COPY.easy}
         </Button>
-      </div>
+      </ButtonRow>
     </>
   );
 }

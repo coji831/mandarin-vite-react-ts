@@ -1,0 +1,4 @@
+/* Equal widths, whatever the labels say (the wireframes' `.row button`). */
+.frame-button-row > * {
+  flex: 1;
+}
