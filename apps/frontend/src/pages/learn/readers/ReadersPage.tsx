@@ -15,7 +15,7 @@
  *
  * Access: open for every visitor. A guest reads and taps words; "Finish reading" just returns.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { PageShell, PageStack } from "shared/components";
 import { read_page } from "shared/constants";
@@ -30,15 +30,14 @@ import {
   useAutoSaveProgress,
   useFinishPassage,
   usePassageDetail,
+  usePassageOpenState,
+  useCharacterSheet,
   useReadingStore,
   type WordSource,
 } from "../../../features/readers";
 import { useAuth } from "../../../features/auth";
 import { ExplainSlot } from "../../../features/explain";
 import { WordSheet } from "../../../features/session";
-
-/** The open character sheet: the character and the word it was opened from. */
-type CharacterSheetState = { glyph: string; source: WordSource };
 
 /** Stable empty items reference: a mount without a passage clears the manager's items. */
 const EMPTY_ITEMS: PlayableItem[] = [];
@@ -55,16 +54,13 @@ export function ReadersPage() {
   const setPassageId = useReadingStore((s) => s.setPassageId);
   const setMode = useReadingStore((s) => s.setMode);
   const setCurrentSentence = useReadingStore((s) => s.setCurrentSentence);
-  const restoreSession = useReadingStore((s) => s.restoreSession);
   const setIsAuthenticated = useReadingStore((s) => s.setIsAuthenticated);
   const pinyinVisible = useReadingStore((s) => s.pinyinVisible);
   const setPinyinVisible = useReadingStore((s) => s.setPinyinVisible);
 
-  const [showMeaning, setShowMeaning] = useState(false);
-  const [restoredSentence, setRestoredSentence] = useState<number | null>(null);
-  const [characterSheet, setCharacterSheet] = useState<CharacterSheetState | null>(null);
-  /** The word token focused when the first sheet opened; focus returns there on the last close. */
-  const wordTrigger = useRef<HTMLElement | null>(null);
+  const { showMeaning, setShowMeaning, restoredSentence } = usePassageOpenState(passageId);
+  const { characterSheet, rememberWordTrigger, openCharacter, closeCharacter } =
+    useCharacterSheet();
 
   useAutoSaveProgress();
 
@@ -79,21 +75,6 @@ export function ReadersPage() {
   }, [isAuthenticated, setIsAuthenticated]);
 
   const { passage, isLoading, hasError, failure, retry } = usePassageDetail(passageId ?? null);
-
-  // Each open starts with "Show pinyin" and "Show meaning" off, and restores the saved sentence once.
-  useEffect(() => {
-    if (!passageId) return;
-    setPinyinVisible(false);
-    setShowMeaning(false);
-    setRestoredSentence(null);
-    let cancelled = false;
-    void restoreSession(passageId).then(() => {
-      if (!cancelled) setRestoredSentence(useReadingStore.getState().currentSentence);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [passageId, restoreSession, setPinyinVisible]);
 
   // Audio: the shared manager plays the passage through the readers-owned behavior.
   const isReading = Boolean(passageId) && passage !== null;
@@ -161,26 +142,14 @@ export function ReadersPage() {
   };
 
   const handleWordOpen = (glyph: string, rect: DOMRect) => {
-    if (!sheetOpen) {
-      const active = document.activeElement;
-      wordTrigger.current = active instanceof HTMLElement ? active : null;
-    }
+    if (!sheetOpen) rememberWordTrigger();
     openPopover(glyph, rect);
   };
 
   /** A character replaces the word sheet; the word sheet closes first. */
   const handleOpenCharacter = (character: string, source: WordSource) => {
     closePopover();
-    setCharacterSheet({ glyph: character, source });
-  };
-
-  /** Close returns to the text: focus goes back to the word that opened the sheets. */
-  const handleCloseCharacter = () => {
-    setCharacterSheet(null);
-    const trigger = wordTrigger.current;
-    requestAnimationFrame(() => {
-      if (trigger?.isConnected) trigger.focus();
-    });
+    openCharacter(character, source);
   };
 
   return (
@@ -236,7 +205,7 @@ export function ReadersPage() {
             glyph={characterSheet.glyph}
             source={characterSheet.source}
             isGuest={!isAuthenticated}
-            onClose={handleCloseCharacter}
+            onClose={closeCharacter}
           />
         )}
       </PageStack>

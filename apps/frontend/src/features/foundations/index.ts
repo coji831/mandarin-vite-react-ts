@@ -79,3 +79,4 @@ export type {
   ToneRule,
   ToneData,
 } from "./types";
+export { usePinyinTonesPool, useTonesTab } from "./hooks";

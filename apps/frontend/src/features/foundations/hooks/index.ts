@@ -18,3 +18,7 @@ export type { BlueprintPosition } from "./useBlueprintPosition";
 export { useHanziWriter } from "shared/components";
 export { useStrokeReferenceData } from "./useStrokeReferenceData";
 export { isValidHanzi } from "./useCharacterSearch";
+export { usePinyinTonesPool } from "./usePinyinTonesPool";
+export type { UsePinyinTonesPoolResult } from "./usePinyinTonesPool";
+export { useTonesTab } from "./useTonesTab";
+export type { UseTonesTabResult } from "./useTonesTab";

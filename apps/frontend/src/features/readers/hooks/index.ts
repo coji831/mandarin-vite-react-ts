@@ -29,3 +29,7 @@ export { useFinishPassage } from "./useFinishPassage";
 export type { FinishStatus, UseFinishPassageResult } from "./useFinishPassage";
 export { useTypingDrill } from "./useTypingDrill";
 export type { TypingDrillStatus, UseTypingDrillResult } from "./useTypingDrill";
+export { usePassageOpenState } from "./usePassageOpenState";
+export type { UsePassageOpenStateResult } from "./usePassageOpenState";
+export { useCharacterSheet } from "./useCharacterSheet";
+export type { UseCharacterSheetResult, CharacterSheetState } from "./useCharacterSheet";

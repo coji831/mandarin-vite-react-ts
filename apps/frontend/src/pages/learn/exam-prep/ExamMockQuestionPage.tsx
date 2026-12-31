@@ -6,9 +6,9 @@
  * the page shows an empty state that leads back to the intro.
  */
 import { Button, Empty } from "@coji831/spine-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { ExamMockView, useExamMock } from "features/exam-prep";
+import { ExamMockView, useExamMock, useExamMockLeave } from "features/exam-prep";
 import { useAudioItemPlayback } from "shared/hooks";
 import { PageHeader, PageShell, PageStack } from "shared/components";
 import { hsk_page, test_mock, test_results } from "shared/constants";
@@ -17,7 +17,7 @@ export function ExamMockQuestionPage() {
   const navigate = useNavigate();
   const exam = useExamMock();
   const { play, error: audioError } = useAudioItemPlayback();
-  const [leaveOpen, setLeaveOpen] = useState(false);
+  const { leaveOpen, openLeave, closeLeave } = useExamMockLeave();
   // The item whose audio play was last requested; a failed play falls back to that item's text.
   const playedItemId = useRef<string | null>(null);
 
@@ -80,8 +80,8 @@ export function ExamMockQuestionPage() {
             play(text, { textIsChinese: true });
           }}
           onSwitchToText={exam.switchToText}
-          onOpenLeave={() => setLeaveOpen(true)}
-          onKeepGoing={() => setLeaveOpen(false)}
+          onOpenLeave={openLeave}
+          onKeepGoing={closeLeave}
           onLeave={leave}
         />
       </PageStack>

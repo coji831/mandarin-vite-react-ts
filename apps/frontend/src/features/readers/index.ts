@@ -42,6 +42,8 @@ export {
   useReadLevel,
   useCharacterDecomposition,
   useTypingDrill,
+  usePassageOpenState,
+  useCharacterSheet,
 } from "./hooks";
 export type { UseWordLookupResult, UseSaveWordResult } from "./hooks";
 
