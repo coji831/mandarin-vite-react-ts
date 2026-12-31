@@ -51,7 +51,7 @@ describe("writing subset (36-5)", () => {
 
   it("the selectable list equals the seed's isHskHandwritingSubset set", () => {
     const expected = seedSubset();
-    expect(expected).toHaveLength(100);
+    expect(expected).toHaveLength(102);
     expect(expected.every(Boolean)).toBe(true);
     expect([...SUBSET_CHARACTERS].sort()).toEqual([...expected].sort());
 

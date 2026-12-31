@@ -25,14 +25,16 @@ The list is one set read by both writing practice and Progress; this story chang
 
 ## Verification
 
-| Command                                                            | Result                                                                                                                                                    |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run test:integration` (in `apps/backend`)                     | 13 failed, 373 passed (shared test database lacks columns `User.startSkippedAt` and `User.role`; auth routes return 500). `study-tags-seed` passes (102). |
-| `npx vitest run scripts/__tests__/verify-seed-counts.test.ts`      | 12 passed                                                                                                                                                 |
-| `npm run check`                                                    | 14 of 14 gates pass                                                                                                                                       |
-| `npm run format:check`, `npm run lint`, `npm run build`, typecheck | pass (lint: 0 errors, 33 existing warnings, none in touched files)                                                                                        |
+| Command                                                                                                                                                       | Result                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `npm run test:integration` (in `apps/backend`, local `app_test` on localhost:5434)                                                                            | 72 files, 584 tests pass                                           |
+| `npx vitest run scripts/__tests__/verify-seed-counts.test.ts scripts/__tests__/tone-gate-drills-seed.test.ts`                                                 | 17 passed                                                          |
+| `npx vitest run src/features/writing-practice` (frontend)                                                                                                     | 15 passed (includes `SubsetReachable`, 102)                        |
+| `npm run format:check`, `npm run lint`, `npm run lint:css --workspace=@mandarin/frontend`, `npm run build`, `npm run typecheck --workspace=@mandarin/backend` | pass (lint: 0 errors, 33 existing warnings, none in touched files) |
 
 ## Status
 
 - Commits: seed `character-tags.json` and manifest to 102 (茶 `ch_33590`, 喝 `ch_21917`); `HANDWRITING_SUBSET_SIZE` 102 in `prisma/sync-helpers.ts`; seed-count gate and its tests read 102; `study-tags-seed` guard and the Progress integration test pin 102 and the two flags.
-- Not done / limitations: `SUBSET_CHARACTERS` (frontend) is unchanged, as the Rules section puts it in S11. Until S11 lands the client list has 100 entries and the server 102. The `progress-summary` integration file cannot run on the shared test database (missing column `User.startSkippedAt`), so its 102 assertion is unverified here.
+- Repair (epic-55 fix commit): `SUBSET_CHARACTERS` (frontend) now includes 茶 and 喝, per the owner's binding decision, so the client and server lists agree at 102. The `progress-summary` guard pins 74, the HSK level 1 subset of the 102-character flag (Progress "Write" is level 1 by the Epic 53 spec). The 102 total stays asserted. `tone-gate-drills-seed` pins `character-tags.json` at 102 entries.
+- Deviation: the AC "Progress Write counts the 102-character list" is met as 74 of 102 (level 1 scope), not 102. Widening Progress to HSK 1-2 is a product decision and is not made here; owner to confirm.
+- Not done: the frontend copy "Official HSK 1–2 Writing Subset: 100 chars" is unchanged and now reads 100 against a 102-character list; it belongs to S11.

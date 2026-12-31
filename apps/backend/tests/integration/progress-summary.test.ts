@@ -60,9 +60,11 @@ beforeAll(async () => {
     select: { characterId: true },
   });
   expectedWriting = new Set(writing.map((row) => row.characterId)).size;
-  if (expectedWriting !== 102)
+  // Progress "Write" counts HSK level 1 only (Epic 53 / Story 53-2). Of the 102 flagged characters,
+  // 74 carry a level 1 row (72 + 茶 and 喝); the other 28 are level 2 only.
+  if (expectedWriting !== 74)
     throw new Error(
-      `Failed to seed the 102-character writing list for Progress, found ${expectedWriting}`,
+      `Failed to seed the 74 HSK level 1 writing-list characters for Progress, found ${expectedWriting}`,
     );
   oneCharacter = writing[0]?.characterId ?? "";
   if (!oneWord || !oneCharacter)
