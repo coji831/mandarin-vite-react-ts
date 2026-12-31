@@ -6,7 +6,8 @@
 
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { apiClient } from "shared/api";
 import { HubReadings } from "../../HubReadings/HubReadings";
 import type { ReadingInfo } from "../../HubReadings/HubReadings";
 
@@ -37,6 +38,11 @@ const mockReadings: ReadingInfo[] = [
   { pinyin: "hǎo", tone: 3, type: "adj", coreMeaning: "good" },
   { pinyin: "hào", tone: 4, type: "verb", coreMeaning: "to like" },
 ];
+
+// No API in a unit test: requests fail as they do with no server running.
+beforeEach(() => {
+  vi.spyOn(apiClient, "get").mockRejectedValue(new Error("no API in unit tests"));
+});
 
 describe("HubReadings", () => {
   it("renders loading skeleton when loading is true", () => {

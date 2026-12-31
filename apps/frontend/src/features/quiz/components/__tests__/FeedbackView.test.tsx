@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { apiClient } from "shared/api";
 import { render, screen } from "@testing-library/react";
 import { FeedbackView } from "../FeedbackView";
 import { useQuizSessionStore } from "../../stores/quizSessionStore";
@@ -48,6 +49,11 @@ function seed(answer: AnswerResult) {
     strategyType: "audio-to-pinyin-tone",
   });
 }
+
+// No API in a unit test: requests fail as they do with no server running.
+beforeEach(() => {
+  vi.spyOn(apiClient, "get").mockRejectedValue(new Error("no API in unit tests"));
+});
 
 describe("FeedbackView", () => {
   beforeEach(() => {

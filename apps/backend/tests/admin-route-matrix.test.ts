@@ -40,6 +40,11 @@ const { AppModule } = await import("../src/nest/app.module.js");
 const { configureNestShellApp } = await import("../src/nest/configure-app.js");
 const { JwtService } = await import("../src/shared/infrastructure/security/JwtService.js");
 const { GeminiClient } = await import("../src/shared/infrastructure/external/GeminiClient.js");
+// These two create database partitions when the app boots.
+const { ActivityRetentionService } =
+  await import("../src/modules/activity/services/ActivityRetentionService.js");
+const { AICallRetentionService } =
+  await import("../src/modules/ai/services/ai-call-retention.service.js");
 
 /** Path prefix that marks a route as an admin route. */
 export const ADMIN_PATH_PREFIX = "/v1/admin";
@@ -180,6 +185,10 @@ const geminiStub = createGeminiClientStub();
 const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
   .overrideProvider(GeminiClient)
   .useValue(geminiStub)
+  .overrideProvider(ActivityRetentionService)
+  .useValue({})
+  .overrideProvider(AICallRetentionService)
+  .useValue({})
   .compile();
 const app: INestApplication = moduleRef.createNestApplication({ logger: false });
 configureNestShellApp(app);

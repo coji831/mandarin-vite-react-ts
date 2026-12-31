@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom";
-import { afterEach, vi } from "vitest";
+import { afterAll, afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
+import { blockNetwork } from "../../../scripts/no-network.mjs";
+
+afterAll(blockNetwork());
 
 // Node 24 + jsdom realm alignment: jsdom injects its own Blob/File/FormData while the
 // test runtime's Request/Response (undici) is Node-native. A FormData holding a jsdom

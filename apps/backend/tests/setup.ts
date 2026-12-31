@@ -23,6 +23,8 @@
 
 import dotenv from "dotenv";
 import { fileURLToPath } from "node:url";
+import { afterAll } from "vitest";
+import { blockNetwork } from "../../../scripts/no-network.mjs";
 import { resolveIntegrationDatabaseUrl } from "../scripts/database/test-database-target.js";
 
 process.env.JWT_ACCESS_SECRET = "ci-only-test-jwt-secret-not-a-real-secret-0123456789abcdef0123";
@@ -55,3 +57,6 @@ if (process.env.LOAD_ROOT_ENV === "true") {
   });
   bindIntegrationDatabase();
 }
+
+// Unit runs touch nothing outside their own process.
+if (process.env.LOAD_ROOT_ENV !== "true") afterAll(blockNetwork());
