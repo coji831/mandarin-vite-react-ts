@@ -5,11 +5,12 @@
  * Features frozen row/column headers, drag-to-pan, scroll wheel, tone-colored cells, and a side detail panel.
  */
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 
 import { stripToneAndDigits } from "@mandarin/shared-utils";
 import type { PinyinCharacterMap } from "@mandarin/shared-utils";
 import { Box } from "@coji831/spine-react";
+import { usePinyinGridSelection } from "../../hooks/usePinyinGridSelection";
 import { TONE_COLORS, extractToneNumber } from "../../utils/pinyinUtils";
 import { useDragToPan } from "../../hooks/useDragToPan";
 import { DetailPanel } from "./DetailPanel";
@@ -45,13 +46,6 @@ function SlidingPinyinGridComponent({
     handleTouchEnd,
   } = useDragToPan();
 
-  // Selected combo state (replaces old popup state)
-  const [selected, setSelected] = useState<{
-    initial: string;
-    final: string;
-    tones: string[];
-  } | null>(null);
-
   // Build lookup map: "initialId:finalId" → PinyinCombination
   const comboMap = useMemo(() => {
     const map = new Map<string, (string | null)[]>();
@@ -79,30 +73,13 @@ function SlidingPinyinGridComponent({
     return map;
   }, [finals]);
 
-  // ─── Cell tap → detail panel ───
-
-  const handleCellClick = useCallback(
-    (e: React.MouseEvent, initialId: string, finalId: string) => {
-      // Ignore if dragging
-      if (isDragging.current) return;
-
-      const key = `${initialId}:${finalId}`;
-      const tones = comboMap.get(key);
-      if (!tones) return;
-      const validTones = tones.filter((t): t is string => t !== null);
-      if (validTones.length === 0) return;
-
-      const initialPinyin = initialMap.get(initialId) ?? initialId;
-      const finalPinyin = finalMap.get(finalId) ?? finalId;
-
-      setSelected({ initial: initialPinyin, final: finalPinyin, tones: validTones });
-    },
-    [comboMap, initialMap, finalMap, isDragging],
-  );
-
-  const handleDeselect = useCallback(() => {
-    setSelected(null);
-  }, []);
+  // Cell tap → detail panel (selection state lives in usePinyinGridSelection)
+  const { selected, handleCellClick, handleDeselect } = usePinyinGridSelection({
+    comboMap,
+    initialMap,
+    finalMap,
+    isDragging,
+  });
 
   // ─── Grid cell rendering ───
 
