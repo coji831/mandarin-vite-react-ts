@@ -5,7 +5,7 @@
   epic close run then, with `--close`; database tests run at once only for a schema or contract change.
 - **One session per story**; the story doc is the handover.
 - **Verdict per changed screen**: compare with its frame (`npm run frame -- <id>`), report rows, widths,
-  centring and colour. `LAYOUT=1 npm run e2e:screens` reports the first three.
+  centring and colour. `npm run e2e:screens` checks all four.
 - **Review per story** by an agent that did not build it, including any change to the screen check's stubs
   or exemptions: the builder does not grade its own check.
 - **"Already broken"** is claimed only after a run on `main`; "CI will fail" names the job.

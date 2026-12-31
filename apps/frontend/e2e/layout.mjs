@@ -5,6 +5,18 @@
  * frame and from the built screen, then compared label by label.
  */
 
+/** Runs in the page (`evaluate`): whether the surface behind `root` is dark or light. */
+export function readTone(root) {
+  for (let el = root; el; el = el.parentElement) {
+    const [r, g, b, a = 1] = (getComputedStyle(el).backgroundColor.match(/[\d.]+/g) ?? []).map(
+      Number,
+    );
+    if (r !== undefined && a > 0.5)
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128 ? "dark" : "light";
+  }
+  return "light";
+}
+
 /** Runs in the page (`evaluate`): boxes of the titles and buttons under `root`, by their label. */
 export function readLayout(root) {
   const flat = (value) => value.replace(/\s+/g, "");
@@ -12,7 +24,13 @@ export function readLayout(root) {
   const boxes = {};
   for (const el of root.querySelectorAll("h1:not(.sp-sr-only), button, a.btn")) {
     const label = flat(el.getAttribute("aria-label") ?? el.textContent);
-    const box = el.getBoundingClientRect();
+    let box = el.getBoundingClientRect();
+    // A heading's box often fills its row; what is seen is where its words are.
+    if (el.tagName === "H1") {
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      box = words.getBoundingClientRect();
+    }
     if (!label || box.width === 0 || box.height === 0 || el.closest("nav, details")) continue;
     // A label used twice cannot be matched between the two sides.
     boxes[label] =
@@ -47,7 +65,15 @@ export function compareLayout(wanted, built) {
           failures.push(`layout: "${first}" and "${second}" are equal in width in the frame`);
       }
     }
-    if (wanted[first].centred && !built[first].centred)
+    // Something beside a Back button can land near the middle by the length of its words; that is not centring.
+    const alone = labels.every(
+      (other) => other === first || !sameRow(wanted[first], wanted[other]),
+    );
+    // A control the frame does not draw (a second character's button) takes part of the row.
+    const extra = Object.keys(built).some(
+      (other) => !(other in wanted) && built[other] && sameRow(built[first], built[other]),
+    );
+    if (alone && !extra && wanted[first].centred && !built[first].centred)
       failures.push(`layout: "${first}" is centred in the frame`);
   });
   return failures;
