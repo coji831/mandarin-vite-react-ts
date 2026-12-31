@@ -261,6 +261,8 @@ describe("every page stays reachable", () => {
       quick_test_intro,
       quick_test_question,
       quick_test_result,
+      // Reachable from the HSK area by owner decision; the walk's HSK page is in its error frame, so it is not drawn here.
+      "/test/quiz",
     ]);
   }, 60000);
 
@@ -278,6 +280,8 @@ describe("every page stays reachable", () => {
       quick_test_intro,
       quick_test_question,
       quick_test_result,
+      // Reachable from the HSK area by owner decision; the walk's HSK page is in its error frame, so it is not drawn here.
+      "/test/quiz",
       progress_exams_page,
       profile_page,
     ]);
