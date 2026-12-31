@@ -145,6 +145,10 @@ S1 and S7; S13 depends on S4, S5 and the topic column; S14 depends on S6; S16 de
   role.
 - **HSK goal storage and guest path, 2026-12-31.** Owner decision: guests use device storage, signed-in learners use
   `HskGoal` (S2). The goal sets the default reading level (54 carry-in, S9).
+- **Progress "Write" count is HSK level 1 only, 74 of 102, 2026-12-31.** Owner decision (answer to the question on the
+  Progress "Write" count): Progress "Write" counts only the flagged writing-list characters that are also HSK level 1,
+  74 of the 102 (72 original plus 茶 and 喝). The 28 level-2-only characters stay out of the Write count. This keeps
+  epic 53's definition of Write as level 1. Applied to story 55-1 (AC and status text).
 - **Run approvals, 2026-12-31.** Owner: commit per story, backend first, stop before the PR. Epic close and PR are not
   part of this run.
 - **Open item: stale-data copy and expiry for `hsk-resume` and `quick-result`.** Owner / product (design copy). Gates
