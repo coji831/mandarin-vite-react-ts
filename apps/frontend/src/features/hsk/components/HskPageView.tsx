@@ -14,12 +14,12 @@ import {
   quick_test_intro,
   session_page,
   test_mock,
-  test_quiz,
   write_page,
 } from "shared/constants";
 import type { HskView } from "../utils/hskView";
 import { wordsLeft } from "../utils/hskView";
 import { HSK_GOAL_LEVEL_CHOICES } from "../services/hskGoalStorage";
+import "./HskPageView.css";
 
 export interface HskPageViewProps {
   view: HskView;
@@ -49,10 +49,12 @@ function SaveError({ onRetrySave }: { onRetrySave: () => void }) {
 const WRITING_AND_TESTS = [
   { label: "Writing practice", to: write_page },
   { label: "Mock exam", to: test_mock },
-  { label: "Quiz", to: test_quiz },
 ];
 
-/** The links a frame offers. The study-path switch is for a Fast Casual learner only. */
+/**
+ * The links a frame offers. "Grammar by level" is on the signed-in frame only, as the `hsk-guest` frame has none.
+ * The study-path switch is for a Fast Casual learner only.
+ */
 function practiceLinks(isFastCasual: boolean, withGrammar: boolean) {
   const base = withGrammar
     ? [...WRITING_AND_TESTS, { label: "Grammar by level", to: hsk_grammar }]
@@ -72,6 +74,7 @@ function LevelPicker({
       name="hsk-level"
       label="HSK level"
       layout="horizontal"
+      className="hsk-level-picker"
       value={String(level)}
       options={HSK_GOAL_LEVEL_CHOICES.map((choice) => ({
         value: String(choice),
@@ -176,7 +179,7 @@ export function HskPageView({
         </Alert>
       ) : null}
       {summary ? <CountsCard summary={summary} /> : null}
-      <Button variant="secondary" onClick={() => navigate(session_page)}>
+      <Button variant="primary" onClick={() => navigate(session_page)}>
         Study what is left
       </Button>
       <PageLinks label="More HSK practice" links={practiceLinks(isFastCasual, true)} />

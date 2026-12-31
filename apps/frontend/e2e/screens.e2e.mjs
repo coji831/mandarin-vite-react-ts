@@ -416,7 +416,14 @@ const SCREENS = [
     // With no backend the page is its error state, which has no heading.
     differs: { menuOnTitleRow: { built: false, epic: 56, why: "the error state has no title" } },
   },
-  { id: "hsk", address: "/hsk", state: { auth: "guest" }, rebuiltIn: 55 },
+  { id: "hsk", address: "/hsk", state: { auth: "user" } },
+  {
+    id: "hsk-guest",
+    address: "/hsk",
+    state: { auth: "guest" },
+    // A guest has no device word store, so the counts are not drawn; "Nothing studied yet" stands in (owner decision).
+    textDiffers: [{ text: "HSK 1: 0 of 300 words", signedOff: "2026-12-31" }],
+  },
   { id: "progress", address: "/progress", state: { auth: "user", progress: "numbers" } },
   { id: "progress-empty", address: "/progress", state: { auth: "user", progress: "empty" } },
   { id: "progress-guest", address: "/progress", state: { auth: "guest" } },
@@ -829,6 +836,10 @@ async function stubApi(page, state) {
         if (!state.drills) return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
         return json(200, TONE_DRILLS);
       }
+      // HSK goal (Epic 55): the signed-in picker shows HSK 1, the frame's own selection.
+      if (path.endsWith("/v1/hsk/goal")) {
+        return json(200, { success: true, data: { level: 1 } });
+      }
       // Progress (Epic 53): `state.progress` picks the variant; the summary read is the only one the page makes.
       if (path.endsWith("/v1/progress/summary")) {
         // An ended sign-in: the read is refused, the refresh is refused too, so the page shows the expired frame.
@@ -902,6 +913,11 @@ async function stubApi(page, state) {
       if (path.endsWith("/v1/review/result") && req.method() === "POST" && state.expired) {
         return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
       }
+      // A written character's self-grade is saved when the learner is signed in (the frame's "Saved" copy).
+      if (path.endsWith("/v1/study/handwriting/rate") && req.method() === "POST") {
+        if (state.expired) return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
+        return json(200, { success: true, data: {} });
+      }
       return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
     }
     return json(401, { code: "UNAUTHENTICATED", message: "not signed in" });
@@ -966,6 +982,8 @@ async function openScreen(browser, viewport, address, state) {
     await page.mouse.up();
     // Check enables once the character's stroke data has loaded.
     await page.getByRole("button", { name: "Check", exact: true }).click();
+    // The save outcome arrives after Check: wait for the saved line, not the sending state.
+    await page.getByText("it comes back tomorrow", { exact: false }).waitFor();
   }
   // A listening pair: the learner picks one reading and checks it (`pick`), or answers all 20 pairs (`answerAll`).
   if (state.pick) {
