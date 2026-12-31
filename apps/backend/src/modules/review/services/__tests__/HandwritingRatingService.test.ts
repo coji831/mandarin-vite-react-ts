@@ -56,6 +56,25 @@ describe("HandwritingRatingService.rate (Story 36-2)", () => {
     );
   });
 
+  it("accepts a self-grade for a subset character in both modes with no stroke data (Story 55-7)", async () => {
+    findCharacterForHandwriting.mockResolvedValue({ id: "ch_茶", isHskHandwritingSubset: true });
+    for (const mode of ["guided_trace", "clean_recall"] as const) {
+      for (const self_grade of ["needs_practice", "got_it"] as const) {
+        await service.rate("u1", { itemType: "character", itemId: "茶", mode, self_grade });
+      }
+    }
+    expect(recordRating).toHaveBeenCalledTimes(4);
+    expect(recordRating.mock.calls.map((call) => call[1].rating)).toEqual([
+      "again",
+      "good",
+      "again",
+      "good",
+    ]);
+    for (const call of recordRating.mock.calls) {
+      expect(call[1]).toMatchObject({ itemId: "ch_茶", skillDimension: "handwriting" });
+    }
+  });
+
   it("rejects a non-subset or unknown character with InvalidHandwritingSubsetError", async () => {
     const input = {
       itemType: "character",

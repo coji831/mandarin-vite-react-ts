@@ -129,6 +129,18 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
     );
   });
 
+  it("accepts a clean_recall self_grade of needs_practice for a subset character with no stroke data", async () => {
+    const res = await request(server)
+      .post(ROUTE)
+      .set("Authorization", authHeader)
+      .send({ ...validBody, mode: "clean_recall", self_grade: "needs_practice" });
+    expect(res.status).toBe(200);
+    expect(recordRating).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({ skillDimension: "handwriting", rating: "again" }),
+    );
+  });
+
   it("returns 401 for a guest", async () => {
     const res = await request(server).post(ROUTE).send(validBody);
     expect(res.status).toBe(401);

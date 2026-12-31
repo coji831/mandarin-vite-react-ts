@@ -1,6 +1,6 @@
 # Story 55-7: Handwriting self-grade with subset guard (backend)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -9,10 +9,10 @@ not blocked by missing data.
 
 ### Acceptance criteria
 
-- [ ] The handwriting rating accepts a self-grade for a subset character that has no stroke data (verify: rating test).
-- [ ] A character outside the writing list is rejected with the existing `INVALID_SYLLABUS_OR_SUBSET` error (verify:
+- [x] The handwriting rating accepts a self-grade for a subset character that has no stroke data (verify: rating test).
+- [x] A character outside the writing list is rejected with the existing `INVALID_SYLLABUS_OR_SUBSET` error (verify:
       `HandwritingRatingService` test).
-- [ ] A character inside the list with stroke data keeps the stroke check path (verify: existing handwriting tests).
+- [x] A character inside the list with stroke data keeps the stroke check path (verify: existing handwriting tests).
 
 ### Rules
 
@@ -22,12 +22,20 @@ not blocked by missing data.
 
 ## Verification
 
-| Command                            | Result                                 |
-| ---------------------------------- | -------------------------------------- |
-| `npm run test` (in `apps/backend`) | <pass, or the key line of the failure> |
-| `npm run check`                    | <pass, or the key line of the failure> |
+| Command                                                                 | Result                                                                      |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `npx vitest run src/modules/review` (in `apps/backend`)                 | 17 files, 227 tests pass (includes the new self-grade cases for both modes) |
+| `npm run test` (in `apps/backend`, changed scope)                       | 2 files, 16 tests pass                                                      |
+| `npm run typecheck` (in `apps/backend`)                                 | pass (`tsc --noEmit`)                                                       |
+| `npm run format:check`, `npm run build`, `npm run check:commit-message` | pass                                                                        |
+| `npm run lint`                                                          | 0 errors, 33 warnings (pre-existing)                                        |
+| `npm run check`                                                         | 14 of 14 gates pass                                                         |
 
 ## Status
 
-- Commits: <one line: what landed>
-- Not done / limitations: <what was left, and where it went>
+- Commits: the S7 commit adds self-grade tests for both modes (service and HTTP) for a subset character with no stroke
+  data; the rating contract (self_grade for both modes, subset guard on `isHskHandwritingSubset`, 422
+  `INVALID_SYLLABUS_OR_SUBSET`) already matched the code and is unchanged.
+- Not done / limitations: the stroke check itself runs in the frontend, not in this backend rating route, so AC3 is
+  verified by the existing handwriting tests rather than a new backend stroke test. Stroke coverage for the 102-character
+  list is the owner/content open item; the self-grade fallback covers the gap.
