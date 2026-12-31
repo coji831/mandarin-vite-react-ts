@@ -7,38 +7,23 @@
  * character chips. HSK badges and the pronunciation note stay visible in both states.
  */
 
-import React, { useState, useCallback } from "react";
+import React from "react";
 import { Badge, Chip } from "@coji831/spine-react";
 import { Icon } from "shared/components";
 import { openHub } from "shared/store";
 import type { PhoneticClusterDetail } from "../types";
 import "./ClusterCard.css";
 import { useHanzi } from "shared/hooks";
+import { useClusterCard } from "../hooks/useClusterCard";
 
 interface ClusterCardProps {
   cluster: PhoneticClusterDetail;
 }
 
 export const ClusterCard = React.memo(function ClusterCard({ cluster }: ClusterCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const { isExpanded, toggleExpanded, handleKeyDown } = useClusterCard();
   const { text, radical, lang } = useHanzi();
   const shownPattern = radical(cluster.phoneticPattern);
-
-  const toggleExpanded = useCallback(() => {
-    setIsExpanded((prev) => !prev);
-  }, []);
-
-  // Keyboard-operable toggle (Enter / Space) — consistent with the collapsible
-  // tree pattern used by PhoneticFamilyNode.
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleExpanded();
-      }
-    },
-    [toggleExpanded],
-  );
 
   const arrowClass = ["cluster-card__arrow", "font-xs", "text-muted", "shrink-0"]
     .filter(Boolean)
