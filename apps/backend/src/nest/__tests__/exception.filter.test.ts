@@ -2,10 +2,12 @@
  * Unit tests for the Nest exception filter log line (Epic 33 / Story 33-1):
  * `logError` passes `{ requestId, code, message, stack }` and the structured
  * logger lifts the explicit requestId to the top-level `requestId` field.
+ * A 4xx logs at `warn` and a 5xx at `error`, so bot probes and client mistakes
+ * stay out of the error stream.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { MockInstance } from "vitest";
-import { ArgumentsHost, HttpException } from "@nestjs/common";
+import { ArgumentsHost, HttpException, NotFoundException } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { AppExceptionFilter, logError } from "../exception.filter.js";
 import { createLogger } from "../../shared/utils/logger.js";
@@ -86,7 +88,7 @@ describe("exception filter structured log (Story 33-1)", () => {
     });
 
     const [record] = stderrRecords(stderrSpy);
-    expect(record.level).toBe("error");
+    expect(record.level).toBe("warn");
     expect(record.service).toBe("NestExceptionFilter");
     expect(record.message).toBe("API Error");
     expect(record.requestId).toBe("req-filter-1234");
@@ -177,6 +179,32 @@ describe("exception filter structured log (Story 33-1)", () => {
       message: "Daily AI quota reached",
       requestId: "req-filter-exact",
     });
+  });
+
+  it("AppExceptionFilter logs a 404 (bot probe for a missing page) at warn, not error", () => {
+    const req = { requestId: "req-filter-404" } as Partial<Request>;
+    const { host, status } = fakeHost(req);
+
+    new AppExceptionFilter().catch(new NotFoundException("Cannot GET /wp-login.php"), host);
+
+    expect(status).toHaveBeenCalledWith(404);
+    const records = stderrRecords(stderrSpy);
+    expect(records).toHaveLength(1);
+    expect(records[0].level).toBe("warn");
+    expect(records[0].message).toBe("API Error");
+    expect(records.some((r) => r.level === "error")).toBe(false);
+  });
+
+  it("AppExceptionFilter still logs an unexpected error (500) at error", () => {
+    const req = { requestId: "req-filter-500" } as Partial<Request>;
+    const { host, status } = fakeHost(req);
+
+    new AppExceptionFilter().catch(new Error("database down"), host);
+
+    expect(status).toHaveBeenCalledWith(500);
+    const [record] = stderrRecords(stderrSpy);
+    expect(record.level).toBe("error");
+    expect(record.context).toMatchObject({ code: "INTERNAL_ERROR", message: "database down" });
   });
 
   it("AppExceptionFilter generates a requestId when req.requestId is absent", () => {
