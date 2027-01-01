@@ -1,8 +1,9 @@
 /**
  * @file hooks/useSpeakArrival.ts
- * @description What the prompt screen sent `/speak` (Epic 56 Story 56-5): the later state, or the prompt just
- *   finished, whose log sheet the hub opens. Router state outlives a reload and a Back, so it is read once and taken off the history entry. It stays for this
- *   visit; the next navigation drops it.
+ * @description What one speaking screen sent the other (Epic 56 Story 56-5): to `/speak`, the later state or the
+ *   prompt just finished, whose log sheet the hub opens; to `/speak/prompt`, the prompt to redo. Router state outlives
+ *   a reload and a Back, so it is read once and taken off the history entry. It stays for this visit; the next
+ *   navigation drops it.
  */
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";

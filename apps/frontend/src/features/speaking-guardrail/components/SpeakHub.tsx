@@ -38,6 +38,7 @@ export function SpeakHub({ isGuest, userId, donePromptId = null }: SpeakHubProps
         onOpenTutors={hub.openTutors}
         onRetry={() => void hub.retry()}
         startRef={hub.startRef}
+        redoPromptId={hub.donePrompt?.id}
       />
       <SpeakingLogSheet
         isOpen={hub.logging !== null}

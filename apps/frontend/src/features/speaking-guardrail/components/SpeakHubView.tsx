@@ -23,6 +23,7 @@ import {
   savedLine,
   weekLine,
 } from "../constants";
+import type { SpeakRouteState } from "../types";
 import type { SpeakHubViewName } from "../utils/speakHubView";
 
 export interface SpeakHubViewProps {
@@ -39,6 +40,8 @@ export interface SpeakHubViewProps {
   onRetry: () => void;
   /** The "Start prompt" link, so focus can be put on it. */
   startRef?: Ref<HTMLAnchorElement>;
+  /** Set while the card shows a finished prompt: "Start prompt" opens that one, not the next. */
+  redoPromptId?: string;
 }
 
 const CARD = "flex-col gap-sm w-full";
@@ -54,10 +57,12 @@ export function SpeakHubView({
   onOpenTutors,
   onRetry,
   startRef,
+  redoPromptId,
 }: SpeakHubViewProps) {
   if (view === "loading") return <Skeleton variant="card" />;
 
   const ready = view === "ready";
+  const startState: SpeakRouteState | undefined = redoPromptId ? { redoPromptId } : undefined;
   return (
     <>
       {view === "offline" ? <Alert tone="info" title={OFFLINE_NOTICE} /> : null}
@@ -85,7 +90,7 @@ export function SpeakHubView({
       <Box variant="card" padding="md" className={CARD}>
         <p className="font-md text-primary m-0">{promptLine(prompt.title, prompt.minutes)}</p>
         <SpineButton asChild variant="primary">
-          <Link ref={startRef} to={speak_prompt}>
+          <Link ref={startRef} to={speak_prompt} state={startState}>
             {START_PROMPT_LABEL}
           </Link>
         </SpineButton>

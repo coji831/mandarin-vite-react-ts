@@ -42,10 +42,12 @@ export interface UseLogSpeakingResult {
   flush: () => Promise<void>;
 }
 
-/** Router state `/speak` arrives with from the prompt screen (Epic 56 Story 56-5). */
+/** Router state the speaking screens arrive with from each other (Epic 56 Story 56-5); read once. */
 export interface SpeakRouteState {
   /** "Can't speak now" was pressed. */
   speakLater?: boolean;
   /** The prompt just finished with Done: the hub opens its log sheet. */
   donePromptId?: string;
+  /** To `/speak/prompt`: the finished prompt the saved card shows, to be said again. */
+  redoPromptId?: string;
 }

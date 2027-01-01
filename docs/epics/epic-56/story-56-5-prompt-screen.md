@@ -14,7 +14,8 @@ Depends on 56-4.
 - [x] Done sends "said", records the prompt as finished and goes to `/speak` with the log sheet open over the hub; Save
       logs a `prompt` session and shows "Saved N minutes"; closing the sheet logs nothing. Beside the Saved line the
       hub's card keeps the finished prompt, as the `speak-saved` frame draws it, and the next visit shows the next one;
-      closing the sheet unsaved shows the next one at once (owner, 2027-01-02: "Match the frame").
+      closing the sheet unsaved shows the next one at once (owner, 2027-01-02: "Match the frame"). "Start prompt" on the
+      saved card opens the prompt the card shows; Done there advances as usual.
 - [x] "Can't speak now" goes to `/speak` with the later state, keeps the prompt and counts nothing.
 - [x] A guest sends no word mark.
 
@@ -77,7 +78,8 @@ Record and Mine are 56-6.
     not open again.
   - Screen check change, for review: `speak-log` and `speak-saved` are now reached through Done. `speak-log` waits for
     the hub's week line behind the sheet; `speak-saved` checks that the card still reads the finished prompt.
-  - The `speak-saved` card keeps the finished prompt; "Start prompt" under it opens the next prompt, as the advance
-    counts from Done.
+  - The `speak-saved` card keeps the finished prompt, and "Start prompt" under it opens that prompt again (frame
+    `speak-saved` to `speak-prompt`). The id travels in router state and is read once, so a reload, a Back or a new
+    visit is on the next prompt.
   - A heard or said mark sent with an expired session is kept for after sign-in.
   - The replay of heard and said marks stops when the account changes.

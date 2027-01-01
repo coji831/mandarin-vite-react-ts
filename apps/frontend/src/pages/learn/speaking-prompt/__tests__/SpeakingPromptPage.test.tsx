@@ -305,6 +305,39 @@ describe("SpeakingPromptPage — Done and later", () => {
     expect(await screen.findByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
   });
 
+  it("Start prompt on the saved card opens the prompt it shows, for that visit only", async () => {
+    renderPage(USER);
+    press("Done");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Saved 5 minutes")).toBeInTheDocument();
+    expect(screen.getByText("Meet the family · 5 minutes")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("link", { name: "Start prompt" }));
+    expect(title("Meet the family")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("entry-state").textContent).toBe("null"));
+    expect(title("Meet the family")).toBeInTheDocument();
+
+    // Leaving it without Done: the hub and the prompt screen are on the next prompt again.
+    press("Close");
+    expect(await screen.findByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Start prompt" }));
+    expect(title("Thank a teacher")).toBeInTheDocument();
+  });
+
+  it("Done on a prompt redone from the saved card advances as usual", async () => {
+    renderPage(USER);
+    press("Done");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Saved 5 minutes")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Start prompt" }));
+
+    press("Done");
+    expect(await screen.findByText("Meet the family · 5 minutes")).toBeInTheDocument();
+    expect(localStorage.getItem("speakingGuardrail.lastDonePromptId")).toBe("meet-family");
+    closeSheet();
+    expect(await screen.findByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
+  });
+
   it("logs nothing when the sheet is closed, and then shows the next prompt", async () => {
     renderPage(USER);
     press("Done");
