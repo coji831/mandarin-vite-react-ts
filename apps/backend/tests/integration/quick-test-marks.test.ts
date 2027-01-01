@@ -9,9 +9,13 @@
  *   - undo reverses that last submit: the Progress count goes back and the submit is flagged undone;
  *   - undo applies only to the last submit: after an undo with an earlier submit still standing, a second undo has
  *     nothing to reverse and the earlier marks survive;
- *   - a submit that leaves a question unanswered, or names an option that is not on its question, writes nothing.
+ *   - a submit that leaves a question unanswered, or names an option that is not on its question, writes nothing;
+ *   - undo takes back only the quick test's own effect: a rating made after the submit (through `ReviewService`)
+ *     keeps its row, schedule and study history;
+ *   - undo after a retake returns a word to its state from before the first quick test that marked it, unless the
+ *     word was studied since.
  *
- *   The suite writes to the test branch only. `afterAll` removes the synthetic user (cascading its submits and marks),
+ *   The suite writes to the test branch only. `afterAll` removes the synthetic users (cascading their submits and marks),
  *   and removes the question and word rows it inserted itself. No `describe.skipIf`: an unreachable test database
  *   fails this file.
  */
@@ -28,6 +32,7 @@ import { QuickTestService } from "../../src/modules/quick-test/services/QuickTes
 import { QuickTestInputError } from "../../src/modules/quick-test/types/quick-test.js";
 import { ProgressSummaryRepository } from "../../src/modules/progress/repositories/ProgressSummaryRepository.js";
 import { ReviewRepository } from "../../src/modules/review/repositories/ReviewRepository.js";
+import { ReviewService } from "../../src/modules/review/services/ReviewService.js";
 import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import { checkDatabase, disconnectDatabase } from "./helpers/db.js";
 
@@ -61,6 +66,7 @@ const wordsFile = JSON.parse(fs.readFileSync(WORDS_FILE, "utf8")) as {
 const wordById = new Map(wordsFile.map((word) => [word.id, word]));
 
 const userId = crypto.randomUUID();
+const extraUserIds: string[] = [];
 const createdWordIds: string[] = [];
 const createdQuestionIds: string[] = [];
 
@@ -68,6 +74,8 @@ const repo = new QuickTestRepository();
 const service = new QuickTestService(repo);
 const progress = new ProgressSummaryRepository();
 const reviewRepo = new ReviewRepository();
+// The real rating writer; only the activity event is left out.
+const reviews = new ReviewService(reviewRepo, { recordWithin: async () => undefined } as never);
 
 const firstTwo = seedQuestions.slice(0, 2);
 const correctAnswers = (questions: SeedQuestion[]) =>
@@ -138,7 +146,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await prisma.user.deleteMany({ where: { id: userId } });
+  await prisma.user.deleteMany({ where: { id: { in: [userId, ...extraUserIds] } } });
   if (createdQuestionIds.length > 0) {
     await prisma.quickTestQuestion.deleteMany({ where: { id: { in: createdQuestionIds } } });
   }
@@ -244,5 +252,160 @@ describe("quick test authored set and marks against the test database (Epic 55 /
     await expect(service.submit(userId, badOption)).rejects.toBeInstanceOf(QuickTestInputError);
 
     expect(await prisma.quickTestSubmit.count({ where: { userId } })).toBe(before);
+  });
+});
+
+const wordA = firstTwo[0].wordId;
+const PRIOR_REVIEW = new Date("2026-01-01T00:00:00.000Z");
+
+async function newLearner(): Promise<string> {
+  const id = crypto.randomUUID();
+  await prisma.user.create({
+    data: { id, email: `quick-test-55-6-${id}@example.test`, passwordHash: "not-used" },
+  });
+  extraUserIds.push(id);
+  return id;
+}
+
+/** Submits the whole set with only the first question right (`wordA`), or with every answer wrong. */
+async function takeTest(learnerId: string, knows: boolean): Promise<void> {
+  await service.submit(
+    learnerId,
+    seedQuestions.map((q, index) => ({
+      questionId: q.id,
+      optionId:
+        knows && index === 0
+          ? q.correctOptionId
+          : q.options.find((o) => o.id !== q.correctOptionId)!.id,
+    })),
+  );
+}
+
+function recognitionRow(learnerId: string) {
+  return prisma.srsCardState.findFirst({
+    where: {
+      userId: learnerId,
+      itemType: "word",
+      itemId: wordA,
+      skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
+    },
+  });
+}
+
+async function addDueRow(learnerId: string): Promise<void> {
+  await prisma.srsCardState.create({
+    data: {
+      userId: learnerId,
+      itemType: "word",
+      itemId: wordA,
+      skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
+      nextReview: PRIOR_REVIEW,
+    },
+  });
+}
+
+async function study(learnerId: string, rating: "again" | "good"): Promise<void> {
+  await reviews.recordRating(learnerId, {
+    itemType: "word",
+    itemId: wordA,
+    rating,
+    skillDimension: SKILL_DIMENSIONS.DIGITAL_RECOGNITION,
+  });
+}
+
+describe("quick test undo keeps progress earned after the test (Epic 55 / Story 55-6, DB)", () => {
+  it("keeps the row, schedule and history of a word the test created and the learner then studied", async () => {
+    const learner = await newLearner();
+    await takeTest(learner, true);
+    await study(learner, "good");
+    const studied = await recognitionRow(learner);
+
+    await service.undoLast(learner);
+
+    const row = await recognitionRow(learner);
+    expect(row).toMatchObject({
+      nextReview: studied!.nextReview,
+      lastReviewed: studied!.lastReviewed,
+      studyCount: 1,
+      correctCount: 1,
+    });
+  });
+
+  it("keeps the later schedule of a word that had a row before the test", async () => {
+    const learner = await newLearner();
+    await addDueRow(learner);
+    await takeTest(learner, true);
+    await study(learner, "good");
+    const studied = await recognitionRow(learner);
+
+    await service.undoLast(learner);
+
+    const row = await recognitionRow(learner);
+    expect(row?.nextReview).toEqual(studied!.nextReview);
+    expect(row?.correctCount).toBe(1);
+  });
+
+  it("takes the word out of the Progress count when the only study after the test was a miss", async () => {
+    const learner = await newLearner();
+    await takeTest(learner, true);
+    await study(learner, "again");
+
+    await service.undoLast(learner);
+
+    const row = await recognitionRow(learner);
+    expect(row).toMatchObject({ studyCount: 1, correctCount: 0 });
+    expect(await progress.countReadWords(learner, [wordA])).toBe(0);
+  });
+
+  it("removes a word the test created after a retake and an undo", async () => {
+    const learner = await newLearner();
+    await takeTest(learner, true);
+    await takeTest(learner, true);
+
+    await service.undoLast(learner);
+
+    expect(await recognitionRow(learner)).toBeNull();
+  });
+
+  it("restores the date from before the first test after a retake and an undo", async () => {
+    const learner = await newLearner();
+    await addDueRow(learner);
+    await takeTest(learner, true);
+    await takeTest(learner, true);
+    expect((await recognitionRow(learner))?.correctCount).toBe(1);
+
+    await service.undoLast(learner);
+
+    const row = await recognitionRow(learner);
+    expect(row?.nextReview).toEqual(PRIOR_REVIEW);
+    expect(row?.correctCount).toBe(0);
+  });
+
+  it("reaches back past a retake that missed the word", async () => {
+    const learner = await newLearner();
+    await takeTest(learner, true);
+    await takeTest(learner, false);
+    await takeTest(learner, true);
+
+    await service.undoLast(learner);
+
+    expect(await recognitionRow(learner)).toBeNull();
+  });
+
+  it("returns to the studied schedule when the word was studied between the test and the retake", async () => {
+    const learner = await newLearner();
+    await takeTest(learner, true);
+    await study(learner, "good");
+    const studied = await recognitionRow(learner);
+    await takeTest(learner, true);
+
+    await service.undoLast(learner);
+
+    const row = await recognitionRow(learner);
+    expect(row).toMatchObject({
+      nextReview: studied!.nextReview,
+      studyCount: 1,
+      correctCount: studied!.correctCount,
+    });
   });
 });

@@ -2,8 +2,10 @@
  * @file apps/backend/src/modules/quick-test/repositories/QuickTestRepository.ts
  * @description Prisma-backed `QuickTestStore` (Epic 55 / Story 55-6). Marks are written to `SrsCardState` (item type
  *   "word", the digital recognition dimension) so the Progress "read words" count reads them. Each submit and each undo
- *   runs in one transaction.
+ *   runs in one transaction. A marked word stays on the far review date until something schedules it again, so that
+ *   date is how both tell a word the quick test still owns from one studied since.
  */
+import type { Prisma } from "@prisma/client";
 import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import type { QuickTestOption } from "@mandarin/shared-types";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
@@ -48,6 +50,24 @@ function isMarkList(value: unknown): value is QuickTestMark[] {
   );
 }
 
+/** The marks of every submit that has not been undone, newest submit first. */
+async function listStandingMarks(
+  tx: Prisma.TransactionClient,
+  userId: string,
+): Promise<QuickTestMark[]> {
+  const rows = await tx.quickTestSubmit.findMany({
+    where: { userId, undoneAt: null },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, marks: true },
+  });
+  return rows.flatMap((row) => {
+    if (!isMarkList(row.marks)) {
+      throw new Error(`Malformed quick test submit ${row.id}`);
+    }
+    return row.marks;
+  });
+}
+
 export class QuickTestRepository implements QuickTestStore {
   async listQuestions(): Promise<QuickTestQuestionRecord[]> {
     try {
@@ -82,6 +102,7 @@ export class QuickTestRepository implements QuickTestStore {
     try {
       return await prisma.$transaction(async (tx) => {
         const marks: QuickTestMark[] = [];
+        let standing: QuickTestMark[] | undefined;
         for (const wordId of wordIds) {
           const key = {
             userId_itemType_itemId_skillDimension: {
@@ -95,6 +116,14 @@ export class QuickTestRepository implements QuickTestStore {
             where: key,
             select: { id: true, nextReview: true },
           });
+          // Still known from an earlier test: count the word once, and carry forward what that test recorded so
+          // an undo of this submit returns the word to its state from before the first one.
+          if (existing?.nextReview.getTime() === KNOWN_NEXT_REVIEW.getTime()) {
+            standing ??= await listStandingMarks(tx, userId);
+            const earlier = standing.find((mark) => mark.wordId === wordId);
+            marks.push(earlier ?? { wordId, created: false, priorNextReview: null });
+            continue;
+          }
           if (existing) {
             await tx.srsCardState.update({
               where: key,
@@ -156,17 +185,22 @@ export class QuickTestRepository implements QuickTestStore {
             itemId: mark.wordId,
             skillDimension: SKILL,
           };
+          // Matches only while nothing has scheduled the word since the test marked it.
+          const unstudied = { ...where, nextReview: KNOWN_NEXT_REVIEW };
           if (mark.created) {
-            await tx.srsCardState.deleteMany({ where });
-          } else {
+            const { count } = await tx.srsCardState.deleteMany({ where: unstudied });
+            if (count > 0) continue;
+          } else if (mark.priorNextReview) {
             await tx.srsCardState.updateMany({
-              where: { ...where, correctCount: { gt: 0 } },
-              data: {
-                correctCount: { decrement: 1 },
-                ...(mark.priorNextReview ? { nextReview: new Date(mark.priorNextReview) } : {}),
-              },
+              where: unstudied,
+              data: { nextReview: new Date(mark.priorNextReview) },
             });
           }
+          // A row that stays loses only the test's own correct answer; its study history and schedule stand.
+          await tx.srsCardState.updateMany({
+            where: { ...where, correctCount: { gt: 0 } },
+            data: { correctCount: { decrement: 1 } },
+          });
         }
         await tx.quickTestSubmit.update({
           where: { id: submit.id },
