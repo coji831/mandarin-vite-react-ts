@@ -180,7 +180,8 @@ v26.15.1 here; CI and production use 24.
 - Manifest drift of about 15 unrelated seed entries predates this epic; separate story.
 - Epic 53's "See results" control is not drawn in 53's frame; the past-sitting route is reached by address only.
 - [CLOSED 2027-01-01] Reachability: `/test/quiz` is reachable from the tabs and menu after this epic; owner chose to update the expectation. `test:full` passes on this record.
-- [CLOSED 2027-01-01] The guard-level 401 body "Please sign in to access this feature" is replaced by "Failed to {action} {resource}" in the controllers and guard files this item listed (`c69f9c5f`).
+- [CLOSED 2027-01-01] The guard-level 401 body "Please sign in to access this feature" is replaced by "Failed to {action} {resource}" in the controllers and guard files this item listed (`c69f9c5f`). The controller-level "Authentication required" bodies (mnemonics, quiz feedback, review, handwriting rate) follow the same rule.
+- Sign-in 401 wordings still outside that rule: the shared guard bodies "Access token is required", "Access token has expired" and "Your session has expired. Please sign in again."; auth login "Invalid email or password" and refresh "Invalid or expired refresh token"; the metrics bearer-token body "Unauthorized".
 - Backend-audit is partial: the module-by-module line read of the 211 changed backend files is not exhaustive (controllers and key services were read in full).
 - [CLOSED 2027-01-01] Node v26 in this environment; CI and production use 24. Owner accepted this.
 - Stories table statuses and commit columns are not back-filled in this close (still "planned"); the story docs carry their own status.

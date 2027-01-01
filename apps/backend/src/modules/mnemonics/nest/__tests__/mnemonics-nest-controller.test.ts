@@ -120,9 +120,10 @@ describe("MnemonicsNestController", () => {
     });
 
     it("throws 401 AUTH_ERROR when userId is undefined (defense-in-depth)", async () => {
-      await expect(controller.generateMnemonic("好", {} as any)).rejects.toBeInstanceOf(
-        UnauthorizedException,
-      );
+      await expect(controller.generateMnemonic("好", {} as any)).rejects.toMatchObject({
+        status: 401,
+        response: { code: "AUTH_ERROR", message: "Failed to generate mnemonic story" },
+      });
       expect(mockService.generateMnemonic).not.toHaveBeenCalled();
     });
 
@@ -226,7 +227,10 @@ describe("MnemonicsNestController", () => {
     it("throws 401 AUTH_ERROR when userId is undefined (defense-in-depth)", async () => {
       await expect(
         controller.updateMnemonic("好", { story: "ok" }, {} as any),
-      ).rejects.toBeInstanceOf(UnauthorizedException);
+      ).rejects.toMatchObject({
+        status: 401,
+        response: { code: "AUTH_ERROR", message: "Failed to update mnemonic story" },
+      });
       expect(mockService.updateMnemonic).not.toHaveBeenCalled();
     });
   });
@@ -249,9 +253,10 @@ describe("MnemonicsNestController", () => {
     });
 
     it("throws 401 AUTH_ERROR when userId is undefined (defense-in-depth)", async () => {
-      await expect(controller.resetMnemonic("好", {} as any)).rejects.toBeInstanceOf(
-        UnauthorizedException,
-      );
+      await expect(controller.resetMnemonic("好", {} as any)).rejects.toMatchObject({
+        status: 401,
+        response: { code: "AUTH_ERROR", message: "Failed to reset mnemonic story" },
+      });
       expect(mockService.resetMnemonic).not.toHaveBeenCalled();
     });
   });

@@ -4,7 +4,7 @@
  * Review Port + SRS Schema). Adapts the 24-1 Express `ReviewController` tests
  * to the Nest controller shape: a missing authenticated user yields an explicit
  * 401 (`UnauthorizedException` — the global `AppExceptionFilter` serializes it
- * to `{ code: "AUTH_ERROR", message: "Authentication required", requestId }`),
+ * to `{ code: "AUTH_ERROR", message: "Failed to {action} {resource}", requestId }`),
  * never a 500, never a service call, never a full-row read; a present userId
  * delegates to the service.
  *
@@ -45,9 +45,9 @@ function makeReq(overrides: Record<string, unknown> = {}) {
 /**
  * Assert a handler rejects with the P0-1 401 contract — the same
  * `UnauthorizedException` the global 24-3 `AppExceptionFilter` serializes to
- * `{ code: "AUTH_ERROR", message: "Authentication required", requestId }`.
+ * `{ code: "AUTH_ERROR", message: "Failed to {action} {resource}", requestId }`.
  */
-async function expectAuthError(promise: Promise<unknown>): Promise<void> {
+async function expectAuthError(promise: Promise<unknown>, message: string): Promise<void> {
   const err = await promise.then(
     () => {
       throw new Error("expected UnauthorizedException");
@@ -58,7 +58,7 @@ async function expectAuthError(promise: Promise<unknown>): Promise<void> {
   expect((err as UnauthorizedException).getStatus()).toBe(401);
   expect((err as UnauthorizedException).getResponse()).toEqual({
     code: "AUTH_ERROR",
-    message: "Authentication required",
+    message,
   });
 }
 
@@ -83,7 +83,10 @@ describe("ReviewNestController — P0-1 structural stopgap re-authored in Nest l
     it("throws 401 and never calls the service when req.userId is missing", async () => {
       const req = makeReq({ userId: undefined });
 
-      await expectAuthError(controller.getReviewItems(undefined, undefined, undefined, req));
+      await expectAuthError(
+        controller.getReviewItems(undefined, undefined, undefined, req),
+        "Failed to fetch review items",
+      );
 
       expect(mockService.getReviewItems).not.toHaveBeenCalled();
     });
@@ -182,7 +185,7 @@ describe("ReviewNestController — P0-1 structural stopgap re-authored in Nest l
         body: { itemType: "radical", itemId: "rad_0001", rating: "good" },
       });
 
-      await expectAuthError(controller.recordRating({} as never, req));
+      await expectAuthError(controller.recordRating({} as never, req), "Failed to record rating");
 
       expect(mockService.recordRating).not.toHaveBeenCalled();
     });
@@ -377,7 +380,7 @@ describe("ReviewNestController — P0-1 structural stopgap re-authored in Nest l
     it("throws 401 and never calls the service when req.userId is missing", async () => {
       const req = makeReq({ userId: undefined });
 
-      await expectAuthError(controller.getDueCount(undefined, req));
+      await expectAuthError(controller.getDueCount(undefined, req), "Failed to fetch due count");
 
       expect(mockService.getDueCount).not.toHaveBeenCalled();
     });

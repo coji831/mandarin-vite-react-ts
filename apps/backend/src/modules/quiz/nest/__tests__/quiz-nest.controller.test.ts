@@ -838,7 +838,10 @@ describe("QuizNestController (Story 24-13)", () => {
           },
           makeReq({ userId: undefined }),
         ),
-      ).rejects.toThrow();
+      ).rejects.toMatchObject({
+        status: 401,
+        response: { code: "AUTH_ERROR", message: "Failed to generate quiz feedback" },
+      });
       expect(mockAiQuota.consume).not.toHaveBeenCalled();
     });
   });

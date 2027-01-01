@@ -81,7 +81,10 @@ export class HandwritingNestController {
   async rate(@Body() body: unknown, @Req() req: Request): Promise<unknown> {
     const userId = req.userId as string;
     if (!userId) {
-      throw new UnauthorizedException({ code: "AUTH_ERROR", message: "Authentication required" });
+      throw new UnauthorizedException({
+        code: "AUTH_ERROR",
+        message: "Failed to rate handwriting",
+      });
     }
     const input = parseHandwritingRateBody(body);
 

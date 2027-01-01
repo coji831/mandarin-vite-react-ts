@@ -146,6 +146,14 @@ describe("POST /v1/study/handwriting/rate (Story 36-2, hermetic)", () => {
     expect(res.status).toBe(401);
   });
 
+  it("names the action in the controller's own 401 when req.userId is missing", async () => {
+    const controller = new HandwritingNestController({ rate: vi.fn() } as never);
+    await expect(controller.rate(validBody, {} as never)).rejects.toMatchObject({
+      status: 401,
+      response: { code: "AUTH_ERROR", message: "Failed to rate handwriting" },
+    });
+  });
+
   describe("writing stays open without the tone gate (Story 52-1)", () => {
     it("registers RequireAuthGuard, DenyAdminStudyWriteGuard, then ReleaseFlagGuard on the route", () => {
       const guards = Reflect.getMetadata(
