@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 57 plan: library, settings, assistant and feedback move to the new design and replaced screens are removed"
 status: draft
-last-verified: 2027-01-01
+last-verified: 2027-01-02
 type: planning
 epic-status: planned
 dependencies: [50, 51, 52, 53, 54, 55, 56]
@@ -35,6 +35,10 @@ dependencies: [50, 51, 52, 53, 54, 55, 56]
 - From 54: "Report" on the word sheet; remove the lexical hub sheet and its invalid `animation` (`HubSheet.css:15`).
 - From 56: delete the epic 31 shadowing code (`apps/frontend/src/features/speaking` and `POST /v1/speaking/attempts`), keeping any scoring service the tone gate still uses.
 - From 56: remove the unused `DashboardSections`, and the `guardrail_nudges_enabled` flag key, which gates nothing.
+- From 56: if the session is already dead when Done is pressed on a speaking prompt, the app signs the learner out, so the
+  minutes are saved on the device as a guest's and never sent after sign-in (`features/speaking-guardrail`,
+  `hooks/useLogSpeaking.ts`). Decide how to keep them.
+- From 56: an open log sheet still says a queued entry will be sent later after it has been sent.
 
 **Open questions for the plan:**
 

@@ -7,7 +7,7 @@ type: guide
 
 # TTS Audio Pipeline Guide
 
-**Last Updated:** 2026-12-14
+**Last Updated:** 2027-01-02
 
 **Purpose:** How spoken audio is delivered to the browser — the unified audio capability (`modules/audio` on the backend, `shared/audio` as the frontend transport) and how the readers feature resolves per-sentence audio as data.
 
@@ -88,7 +88,8 @@ Playback is transport-only: the shared `AudioManager` (`shared/audio/`) plays `P
 1. `buildPassageAudioBehavior` builds the readers-owned `AudioBehavior`; `useAudioManager({ behavior })` drives it.
 2. Shared path (guests + users): the behavior lazily calls `fetchPassageAudio(passageId)` → `POST /v1/readers/passages/:id/audio` (`ROUTE_PATTERNS.readersPassageAudioById`, `optionalAuth`), returning `{ audioUrls: { [index]: { url, source } } }` — guests receive real signed URLs, identical to users.
 3. `ReadersAudioService.getPassageAudio(passage)` resolves every sentence in parallel through `synthesizeToPath(text, tts/{passageHash}/{i}.mp3)` — exists → `source:"gcs"`; synthesize → `source:"ondemand"`; throw → `source:"failed"`.
-4. The manager plays each item's candidates: `{kind:"url"}` via `AudioEngine`; a URL media error calls `behavior.onUrlFailed` (→ `"fallback"`) and the manager advances to the next candidate — browser **SpeechSynthesis** (`BrowserTTS`) for user sentences. `{kind:"tts"}` uses `BrowserTTS` directly; where TTS is unavailable (e.g. Android WebView) the manager emits `skipped` and continues — never a spinner.
+4. The manager plays each item's candidates: `{kind:"url"}` via `AudioEngine`; a URL media error calls `behavior.onUrlFailed` (→ `"fallback"`) and the manager advances to the next candidate — browser **SpeechSynthesis** (`BrowserTTS`) for user sentences. `{kind:"tts"}` uses `BrowserTTS` directly; where TTS is unavailable (e.g. Android WebView) the manager emits `skipped` and continues — never a spinner. A real browser-voice error also emits `skipped` (`BrowserTTS.speak` rejects; `canceled` and `interrupted` resolve).
+5. `playing` is only the intent to play. A consumer that must count a play as heard listens for `started`, which the manager emits when the media element or the utterance reports sound (the speaking prompt's Model, `useModelAudio`).
 
 ## Key files
 

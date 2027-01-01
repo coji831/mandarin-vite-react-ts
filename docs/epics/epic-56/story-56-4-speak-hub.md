@@ -43,7 +43,7 @@ The hub takes `/speak`. Depends on 56-1 and 56-2.
 - The load-error and offline states show the copy and the prompt card only (no week card, no tutor card).
 - The prompt card shows the first prompt here; 56-5 adds the next-prompt rule.
 - `/speak` moves to archetype `overview` in `.github/page-inventory.json`; update `features/README.md`.
-- Screen check: `speak`, `speak-guest`, `speak-log`, `speak-saved` (reached through Log time); drop `rebuiltIn` and
+- Screen check: `speak`, `speak-guest`, `speak-log`, `speak-saved` (reached through Done since the review fix); drop `rebuiltIn` and
   `differs` from `speak`.
 
 ## Verification
@@ -74,6 +74,8 @@ The hub takes `/speak`. Depends on 56-1 and 56-2.
 - The hub also owns the log sheet after Done (56-5): it opens on arrival as a `prompt` session. Closing or saving that
   sheet puts focus on "Start prompt".
 - Fixed after the code review: a refusal not worth retrying (an admin's 403) now reads as rejected, not as queued; a
-  log replay stops when the account changes; minutes saved with an expired session (401, or 403 `INVALID_TOKEN`) are
-  queued and sent after sign-in; `TutorSheet` has a story and a registry entry; the barrel no longer exports
+  log replay stops when the account changes; a Save answered with an expired session (401, or 403 `INVALID_TOKEN`) keeps the
+  minutes in the queue, sent after sign-in; `TutorSheet` has a story and a registry entry; the barrel no longer exports
   `useLogSpeaking` or `SpeakingLogSheet`.
+- Known limitation: if the session is already dead at Done, the app signs the learner out first, so Save takes the guest
+  path. The minutes stay in `sessionStorage` and are not sent after sign-in. Carried to epic 57.

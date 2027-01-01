@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2027-01-01 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2027-01-02 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 

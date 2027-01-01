@@ -3,7 +3,7 @@ purpose: "Epic 56 plan: speaking hub with short phrase prompts, a speaking log a
 status: draft
 last-verified: 2027-01-01
 type: planning
-epic-status: planned
+epic-status: completed
 dependencies: [50]
 ---
 

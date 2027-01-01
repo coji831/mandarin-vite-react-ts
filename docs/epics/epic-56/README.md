@@ -1,13 +1,13 @@
 ---
 purpose: "Epic 56 plan pack: speaking hub, short phrase prompts with record and replay, speaking log, weekly target and Hear and Say counts"
-status: planned
-last-verified: 2027-01-01
+status: completed
+last-verified: 2027-01-02
 type: planning
 ---
 
 # Epic 56: Speaking
 
-**Status:** planned
+**Status:** completed
 
 ## Goal
 
@@ -88,29 +88,29 @@ now" do not advance.
 
 ## Stories
 
-| #    | Story                                                                   | Depends on       | Status  | Commit |
-| ---- | ----------------------------------------------------------------------- | ---------------- | ------- | ------ |
-| 56-1 | [Minutes rules](story-56-1-minutes-rules.md) (backend)                  | none             | planned | —      |
-| 56-2 | [Phrase prompts and heard/said](story-56-2-phrase-prompts.md) (backend) | none             | planned | —      |
-| 56-3 | [Progress counts Hear and Say](story-56-3-hear-say-counts.md) (backend) | 56-2             | planned | —      |
-| 56-4 | [Speaking hub](story-56-4-speak-hub.md)                                 | 56-1, 56-2       | planned | —      |
-| 56-5 | [Prompt screen](story-56-5-prompt-screen.md)                            | 56-4             | planned | —      |
-| 56-6 | [Record, Mine and mic blocked](story-56-6-record-replay.md)             | 56-5             | planned | —      |
-| 56-7 | [Today speaking card](story-56-7-today-card.md)                         | 56-1             | planned | —      |
-| 56-8 | [Progress Hear and Say lines](story-56-8-progress-lines.md)             | 56-3, 56-6, 56-7 | planned | —      |
+| #    | Story                                                                   | Depends on       | Status    | Commit                                                |
+| ---- | ----------------------------------------------------------------------- | ---------------- | --------- | ----------------------------------------------------- |
+| 56-1 | [Minutes rules](story-56-1-minutes-rules.md) (backend)                  | none             | completed | 354ae076f                                             |
+| 56-2 | [Phrase prompts and heard/said](story-56-2-phrase-prompts.md) (backend) | none             | completed | 1074007e0                                             |
+| 56-3 | [Progress counts Hear and Say](story-56-3-hear-say-counts.md) (backend) | 56-2             | completed | 94301f012                                             |
+| 56-4 | [Speaking hub](story-56-4-speak-hub.md)                                 | 56-1, 56-2       | completed | 3f168906a, 7fc696ccd, 1ef560faf, a0e99068c            |
+| 56-5 | [Prompt screen](story-56-5-prompt-screen.md)                            | 56-4             | completed | d3045e728, 7fc696ccd, 1ef560faf, a0e99068c, 812290145 |
+| 56-6 | [Record, Mine and mic blocked](story-56-6-record-replay.md)             | 56-5             | completed | 2169fe9f9, 7fc696ccd                                  |
+| 56-7 | [Today speaking card](story-56-7-today-card.md)                         | 56-1             | completed | b82535b7c                                             |
+| 56-8 | [Progress Hear and Say lines](story-56-8-progress-lines.md)             | 56-3, 56-6, 56-7 | completed | 219fd6f6a                                             |
 
 ## Acceptance criteria
 
-- [ ] AC1: the hub shows this week's minutes against the target (60 by default); a guest sees device minutes against
+- [x] AC1: the hub shows this week's minutes against the target (60 by default); a guest sees device minutes against
       60, or "No speaking logged yet" (verify: `speak` and `speak-guest` in the screen check; 56-4 tests).
-- [ ] AC2: a prompt has Model, Record and Mine, and the recording stays on the device; with the microphone blocked,
+- [x] AC2: a prompt has Model, Record and Mine, and the recording stays on the device; with the microphone blocked,
       Model and Done remain; "Can't speak now" keeps the prompt and counts nothing (verify: 56-5 and 56-6 tests).
-- [ ] AC3: minutes are logged from Done or "Log time", with 5 suggested and changeable before Save (verify: 56-4 and
+- [x] AC3: minutes are logged from Done or "Log time", with 5 suggested and changeable before Save (verify: 56-4 and
       56-5 tests; `speak-log`, `speak-saved`).
-- [ ] AC4: Progress counts Hear and Say per word within the HSK level, for signed-in learners (verify: 56-3 tests;
+- [x] AC4: Progress counts Hear and Say per word within the HSK level, for signed-in learners (verify: 56-3 tests;
       `progress`).
-- [ ] AC5: Today, everyday focus, shows "Speaking this week: N of T minutes" (verify: `today-everyday`; 56-7 tests).
-- [ ] AC6: Speak has a title in every state, and `EPIC=56 npm run e2e:screens --workspace=@mandarin/frontend` has no
+- [x] AC5: Today, everyday focus, shows "Speaking this week: N of T minutes" (verify: `today-everyday`; 56-7 tests).
+- [x] AC6: Speak has a title in every state, and `EPIC=56 npm run e2e:screens --workspace=@mandarin/frontend` has no
       Must or Should open.
 
 ## Deferrals
@@ -124,6 +124,13 @@ now" do not advance.
 Known limitations (not planned work): the speaking week is the server's UTC ISO week, while the Progress week starts on
 local Monday; a mark replayed after being offline carries the replay time; audio drills are not built (owner).
 
+Known limitations found by the code review, carried to [epic 57](../../planning/epics/epic-57.md):
+
+- If the session is already dead when Done is pressed, the app signs the learner out first, so Save takes the guest
+  path: the minutes stay in `sessionStorage` and are not sent after sign-in (`hooks/useLogSpeaking.ts`, the `isGuest`
+  branch).
+- After a queued entry has been sent, a log sheet that is still open keeps saying it will be sent later.
+
 ## Launch preconditions
 
 - **Migration (OPERATING):** the `SpeakingWordRecord` migration runs on deploy, in the pre-deploy
@@ -131,9 +138,93 @@ local Monday; a mark replayed after being offline carries the replay time; audio
 
 ## Verification (at close)
 
-| Gate   | Command                | Result  |
-| ------ | ---------------------- | ------- |
-| Tier 2 | `quality-gates` Tier 2 | not run |
+Run 2027-01-02 on branch `epic-56-speaking` at `81229014`, before the close commit (documents only). `npm run env:doctor`
+reported both databases local (`localhost:5434/app`, `localhost:5434/app_test`). Node v26.15.1 here; CI and production
+use 24. Raw output is in `logs/epic56-close-*.log`.
+
+| Gate                  | Command                                                                     | Result                                                              |
+| --------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 1 Format              | `npm run format:check`                                                      | PASS                                                                |
+| 2 Lint                | `npm run lint`                                                              | PASS, exit 0                                                        |
+| 3 CSS lint            | `npm run lint:css --workspace=@mandarin/frontend`                           | PASS, exit 0                                                        |
+| 4 Type-check + build  | `npm run build`                                                             | PASS, exit 0                                                        |
+| 6 Full tests          | `npm run test:full`                                                         | PASS: backend 3951, frontend 2847, srs-core 16 tests                |
+| 7 Story tests         | `npm run test-storybook --workspace=@mandarin/frontend`                     | PASS, 79 files and 350 tests                                        |
+| 7 Ledgers             | `check:registry-stories`, `check:module-boundaries`, `check:page-inventory` | PASS; page inventory 37 of 37 conform                               |
+| 10 Backend type-check | `npm run typecheck --workspace=@mandarin/backend`                           | PASS, exit 0                                                        |
+| 11 Frontend audit     | `frontend-audit` skill, frontend changes on the branch                      | PASS: 0 HIGH, 0 MEDIUM, 1 LOW. See Audit findings                   |
+| 12 Backend audit      | `backend-audit` skill, backend changes on the branch                        | PASS: 0 HIGH, 0 MEDIUM, 0 LOW. See Audit findings                   |
+| 13 Static gates       | `npm run check`                                                             | PASS, exit 0                                                        |
+| 13 Page anatomy       | `npm run design-audit:foundation`                                           | PASS, exit 0                                                        |
+| 21 Commit message     | `npm run check:commit-message`                                              | PASS on the branch commits; run again after the close commit        |
+| 24 Screens            | `EPIC=56 npm run e2e:screens --workspace=@mandarin/frontend`                | PASS, no failure (`E2E_BASE_URL` on a Vite server of this checkout) |
+| Extra: integration    | `npm run test:integration --workspace=@mandarin/backend -- --run`           | PASS, 77 files and 623 tests                                        |
+| Extra: constants      | `npm test --workspace=@mandarin/shared-constants`                           | PASS, 108 tests                                                     |
+| Extra: audit seed     | `npm run db:seed:audit --workspace=@mandarin/backend`                       | PASS, exit 0 (local database)                                       |
+
+Not run: `npm run smoke` (passed at the story commits), `npm run verify:pr` (due before a push), `npm run design-audit`
+(parked gate 9), Chromatic. CI has no run for this branch: nothing is pushed.
+
+`npm run epic:close -- --check` reported 14 findings on epics 37 to 54 before this close. This close commit carries no
+`Owner-ack:` line, so the check is expected to add one finding for `docs/planning/epics/epic-56.md` until the owner's
+words are added to a commit body.
+
+### Code review
+
+| Round  | Result                                                                                                                                  |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| First  | REJECTED: the audit seed failed (high); a browser-voice error was silent and some docs still described the old `/speak` (medium); 6 low |
+| Second | REJECTED: a Save with an expired session dropped the minutes                                                                            |
+| Third  | APPROVED at `81229014`                                                                                                                  |
+
+### Real-app frame check (local database)
+
+10 frames at 360 px and desktop matched, except the approved Progress lines and one defect (the log sheet after Done),
+fixed in `1ef560fa` and checked again in the real app. The later saved-card change in `a0e99068` was checked on the real
+app. The change in `81229014` ("Start prompt" on the saved card) is covered by unit tests only and was not run again on
+the real app.
+
+Not checked: server TTS audio, a real microphone, a phone, Safari.
+
+### Audit findings
+
+- **Frontend (PASS).** `apiClient` is called only in `services/speakingGuardrailService.ts`; no state is held under the
+  changed `components/` folders; stores are in `stores/`; the new shared `FrameLayout` has its registry entry and story.
+  LOW: the queued message stays on an open sheet after the entry is sent (listed under known limitations).
+- **Backend (PASS).** The four speaking routes match `ROUTE_PATTERNS`; all require sign-in and the three writes refuse an
+  admin; error bodies follow "Failed to {action} {resource}"; word ids come from the server's prompt list; the migration
+  only adds a table.
+- **Limits of the audit.** It read the branch diff; it did not repeat a browser walk or a story-to-page comparison (the
+  frame check above is the record of the running app). The skill's `npx @google/design.md lint DESIGN.md` step does not
+  run on Windows as written (the shim opens the file in an editor); `npm run design:lint`, inside `npm run check`,
+  covers it.
+
+### Surface table
+
+| Surface                                           | Result                                                                                                                               |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/architecture.md`                            | Verified current: the Speaking, Shadowing and pages entries follow the code                                                          |
+| `README.md`                                       | Verified current (five tabs include Speak)                                                                                           |
+| `apps/frontend/README.md`                         | Verified current (Speaking section)                                                                                                  |
+| `apps/backend/README.md`                          | Updated: added the status, log, target and words routes                                                                              |
+| `docs/knowledge-base/` and `docs/guides/`         | Updated `tts-audio-pipeline.md`: `started` against `playing`, and a voice error. No new article. `spine-usage.md` canary counts pass |
+| `docs/coverage.md` and generated `docs/README.md` | Regenerated with `npm run generate:system-map`                                                                                       |
+| Epic and story docs, close sections               | Updated: this record, story 56-4 (screen check route and the expired-session note)                                                   |
+| `.claude/rules/`                                  | None changed by this epic                                                                                                            |
+| `apps/frontend/src/features/README.md`            | Verified current (`speaking`, `speaking-guardrail`)                                                                                  |
+
+## Differences from the wireframe
+
+| Screen          | Difference                                                          | Standing                                        |
+| --------------- | ------------------------------------------------------------------- | ----------------------------------------------- |
+| `progress`      | "Hear {n}" and "Say {n}" in place of "Hear and Say not counted yet" | Approved by the owner, 2027-01-01               |
+| Speaking frames | The hanzi and pinyin typeface differs from the frame                | Observed in the frame check; not owner-approved |
+| Speaking frames | Gaps between cards are wider                                        | Observed in the frame check; not owner-approved |
+
+The two observed differences are look, which the roadmap leaves to spine. `speak-nomic` follows its frame: the sentence
+is not shown (owner approved it as drawn).
+
+The roadmap's stop remains: the owner's review against the screens before the PR merges.
 
 ## Run approvals
 
@@ -173,6 +264,13 @@ Owner decisions and answers, all 2027-01-01. These are the acknowledgement for t
 - **Mic-blocked screen** is drawn as the frame, with no extra sentence.
 - **Data model (plan, 2027-01-01):** one `SpeakingWordRecord` row per learner and word, chosen over append-only events
   and over new `SrsCardState` dimensions, which would put speaking rows into the due queues.
+
+Owner decisions and answers, 2027-01-02:
+
+- **Saved card:** "Match the frame". After Done and Save the hub keeps the finished prompt beside "Saved N minutes", as
+  `speak-saved` draws it (AC text in [story 56-5](story-56-5-prompt-screen.md)).
+- **First code review:** fix everything listed before a second review.
+- **Second code review:** fix the expired-session bug and the nits, then review a third time.
 
 ## Plan checks (2027-01-01)
 
