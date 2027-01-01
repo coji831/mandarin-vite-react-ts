@@ -1,6 +1,6 @@
 # Story 56-5: Prompt screen (frontend)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -10,11 +10,11 @@ Depends on 56-4.
 
 ### Acceptance criteria
 
-- [ ] "heard" is sent once when Model playback starts, and not when it fails.
-- [ ] Done sends "said", moves to the next prompt and opens the log sheet; Save logs a `prompt` session; closing the
+- [x] "heard" is sent once when Model playback starts, and not when it fails.
+- [x] Done sends "said", moves to the next prompt and opens the log sheet; Save logs a `prompt` session; closing the
       sheet logs nothing.
-- [ ] "Can't speak now" goes to `/speak` with the later state, keeps the prompt and counts nothing.
-- [ ] A guest sends no word mark.
+- [x] "Can't speak now" goes to `/speak` with the later state, keeps the prompt and counts nothing.
+- [x] A guest sends no word mark.
 
 ### Screens (UI stories only; omit otherwise)
 
@@ -40,13 +40,27 @@ Record and Mine are 56-6.
 
 ## Verification
 
-| Command                                              | Result  |
-| ---------------------------------------------------- | ------- |
-| `npm run test:full`                                  | not run |
-| `npm run check:registry-stories`                     | not run |
-| `npm run e2e:screens --workspace=@mandarin/frontend` | not run |
+| Command                                                                                    | Result                                                            |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `npm run story:check` (lint, typecheck, `test:full`)                                       | passed                                                            |
+| `npm run format:check`, `npm run lint`, `lint:css`                                         | passed (0 errors; existing warnings)                              |
+| `npm run build`                                                                            | passed                                                            |
+| `npm run check`                                                                            | passed after the system map and the spine canary counts           |
+| `check:registry-stories`, `module-boundaries`, `page-inventory`, `design-audit:foundation` | passed                                                            |
+| `vitest --project=storybook` (the five stories touched)                                    | 19 passed                                                         |
+| `npm run smoke`                                                                            | passed (cold and warm)                                            |
+| `npm run e2e:screens --workspace=@mandarin/frontend`                                       | passed, default `EPIC` (`speak-prompt`, `speak-later` at 3 sizes) |
 
 ## Status
 
-- Commits: none yet
-- Not done / limitations: none yet
+- Commits: one story commit
+- Landed: the prompt screen (Model, Done, Can't speak now), the next-prompt rule on the hub and the prompt screen,
+  heard and said marks with their offline queue, the later and saved states on `/speak`, the `FrameLayout` registry
+  entry and story, and the removal of the epic 37 prompt timer, gauge, nudge and external-log code.
+- Done then Save goes to `/speak` with the saved minutes in router state; a guest's minutes save to the device.
+- Shared audio change: the manager now emits `started` when the media element or the browser voice reports sound.
+  `playing` fires before that, so it would have counted a failed load as heard.
+- Screen check changes, for review: the `speak-prompt` row records Record and Mine as missing until 56-6 (which removes
+  both entries); `speak-later` is reached through "Can't speak now". No change to the comparison code.
+- Not done / limitations: Record and Mine are 56-6. Queued word marks replay while the prompt screen is open. The
+  frames against the real app with an account are checked at epic close, as is the full story suite.

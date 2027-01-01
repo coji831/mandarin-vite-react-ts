@@ -2,10 +2,8 @@ import { describe, expect, it } from "vitest";
 import * as shared from "../index.js";
 import {
   SPEAKING_TARGET_FLOOR_MINUTES,
-  SPEAKING_PROMPT_MINUTES,
   SPEAKING_TARGET_MAX_MINUTES,
   SPEAKING_SESSION_TYPES,
-  SPEAKING_PROMPTS,
   SPEAKING_PHRASE_PROMPTS,
   SPEAKING_TUTOR_LINKS,
   isoWeekKey,
@@ -14,7 +12,6 @@ import {
 describe("speaking guardrail constants (Story 37-1)", () => {
   it("pins the floor, prompt length and cap", () => {
     expect(SPEAKING_TARGET_FLOOR_MINUTES).toBe(60);
-    expect(SPEAKING_PROMPT_MINUTES).toBe(15);
     expect(SPEAKING_TARGET_MAX_MINUTES).toBe(1200);
     expect(SPEAKING_SESSION_TYPES).toEqual({ PROMPT: "prompt", EXTERNAL: "external" });
   });
@@ -22,18 +19,8 @@ describe("speaking guardrail constants (Story 37-1)", () => {
   it("is re-exported from the package index", () => {
     expect(shared.SPEAKING_TARGET_FLOOR_MINUTES).toBe(60);
     expect(shared.isoWeekKey).toBe(isoWeekKey);
-    expect(shared.SPEAKING_PROMPTS).toBe(SPEAKING_PROMPTS);
     expect(shared.SPEAKING_PHRASE_PROMPTS).toBe(SPEAKING_PHRASE_PROMPTS);
     expect(shared.SPEAKING_TUTOR_LINKS).toBe(SPEAKING_TUTOR_LINKS);
-  });
-
-  it("ships about ten unique HSK 1-2 prompts", () => {
-    expect(SPEAKING_PROMPTS.length).toBeGreaterThanOrEqual(8);
-    expect(new Set(SPEAKING_PROMPTS.map((p) => p.id)).size).toBe(SPEAKING_PROMPTS.length);
-    for (const prompt of SPEAKING_PROMPTS) {
-      expect([1, 2]).toContain(prompt.hskLevel);
-      expect(prompt.topic.length).toBeGreaterThan(0);
-    }
   });
 
   it("ships eight five-minute phrase prompts with unique ids and words", () => {

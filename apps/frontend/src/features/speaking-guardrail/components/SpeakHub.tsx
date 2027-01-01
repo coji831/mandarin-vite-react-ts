@@ -3,7 +3,8 @@
  * @description The speaking hub for a known sign-in state (Epic 56 Story 56-4): wires `useSpeakHub` to the view and
  *   the log and tutor sheets. "Log time" logs an `external` session with the prompt's length suggested.
  */
-import { SPEAKING_PHRASE_PROMPTS, SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
+import { SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
+import { useCurrentPrompt } from "../hooks/useCurrentPrompt";
 import { useSpeakHub } from "../hooks/useSpeakHub";
 import { SpeakHubView } from "./SpeakHubView";
 import { SpeakingLogSheet } from "./SpeakingLogSheet";
@@ -13,12 +14,13 @@ export interface SpeakHubProps {
   isGuest: boolean;
   /** Signed-in user id; scopes the offline queue. `null` for a guest. */
   userId: string | null;
+  /** Minutes saved on the prompt screen just before arriving. */
+  savedMinutes?: number | null;
 }
 
-export function SpeakHub({ isGuest, userId }: SpeakHubProps) {
-  const hub = useSpeakHub({ isGuest, userId });
-  // Story 56-5 makes this follow the last prompt finished on this device.
-  const prompt = SPEAKING_PHRASE_PROMPTS[0];
+export function SpeakHub({ isGuest, userId, savedMinutes = null }: SpeakHubProps) {
+  const hub = useSpeakHub({ isGuest, userId, initialSavedMinutes: savedMinutes });
+  const { prompt } = useCurrentPrompt();
 
   return (
     <>

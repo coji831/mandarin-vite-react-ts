@@ -11,7 +11,16 @@ import { speakHubView } from "../utils/speakHubView";
 import { useLogSpeaking } from "./useLogSpeaking";
 import { useSpeakingStatus } from "./useSpeakingStatus";
 
-export function useSpeakHub({ isGuest, userId }: { isGuest: boolean; userId: string | null }) {
+export function useSpeakHub({
+  isGuest,
+  userId,
+  initialSavedMinutes = null,
+}: {
+  isGuest: boolean;
+  userId: string | null;
+  /** Minutes saved on the prompt screen just before arriving. */
+  initialSavedMinutes?: number | null;
+}) {
   const online = useOnlineStatus();
   const { status, isLoading, hasError, guestWeekMinutes, refresh } = useSpeakingStatus({
     isGuest,
@@ -19,7 +28,7 @@ export function useSpeakHub({ isGuest, userId }: { isGuest: boolean; userId: str
   const { log, isSubmitting, pendingCount } = useLogSpeaking({ isGuest, userId });
   const [logOpen, setLogOpen] = useState(false);
   const [tutorsOpen, setTutorsOpen] = useState(false);
-  const [savedMinutes, setSavedMinutes] = useState<number | null>(null);
+  const [savedMinutes, setSavedMinutes] = useState<number | null>(initialSavedMinutes);
 
   const wasOnline = useRef(online);
   useEffect(() => {

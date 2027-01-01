@@ -333,7 +333,9 @@ export class AudioManager extends TypedEventEmitter {
     }
     this.updateSnapshot({ status: "playing" });
     this.emit({ type: "playing", index: this.snapshot.currentIndex ?? 0 });
-    await this.tts.speak(candidate.text, this.snapshot.rate, candidate.lang ?? "zh-CN");
+    await this.tts.speak(candidate.text, this.snapshot.rate, candidate.lang ?? "zh-CN", () =>
+      this.emitStarted(playId),
+    );
     if (playId !== this.currentPlayId) return;
     this.advanceOrComplete(playId);
   }
@@ -358,6 +360,7 @@ export class AudioManager extends TypedEventEmitter {
         candidate.url,
         this.snapshot.rate,
         this.abortController!.signal,
+        () => this.emitStarted(playId),
       );
     } catch (err) {
       if (playId !== this.currentPlayId) return;
@@ -377,6 +380,12 @@ export class AudioManager extends TypedEventEmitter {
     }
     // reason === "ended"
     this.advanceOrComplete(playId);
+  }
+
+  /** A start reported by a replaced playback is dropped. */
+  private emitStarted(playId: number): void {
+    if (playId !== this.currentPlayId) return;
+    this.emit({ type: "started", index: this.snapshot.currentIndex ?? 0 });
   }
 
   private async handleUrlFailure(

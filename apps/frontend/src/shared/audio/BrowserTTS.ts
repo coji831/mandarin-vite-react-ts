@@ -38,7 +38,7 @@ export class BrowserTTS {
    * Speak `text`. Resolves on `onend`; also resolves on cancel/error so the
    * caller never hangs. Resolves immediately when unavailable.
    */
-  speak(text: string, rate: number, lang: string): Promise<void> {
+  speak(text: string, rate: number, lang: string, onStart?: () => void): Promise<void> {
     const synth = this.getSynth();
     if (!text || !synth) {
       return Promise.resolve();
@@ -73,10 +73,12 @@ export class BrowserTTS {
         settled = true;
         if (this.activeUtterance === utterance) this.activeUtterance = null;
         if (this.pendingResolve === resolve) this.pendingResolve = null;
+        utterance.onstart = null;
         utterance.onend = null;
         utterance.onerror = null;
         resolve();
       };
+      utterance.onstart = () => onStart?.();
       utterance.onend = finish;
       utterance.onerror = finish;
       try {

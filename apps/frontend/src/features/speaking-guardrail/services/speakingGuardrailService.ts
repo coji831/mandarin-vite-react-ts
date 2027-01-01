@@ -6,7 +6,12 @@
  */
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { apiClient } from "shared/api";
-import type { SpeakingLogRequest, SpeakingLogResponse, SpeakingStatus } from "../types";
+import type {
+  SpeakingLogRequest,
+  SpeakingLogResponse,
+  SpeakingStatus,
+  SpeakingWordsRequest,
+} from "../types";
 
 /** GET /v1/speaking/status — this ISO week's minutes, target and nudge state. */
 export async function fetchSpeakingStatus(): Promise<SpeakingStatus> {
@@ -26,4 +31,9 @@ export async function putSpeakingTarget(targetMinutes: number): Promise<{ target
     targetMinutes,
   });
   return response.data;
+}
+
+/** POST /v1/speaking/words — marks a prompt's words heard or said; the first time per word is kept. */
+export async function postSpeakingWords(input: SpeakingWordsRequest): Promise<void> {
+  await apiClient.post(ROUTE_PATTERNS.speakingWords, input);
 }

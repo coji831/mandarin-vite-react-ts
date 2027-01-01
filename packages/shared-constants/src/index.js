@@ -304,11 +304,9 @@ export {
 // Speaking guardrail seam contract (Epic 37 / Story 37-1)
 export {
   SPEAKING_TARGET_FLOOR_MINUTES,
-  SPEAKING_PROMPT_MINUTES,
   SPEAKING_TARGET_MAX_MINUTES,
   SPEAKING_SESSION_TYPES,
   SPEAKING_PHRASE_PROMPTS,
-  SPEAKING_PROMPTS,
   SPEAKING_TUTOR_LINKS,
   isoWeekKey,
 } from "./speaking-guardrail.js";

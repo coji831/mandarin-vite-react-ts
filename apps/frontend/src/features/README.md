@@ -51,7 +51,7 @@ feature-name/
 | **tone-gate**          | Gate wizard at `/start/tone` — reference steps, 20 tone-pair drills, resumable progress, `PitchRecorder` provider slot, retry guidance                                | —                                  |
 | **audio-first**        | Fast Casual audio-first session cue — `AudioWindowCue` (replay + 5 s answer-window chip), `useResponseWindow`, `useAudioFirstTrack`, offline/audio-failure state view | —                                  |
 | **speaking**           | A1 shadowing + A2 read-aloud speaking practice (`PitchRecorder`, score feedback, guest quota). No route mounts it since Epic 56; its removal is epic 57               | —                                  |
-| **speaking-guardrail** | The speaking hub at `/speak` with its log and tutor sheets, the weekly speaking target, the guest log and the offline log queue (Epics 37, 56)                        | —                                  |
+| **speaking-guardrail** | The speaking hub at `/speak` with its log and tutor sheets, the prompt screen, the weekly speaking target, the guest log and the offline log queue (Epics 37, 56)     | —                                  |
 | **script-preference**  | Simplified or traditional display choice — the `/settings` "Characters" card and identity sync (Epic 49)                                                              | —                                  |
 
 ## Documentation

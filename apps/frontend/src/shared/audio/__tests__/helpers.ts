@@ -22,11 +22,13 @@ export interface FakeAudioElement {
   preservesPitch: boolean;
   currentTime: number;
   paused: boolean;
+  onplaying: (() => void) | null;
   onended: (() => void) | null;
   onerror: (() => void) | null;
   load: ReturnType<typeof vi.fn>;
   play: ReturnType<typeof vi.fn>;
   pause: ReturnType<typeof vi.fn>;
+  emitPlaying: () => void;
   emitEnded: () => void;
   emitError: () => void;
 }
@@ -41,6 +43,7 @@ export function createFakeAudioElement(options?: {
     preservesPitch: false,
     currentTime: 0,
     paused: true,
+    onplaying: null as (() => void) | null,
     onended: null as (() => void) | null,
     onerror: null as (() => void) | null,
   };
@@ -57,6 +60,9 @@ export function createFakeAudioElement(options?: {
     pause: vi.fn(() => {
       state.paused = true;
     }),
+    emitPlaying: () => {
+      fake.onplaying?.();
+    },
     emitEnded: () => {
       fake.onended?.();
     },

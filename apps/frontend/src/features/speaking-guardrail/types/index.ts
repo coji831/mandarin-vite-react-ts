@@ -12,6 +12,8 @@ export type {
   SpeakingStatus,
   SpeakingTargetRequest,
   SpeakingTutorLink,
+  SpeakingWordAction,
+  SpeakingWordsRequest,
 } from "@mandarin/shared-types";
 
 /** Outcome of one log call: sent, kept for replay, guest-local, or rejected (not kept). */
@@ -38,4 +40,12 @@ export interface UseLogSpeakingResult {
   /** Entries waiting in the localStorage queue. */
   pendingCount: number;
   flush: () => Promise<void>;
+}
+
+/** Router state `/speak` arrives with from the prompt screen (Epic 56 Story 56-5). */
+export interface SpeakRouteState {
+  /** "Can't speak now" was pressed. */
+  speakLater?: boolean;
+  /** Minutes just saved after Done. */
+  savedMinutes?: number;
 }

@@ -425,6 +425,21 @@ const SCREENS = [
       waitForText: "This week: 25 of 60 minutes",
     },
   },
+  // Story 56-5: the prompt screen and "Can't speak now". Record and Mine arrive with story 56-6.
+  {
+    id: "speak-prompt",
+    address: "/speak/prompt",
+    state: { auth: "user" },
+    textDiffers: [
+      { text: "Record", epic: 56 },
+      { text: "Mine", epic: 56 },
+    ],
+  },
+  {
+    id: "speak-later",
+    address: "/speak/prompt",
+    state: { auth: "user", press: ["Can't speak now"], waitForText: "Kept for later." },
+  },
   { id: "hsk", address: "/hsk", state: { auth: "user" } },
   { id: "hsk-guest", address: "/hsk", state: { auth: "guest" } },
   { id: "hsk-new", address: "/hsk", state: { auth: "user", progress: "empty" } },
