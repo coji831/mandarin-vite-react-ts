@@ -38,16 +38,9 @@ export function QuickTestIntroView({ status, onBegin, onRetry }: QuickTestIntroV
 
       <p className="m-0">{QUICK_TEST_INTRO_COPY}</p>
 
-      <Stack direction="row" gap="sm" justify="end" wrap>
-        <Button
-          variant="primary"
-          onClick={onBegin}
-          disabled={!ready}
-          loading={status === "loading"}
-        >
-          Begin
-        </Button>
-      </Stack>
+      <Button variant="primary" onClick={onBegin} disabled={!ready} loading={status === "loading"}>
+        Begin
+      </Button>
     </Stack>
   );
 }

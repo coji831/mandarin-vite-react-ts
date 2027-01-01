@@ -58,7 +58,6 @@ export function ExamMockQuestionPage() {
   return (
     <PageShell archetype="detail">
       <PageStack>
-        <PageHeader title={`HSK ${exam.mock.level} mock`} />
         <ExamMockView
           item={exam.item}
           index={exam.index}

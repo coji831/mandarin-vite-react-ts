@@ -21,3 +21,9 @@ export type StrokeDataStatus = "loading" | "ready" | "missing";
 /** The result of one write attempt: a stroke check when stroke data exists, otherwise the learner's self-grade. */
 export type WriteOutcome =
   { kind: "strokes"; correct: number; total: number } | { kind: "self"; grade: SelfGrade };
+
+/** What `useStrokeQuiz` knows about the attempt when the learner presses Check. */
+export type StrokeAttempt = { written: number; total: number; mistakes: number; shown: boolean };
+
+/** The pinyin and short meaning of one character. */
+export type CharacterFacts = { pinyin: string; meaning: string };

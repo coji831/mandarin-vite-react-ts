@@ -2,14 +2,15 @@
  * @file features/grammar/components/HskGrammarView.tsx
  * @description The HSK grammar page's body (Epic 55 / Story 55-10): the level chips (HSK 1 and HSK 2), and the loading,
  *   failed, offline, empty and populated states of the patterns of the level. Presentational: the page owns the level
- *   and the data, and each pattern row is a `GrammarCard` that opens the grammar hub.
+ *   and the data, and each pattern is a full-width button that opens the grammar hub.
  */
 import { Alert, Empty, Skeleton } from "@coji831/spine-react";
 import type { HskGoalLevel } from "@mandarin/shared-types";
 import { Button, FilterChip } from "shared/components";
+import { useHanzi } from "shared/hooks";
 import type { GrammarByLevelStatus } from "../hooks/useGrammarByLevel";
 import type { GrammarPatternData } from "../types";
-import { GrammarCard } from "./GrammarCard";
+import "./HskGrammarView.css";
 
 /** The levels this page offers. The shared grammar filter offers 1 to 6; this page is levels 1 and 2 only. */
 export const HSK_GRAMMAR_LEVELS: readonly HskGoalLevel[] = [1, 2];
@@ -52,6 +53,8 @@ export function HskGrammarView({
   onRetry,
   onPatternClick,
 }: HskGrammarViewProps) {
+  const { text } = useHanzi();
+
   return (
     <div className="flex-col gap-md">
       <LevelChips level={level} onLevelChange={onLevelChange} />
@@ -89,10 +92,16 @@ export function HskGrammarView({
       ) : null}
 
       {status === "ready" && patterns.length > 0 ? (
-        <ul className="flex-col gap-sm m-0 p-0" aria-label="Grammar patterns">
+        <ul className="hsk-grammar-list flex-col gap-sm m-0 p-0" aria-label="Grammar patterns">
           {patterns.map((pattern) => (
-            <li key={pattern.id}>
-              <GrammarCard pattern={pattern} onClick={() => onPatternClick(pattern)} />
+            <li key={pattern.id} className="flex-col">
+              <Button
+                variant="secondary"
+                className="hsk-grammar-list__row"
+                onClick={() => onPatternClick(pattern)}
+              >
+                {text(pattern.structure)} · {text(pattern.name)}
+              </Button>
             </li>
           ))}
         </ul>

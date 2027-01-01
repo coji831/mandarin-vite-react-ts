@@ -1,13 +1,13 @@
 /**
  * @file features/exam-prep/components/ExamResultsView.tsx
  * @description Presentational results body (Epic 46 / Story 46-7; Epic 55 / Story 55-13; `reports` archetype). Shows
- * the whole mock's score, the pass line at the shared pass mark, both parts side by side as text, and the misses
- * grouped by topic ("Unsorted" for untagged items). A perfect score has no misses block. Loading, error and the
+ * the two parts side by side as text, the pass line at the shared pass mark, and the misses by topic ("Unsorted" for
+ * untagged items). The score is the page title. A perfect score has no misses line. Loading, error and the
  * guest or unsaved notices are drawn here. Props only.
  *
- * The band is a word ("Passed" / "Not passed"), never colour alone (WCAG 1.4.1).
+ * The pass line is words ("this passes" / "not yet"), never colour alone (WCAG 1.4.1).
  */
-import { Alert, Badge, Box, Button, Progress, Skeleton, Stack } from "@coji831/spine-react";
+import { Alert, Box, Button, Skeleton, Stack } from "@coji831/spine-react";
 import {
   EXAM_ERROR_MESSAGE,
   EXAM_OFFLINE_MESSAGE,
@@ -34,6 +34,14 @@ function passText(passed: boolean | null): string {
   return `Pass mark ${EXAM_PASS_PERCENT}%: ${passed ? "this passes" : "not yet"}.`;
 }
 
+/** "8 missed: telling the time (6), measure words (2)"; with no tagged topic, the count alone. */
+function missedText(misses: MockResultsData["misses"]): string {
+  const groups = missesByTopic(misses);
+  const tagged = misses.some((miss) => miss.topic !== null);
+  const topics = groups.map((group) => `${group.label} (${group.count})`).join(", ");
+  return tagged ? `${misses.length} missed: ${topics}` : `${misses.length} missed.`;
+}
+
 function partsText(results: MockResultsData): string {
   return results.parts
     .map((part) => `${EXAM_PART_LABEL[part.part]} ${part.correct} of ${part.total}`)
@@ -50,7 +58,7 @@ export function ExamResultsView({
   onBackToHsk,
   onSignIn,
 }: ExamResultsViewProps) {
-  const groups = results ? missesByTopic(results.misses) : [];
+  const hasMisses = Boolean(results?.missesRecorded && results.misses.length > 0);
 
   return (
     <Stack gap="md">
@@ -80,56 +88,29 @@ export function ExamResultsView({
 
       {results ? (
         <Box as="section" variant="card" padding="md" radius="lg" aria-label="Your score">
-          <Stack gap="md">
-            <Stack direction="row" gap="sm" align="center" wrap>
-              <h2 className="m-0">{`${results.correct} of ${results.total}`}</h2>
-              {results.passed === null ? null : (
-                <Badge variant="surface">{results.passed ? "Passed" : "Not passed"}</Badge>
-              )}
-            </Stack>
-            <Progress
-              value={results.scaledScore}
-              threshold={EXAM_PASS_PERCENT}
-              aria-label="Mock score"
-              label={`${results.scaledScore} out of 100`}
-            />
-            <p className="m-0">{passText(results.passed)}</p>
-            <p className="m-0">{partsText(results)}</p>
-          </Stack>
-        </Box>
-      ) : null}
-
-      {results && results.missesRecorded && results.misses.length > 0 ? (
-        <Box as="section" variant="card" padding="md" radius="lg" aria-label="Misses by topic">
           <Stack gap="sm">
-            <h2 className="m-0">Misses by topic</h2>
-            <Stack as="ul" gap="xs">
-              {groups.map((group) => (
-                <li key={group.label}>{`${group.label} (${group.count})`}</li>
-              ))}
-            </Stack>
-            <Stack direction="row">
-              <Button variant="primary" onClick={onStudy}>
-                Study the misses
+            <p className="m-0">{partsText(results)}</p>
+            <p className="m-0">{passText(results.passed)}</p>
+            {hasMisses ? <p className="m-0">{missedText(results.misses)}</p> : null}
+            {results.missesRecorded ? null : (
+              <p className="m-0">Misses were not recorded for this attempt.</p>
+            )}
+            {hasMisses ? (
+              <Button variant="secondary" onClick={onBackToHsk}>
+                Skip words I got right
               </Button>
-            </Stack>
+            ) : null}
           </Stack>
         </Box>
       ) : null}
 
-      {results && !results.missesRecorded ? (
-        <p className="m-0">Misses were not recorded for this attempt.</p>
-      ) : null}
-
-      {results ? (
-        <Stack direction="row" gap="sm" wrap>
-          <Button variant="ghost" onClick={onBackToHsk}>
-            Skip words I got right
-          </Button>
-          <Button variant="ghost" onClick={onBackToHsk}>
-            Back to HSK
-          </Button>
-        </Stack>
+      <Button variant="secondary" onClick={onBackToHsk}>
+        Back to HSK
+      </Button>
+      {hasMisses ? (
+        <Button variant="primary" onClick={onStudy}>
+          Study the misses
+        </Button>
       ) : null}
     </Stack>
   );

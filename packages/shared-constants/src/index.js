@@ -115,6 +115,8 @@ export const ROUTE_PATTERNS = {
   quickTestQuestions: "/v1/quick-test/questions",
   quickTestSubmit: "/v1/quick-test/submit",
   quickTestUndo: "/v1/quick-test/undo",
+  quickTestLast: "/v1/quick-test/last",
+  progressLevelTotals: "/v1/progress/level-totals",
   sessionRun: "/v1/session/run",
 };
 

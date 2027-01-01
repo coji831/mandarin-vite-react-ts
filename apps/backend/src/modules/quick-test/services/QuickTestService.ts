@@ -6,6 +6,7 @@
  */
 import type {
   QuickTestAnswer,
+  QuickTestLastData,
   QuickTestQuestion,
   QuickTestQuestionsData,
   QuickTestSubmitData,
@@ -78,6 +79,13 @@ export class QuickTestService {
       total: records.length,
       markedWordIds: submit.marks.map((mark) => mark.wordId),
     };
+  }
+
+  /** How many words an undo would unmark now: 0 when nothing was submitted or the last submit is already undone. */
+  async lastSubmit(userId: string): Promise<QuickTestLastData> {
+    assertUserId(userId);
+    const latest = await this.store.findLatestSubmit(userId);
+    return { markedCount: !latest || latest.undone ? 0 : latest.marks.length };
   }
 
   /** Reverses the marks of the learner's most recent submit. Earlier submits are never touched. */

@@ -176,6 +176,16 @@ export interface QuickTestUndoData {
   unmarkedWordIds: string[];
 }
 
+export interface QuickTestLastData {
+  /** Words the learner's last submit marked and has not undone; 0 when there is nothing to undo. */
+  markedCount: number;
+}
+
+export interface QuickTestLastEnvelope {
+  success: true;
+  data: QuickTestLastData;
+}
+
 export interface QuickTestQuestionsEnvelope {
   success: true;
   data: QuickTestQuestionsData;

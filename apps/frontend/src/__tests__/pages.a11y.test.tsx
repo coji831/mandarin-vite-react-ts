@@ -44,10 +44,11 @@ import { AuthContext, type AuthContextValue } from "features/auth";
 import { handlers } from "src/mocks/server";
 import MainRoutes from "src/router/Router";
 
-// The stroke player loads its stroke data from a CDN; a page-level axe run fakes that load (no network in unit tests).
+// The stroke player and the writing quiz load stroke data from a CDN; a page-level axe run fakes that load (no network in unit tests).
 vi.mock("shared/components", async (orig) => ({
   ...(await orig<object>()),
   CharacterStrokePlayer: () => null,
+  loadStrokeData: () => new Promise(() => {}),
 }));
 
 const here = path.dirname(fileURLToPath(import.meta.url));

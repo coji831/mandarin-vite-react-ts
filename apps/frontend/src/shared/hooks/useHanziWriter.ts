@@ -16,6 +16,7 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { loadStrokeData } from "../components/CharacterStroke/strokeData";
 import { determineStrokeRules } from "../components/CharacterStroke/strokeUtils";
 
 export type UseHanziWriterReturn = {
@@ -119,11 +120,7 @@ export function useHanziWriter(character: string, autoPlay = true): UseHanziWrit
           delayBetweenStrokes: 300,
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           charDataLoader: (char: string, onComplete: (data: any) => void) => {
-            fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${char}.json`)
-              .then((res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                return res.json();
-              })
+            loadStrokeData(char)
               .then((data) => onComplete(data))
               .catch(() => {
                 // If CDN fails, character still renders outline but animation won't work

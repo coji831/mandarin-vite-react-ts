@@ -143,3 +143,27 @@ describe("QuickTestService (Story 55-6)", () => {
     expect(store.listQuestions).not.toHaveBeenCalled();
   });
 });
+
+describe("QuickTestService.lastSubmit (Story 55-6)", () => {
+  const marks = [
+    { wordId: "w-1", created: true },
+    { wordId: "w-2", created: false },
+  ];
+
+  it("counts the marks an undo would reverse", async () => {
+    const store = fakeStore({ id: "sub-1", marks, undone: false });
+    await expect(new QuickTestService(store).lastSubmit("u-1")).resolves.toEqual({
+      markedCount: 2,
+    });
+  });
+
+  it("is 0 when there is no submit or the last one is undone", async () => {
+    await expect(new QuickTestService(fakeStore()).lastSubmit("u-1")).resolves.toEqual({
+      markedCount: 0,
+    });
+    const undone = fakeStore({ id: "sub-1", marks, undone: true });
+    await expect(new QuickTestService(undone).lastSubmit("u-1")).resolves.toEqual({
+      markedCount: 0,
+    });
+  });
+});

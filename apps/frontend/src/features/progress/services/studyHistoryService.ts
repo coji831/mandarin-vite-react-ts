@@ -5,14 +5,14 @@
  */
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { apiClient } from "shared/api";
-import type { ExamAttemptRow, QuizAttemptRow } from "../types/studyHistory";
+import type { ExamSitting, QuizAttemptRow } from "../types/studyHistory";
 
 /** GET /v1/exam-prep/attempts: the learner's mock exams, newest first. */
-export async function fetchExamAttempts(): Promise<ExamAttemptRow[]> {
-  const response = await apiClient.get<{ success: true; data: ExamAttemptRow[] }>(
+export async function fetchExamAttempts(): Promise<ExamSitting[]> {
+  const response = await apiClient.get<{ success: true; sittings: ExamSitting[] }>(
     "/v1/exam-prep/attempts",
   );
-  return response.data.data;
+  return response.data.sittings;
 }
 
 /** GET /v1/quiz/attempts: the learner's completed quiz attempts, newest first (at most 20). */

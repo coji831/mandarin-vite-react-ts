@@ -5,7 +5,6 @@
  * sign in. With no completed test in this session, it returns to the intro.
  */
 import { Navigate, useNavigate } from "react-router-dom";
-import { Button } from "@coji831/spine-react";
 import { PageHeader, PageShell, PageStack } from "shared/components";
 import { hsk_page, login_page, quick_test_intro } from "shared/constants";
 import { QuickTestResultView, useQuickTestResult } from "features/quick-test";
@@ -20,11 +19,7 @@ export function QuickTestResultPage() {
   return (
     <PageShell archetype="detail">
       <PageStack>
-        <PageHeader title={title}>
-          <Button variant="secondary" onClick={() => navigate(hsk_page)}>
-            Close
-          </Button>
-        </PageHeader>
+        <PageHeader title={title} />
         <QuickTestResultView
           isAuthenticated={isAuthenticated}
           result={result}

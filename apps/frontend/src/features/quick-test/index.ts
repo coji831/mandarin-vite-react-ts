@@ -8,6 +8,12 @@ export type {
   QuickTestQuestionViewProps,
   QuickTestResultViewProps,
 } from "./components";
-export { useQuickTestIntro, useQuickTestQuestion, useQuickTestResult } from "./hooks";
+export { QuickTestUndoNotice } from "./components";
+export {
+  useQuickTestIntro,
+  useQuickTestQuestion,
+  useQuickTestResult,
+  useQuickTestUndo,
+} from "./hooks";
 export { useQuickTestStore } from "./stores";
 export { markedNote } from "./constants";

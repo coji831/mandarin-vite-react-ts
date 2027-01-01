@@ -1,6 +1,0 @@
-/* HskPageView.css: the HSK level picker (BEM: .hsk-level-picker).
- * Spine sizes a radio option to control height minus a space step (39px), under the 44px touch floor.
- * Temporary until spine sizes the option itself; the spine issue is tracked in the story doc. */
-.hsk-level-picker .sp-radio-group__option {
-  min-height: var(--sp-control-height);
-}

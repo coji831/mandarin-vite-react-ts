@@ -15,7 +15,9 @@ import { shouldCreateFixtureUsers } from "../../prisma/fixture-user-gate.js";
 import { GATE_THRESHOLDS } from "../../src/config/gate-thresholds.js";
 import { BridgeRepository } from "../../src/modules/bridge/repositories/BridgeRepository.js";
 import { BridgeConfirmService } from "../../src/modules/bridge/services/BridgeConfirmService.js";
+import { HskGoalRepository } from "../../src/modules/hsk-goal/repositories/HskGoalRepository.js";
 import { LearnerTrackService } from "../../src/modules/progression/services/LearnerTrackService.js";
+import { QuickTestRepository } from "../../src/modules/quick-test/repositories/QuickTestRepository.js";
 import { prisma } from "../../src/shared/infrastructure/database/client.js";
 import { TEST_DB_WRAPPER_MARKER } from "./test-database-target.js";
 
@@ -269,6 +271,8 @@ export async function resetAuditAccounts(): Promise<void> {
   await passGate(standard.id, LEARNING_TRACKS.STANDARD_HSK);
   await buildReviewState(standard.id);
   await buildHistory(standard.id);
+  await new HskGoalRepository().save(standard.id, 1);
+  await new QuickTestRepository().recordSubmit(standard.id, await wordIds(2));
 
   const casual = await createAccount(AUDIT_ACCOUNTS.fastCasual);
   await passGate(casual.id, LEARNING_TRACKS.FAST_CASUAL);

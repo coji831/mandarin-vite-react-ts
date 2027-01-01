@@ -9,23 +9,21 @@ import { useAudioFirstTrack } from "features/audio-first";
 import { HskPageView, useHskPage } from "features/hsk";
 
 export function HskPage() {
-  const { view, level, setLevel, saveStatus, retrySave, summary, hasSavedRun, reload } =
+  const { view, level, setLevel, saveStatus, retrySave, summary, totals, backToLevel, reload } =
     useHskPage();
   const { isFastCasual } = useAudioFirstTrack();
 
   return (
     <PageShell archetype="list" aria-busy={view === "loading"}>
       <PageStack>
-        <PageHeader
-          title="HSK"
-          description="Where you stand at your level, and what to study next."
-        />
+        <PageHeader title="HSK" />
         <HskPageView
           view={view}
           level={level}
           onLevelChange={setLevel}
           summary={summary}
-          hasSavedRun={hasSavedRun}
+          totals={totals}
+          onBackToLevel={backToLevel}
           isFastCasual={isFastCasual}
           onRetry={reload}
           saveFailed={saveStatus === "failed"}

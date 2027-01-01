@@ -116,20 +116,24 @@ describe("AppLayout tabs (Epic 50 Story 50-2)", () => {
     },
   );
 
-  it.each(["/start", "/start/tone", "/auth/login", "/auth/register"])(
-    "renders no tabs and no Close bar on %s, which draws its own way out",
-    (path) => {
-      renderAppLayout(path);
-      expect(mainNavs()).toHaveLength(0);
-      expect(screen.queryByRole("link", { name: "Close" })).toBeNull();
-      expect(screen.getByText("page content")).toBeInTheDocument();
-    },
-  );
+  it.each([
+    "/start",
+    "/start/tone",
+    "/auth/login",
+    "/auth/register",
+    "/test/mock",
+    "/test/results",
+    "/hsk/quick-test",
+    "/hsk/quick-test/result",
+  ])("renders no tabs and no Close bar on %s, which draws its own way out", (path) => {
+    renderAppLayout(path);
+    expect(mainNavs()).toHaveLength(0);
+    expect(screen.queryByRole("link", { name: "Close" })).toBeNull();
+    expect(screen.getByText("page content")).toBeInTheDocument();
+  });
 
   it.each([
     ["/test/quiz?type=cloze", "/hsk"],
-    ["/test/mock", "/hsk"],
-    ["/test/results", "/hsk"],
     ["/speak/prompt", "/speak"],
   ])("renders no tabs on %s and gives a Close link to %s", (path, exit) => {
     renderAppLayout(path);

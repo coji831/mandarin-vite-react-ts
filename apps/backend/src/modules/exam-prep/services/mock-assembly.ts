@@ -4,7 +4,6 @@
  *   the same mock, item for item and option for option. No clock, no I/O, no LLM: items come from
  *   authored words only.
  */
-import { pinyinStringToToneMarks } from "../../../shared/utils/pinyinFormatUtils.js";
 import {
   EXAM_PARTS,
   MOCK_ITEMS_PER_PART,
@@ -44,8 +43,12 @@ function shuffled<T>(values: readonly T[], rng: () => number): T[] {
   return out;
 }
 
+/** A dictionary note names pinyin in brackets, such as "(courteous 您[nin2])"; a learner reads none of it. */
+const DICTIONARY_NOTE = /\s*\([^()]*\[[^\]]*\][^()]*\)|\[[^\]]*\]/g;
+
 function shortMeaning(meaning: string): string {
   return meaning
+    .replace(DICTIONARY_NOTE, "")
     .split(";")
     .map((sense) => sense.trim())
     .filter((sense) => sense.length > 0)
@@ -65,7 +68,7 @@ const PART_SPECS: Record<ExamPart, PartSpec> = {
   },
   listening: {
     prompt: (record) => ({ kind: "audio", text: record.simplified }),
-    answer: (record) => pinyinStringToToneMarks(record.pinyin.trim()),
+    answer: (record) => shortMeaning(record.meaning),
   },
 };
 

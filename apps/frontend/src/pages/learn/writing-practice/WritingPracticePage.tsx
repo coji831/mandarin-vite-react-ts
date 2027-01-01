@@ -1,59 +1,92 @@
 /**
  * @file pages/learn/writing-practice/WritingPracticePage.tsx
  * @description Route container for `/write` (Epic 36 Story 36-3; Epic 55 Story 55-11). Renders the `write` frame and the
- * `write-result` frame of the HSK tab. Composes PageShell -> PageHeader -> PageStack; the state lives in
- * `useWritePractice` and the frames in `features/writing-practice`.
+ * `write-result` frame of the HSK tab, for the level of the learner's HSK goal. The state lives in the
+ * `features/writing-practice` hooks.
  */
 import { useNavigate } from "react-router-dom";
-import { PageHeader, PageShell, PageStack } from "shared/components";
+import { PageHeader, PageShell, PageStack, TitleWithBack } from "shared/components";
 import { hsk_page } from "shared/constants";
+import { useHideMenu } from "shared/hooks";
+import { useAuth } from "features/auth";
+import { useHskGoal } from "features/hsk";
 import {
+  useCharacterFacts,
+  useStrokeQuiz,
   useWritePractice,
-  WRITE_DESCRIPTION,
   WRITE_TITLE,
   WritePracticeView,
   WriteResultView,
+  type WriteLevel,
 } from "features/writing-practice";
 
-export function WritingPracticePage() {
+function WritingScreen({ level, signedIn }: { level: WriteLevel; signedIn: boolean }) {
   const navigate = useNavigate();
-  const practice = useWritePractice(1);
-  const onBack = () => navigate(hsk_page);
+  const practice = useWritePractice(level, signedIn);
+  const quiz = useStrokeQuiz(practice.selected);
+  const { facts, failed, retry } = useCharacterFacts(practice.candidates);
+
+  if (practice.view === "result" && practice.outcome) {
+    return (
+      <WriteResultView
+        character={practice.selected}
+        facts={facts[practice.selected]}
+        outcome={practice.outcome}
+        signedIn={signedIn}
+        status={practice.status}
+        errorMessage={practice.errorMessage}
+        onDone={() => navigate(hsk_page)}
+        onNext={practice.next}
+      />
+    );
+  }
+
+  return (
+    <WritePracticeView
+      level={level}
+      candidates={practice.candidates}
+      facts={facts}
+      factsFailed={failed}
+      onRetryFacts={retry}
+      selected={practice.selected}
+      onSelect={practice.select}
+      canvasRef={quiz.canvasRef}
+      strokeData={quiz.status}
+      written={quiz.written}
+      total={quiz.total}
+      mistakes={quiz.mistakes}
+      playing={quiz.playing}
+      status={practice.status}
+      errorMessage={practice.errorMessage}
+      onClear={quiz.clear}
+      onShowStrokes={quiz.showStrokes}
+      onCheck={() => void practice.check(quiz)}
+      onGrade={(grade) => void practice.grade(grade)}
+    />
+  );
+}
+
+export function WritingPracticePage() {
+  // The title row holds Back, so the shell draws no Menu beside it.
+  useHideMenu();
+  const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useAuth();
+  const signedIn = isAuthenticated && !isLoading;
+  const goal = useHskGoal(signedIn);
+  const level = goal.level ?? 1;
 
   return (
     <PageShell archetype="detail">
       <PageStack size="default">
-        <PageHeader title={WRITE_TITLE} description={WRITE_DESCRIPTION} />
-        {practice.view === "result" && practice.outcome ? (
-          <WriteResultView
-            character={practice.selected}
-            outcome={practice.outcome}
-            onDone={onBack}
-            onNext={practice.next}
-          />
+        <TitleWithBack onBack={() => navigate(hsk_page)}>
+          <PageHeader title={WRITE_TITLE} />
+        </TitleWithBack>
+        {isLoading || goal.status === "loading" ? (
+          <p role="status" className="font-sm text-secondary m-0">
+            Loading…
+          </p>
         ) : (
-          <WritePracticeView
-            level={practice.level}
-            onLevelChange={practice.setLevel}
-            candidates={practice.candidates}
-            selected={practice.selected}
-            onSelect={practice.select}
-            strokes={practice.strokes}
-            strokeData={practice.strokeData}
-            showStrokes={practice.showStrokes}
-            status={practice.status}
-            errorMessage={practice.errorMessage}
-            onBeginStroke={practice.beginStroke}
-            onExtendStroke={practice.extendStroke}
-            onEndStroke={practice.endStroke}
-            onClear={practice.clearStrokes}
-            onToggleStrokes={practice.toggleStrokes}
-            onStrokeCount={practice.reportStrokeCount}
-            onStrokeDataMissing={practice.reportStrokeDataMissing}
-            onCheck={practice.check}
-            onGrade={practice.grade}
-            onBack={onBack}
-          />
+          <WritingScreen key={level} level={level} signedIn={signedIn} />
         )}
       </PageStack>
     </PageShell>

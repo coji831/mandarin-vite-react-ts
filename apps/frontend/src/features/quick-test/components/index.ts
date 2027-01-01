@@ -8,3 +8,5 @@ export { QuickTestQuestionView } from "./QuickTestQuestionView";
 export type { QuickTestQuestionViewProps } from "./QuickTestQuestionView";
 export { QuickTestResultView } from "./QuickTestResultView";
 export type { QuickTestResultViewProps } from "./QuickTestResultView";
+export { QuickTestUndoNotice } from "./QuickTestUndoNotice";
+export type { QuickTestUndoNoticeProps } from "./QuickTestUndoNotice";

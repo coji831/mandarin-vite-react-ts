@@ -20,6 +20,7 @@ const READY: HskViewFacts = {
   progressStatus: "ready",
   goalStatus: "ready",
   summary: SUMMARY,
+  resume: false,
 };
 
 describe("deriveHskView", () => {
@@ -47,6 +48,15 @@ describe("deriveHskView", () => {
     expect(
       deriveHskView({ ...READY, summary: { ...SUMMARY, words: { ...SUMMARY.words, read: 0 } } }),
     ).toBe("new");
+  });
+
+  it("shows the saved-session frame when a run is saved", () => {
+    expect(deriveHskView({ ...READY, resume: true })).toBe("resume");
+  });
+
+  it("keeps the level view for an untouched HSK 2, so the picker stays", () => {
+    const untouched = { ...SUMMARY, level: 2 as const, words: { ...SUMMARY.words, read: 0 } };
+    expect(deriveHskView({ ...READY, summary: untouched })).toBe("ready");
   });
 
   it("shows ready for a learner with studied words", () => {

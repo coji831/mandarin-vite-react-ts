@@ -21,6 +21,7 @@
   line-height: var(--lh-tight);
   padding: var(--space-xs) var(--space-sm);
   cursor: pointer;
+  min-height: 44px;
   transition:
     background-color var(--transition-fast),
     border-color var(--transition-fast),

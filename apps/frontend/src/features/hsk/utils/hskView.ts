@@ -6,7 +6,7 @@
  */
 import type { ProgressSummary } from "@mandarin/shared-types";
 
-export type HskView = "loading" | "error" | "guest" | "new" | "ready";
+export type HskView = "loading" | "error" | "guest" | "new" | "resume" | "ready";
 
 export interface HskViewFacts {
   authLoading: boolean;
@@ -14,6 +14,8 @@ export interface HskViewFacts {
   progressStatus: "loading" | "ready" | "failed";
   goalStatus: "loading" | "ready" | "failed";
   summary: ProgressSummary | null;
+  /** A daily run is saved and the learner has not left its frame. */
+  resume: boolean;
 }
 
 export function deriveHskView(facts: HskViewFacts): HskView {
@@ -22,7 +24,9 @@ export function deriveHskView(facts: HskViewFacts): HskView {
   if (facts.progressStatus === "failed" || facts.goalStatus === "failed") return "error";
   if (facts.progressStatus === "loading" || facts.goalStatus === "loading") return "loading";
   if (!facts.summary) return "error";
-  return facts.summary.words.read === 0 ? "new" : "ready";
+  if (facts.resume) return "resume";
+  // The `hsk-new` frame has no level picker, so only HSK 1 uses it; another level keeps the picker to switch back.
+  return facts.summary.level === 1 && facts.summary.words.read === 0 ? "new" : "ready";
 }
 
 /** HSK 1 words not yet read, never below zero. */

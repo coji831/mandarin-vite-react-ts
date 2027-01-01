@@ -1,16 +1,12 @@
-/**
- * @file WritePracticeView.css
- * @description The frame shares the canvas size variables with the overlay so both align.
- */
-.trace-frame {
-  /* One size at every width keeps overlay and canvas aligned and fits 320px. */
-  --canvas-size: 160px;
-  --canvas-size-mobile: 160px;
-  align-items: flex-start;
+/* The writing canvas of the `write` frame. The size is the one `useStrokeQuiz` draws at, so it is a layout value. */
+.write-canvas {
+  width: 240px;
+  min-height: 240px;
+  margin-inline: auto;
+  border: 1px dashed var(--ink-2);
+  border-radius: var(--radius-sm);
+  touch-action: none;
 }
-
-@media (forced-colors: active) {
-  .trace-frame .stroke-anim-canvas-wrapper {
-    border: 1px solid CanvasText;
-  }
+.write-canvas[hidden] {
+  display: none;
 }

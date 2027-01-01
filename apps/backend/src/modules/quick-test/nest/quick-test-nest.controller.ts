@@ -4,6 +4,7 @@
  *
  * Routes (ROUTE_PATTERNS.quickTest*):
  *   - `GET /v1/quick-test/questions` -> public. Returns the ten questions without the answer key (guests included).
+ *   - `GET /v1/quick-test/last` -> `RequireAuthGuard`. `{ markedCount }`: the words an undo would unmark now.
  *   - `POST /v1/quick-test/submit` -> `RequireAuthGuard` and `DenyAdminStudyWriteGuard`. Body is
  *     `{ answers: [{ questionId, optionId }] }`; any other shape is 400 `VALIDATION_ERROR`. Marks the correct words known.
  *   - `POST /v1/quick-test/undo` -> `RequireAuthGuard` and `DenyAdminStudyWriteGuard`. Reverses the last submit only; 404
@@ -28,6 +29,7 @@ import {
 import type { Request } from "express";
 import type {
   QuickTestAnswer,
+  QuickTestLastEnvelope,
   QuickTestQuestionsEnvelope,
   QuickTestSubmitEnvelope,
   QuickTestUndoEnvelope,
@@ -121,6 +123,22 @@ export class QuickTestNestController {
       throw new InternalServerErrorException({
         code: "INTERNAL_ERROR",
         message: "Failed to submit quick test",
+      });
+    }
+  }
+
+  /** GET /v1/quick-test/last: how many words the learner can still undo. */
+  @Get("last")
+  @UseGuards(RequireAuthGuard)
+  async last(@Req() req: Request): Promise<QuickTestLastEnvelope> {
+    const userId = requireUserId(req, "Failed to load quick test submit");
+    try {
+      return { success: true, data: await this.service.lastSubmit(userId) };
+    } catch (err) {
+      logger.error("Failed to load quick test submit", err);
+      throw new InternalServerErrorException({
+        code: "LOAD_ERROR",
+        message: "Failed to load quick test submit",
       });
     }
   }

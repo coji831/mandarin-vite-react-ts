@@ -120,7 +120,7 @@ describe("QuickTestQuestionPage", () => {
 });
 
 describe("QuickTestResultPage", () => {
-  it("a signed-in learner submits every answer and sees the marked count with a link to Progress", async () => {
+  it("a signed-in learner submits every answer and sees the marked count", async () => {
     submitQuickTest.mockResolvedValue({ submitId: "s1", total: 2, markedWordIds: ["w1"] });
     renderAt("/hsk/quick-test");
     await waitFor(() =>
@@ -133,7 +133,6 @@ describe("QuickTestResultPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "See result" }));
     expect(await screen.findByRole("heading", { level: 1, name: "1 of 2" })).toBeTruthy();
     expect(screen.getByText("1 word marked as known. You can undo this in Progress.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Undo in Progress" })).toBeTruthy();
     expect(submitQuickTest).toHaveBeenCalledWith([
       { questionId: "q1", optionId: "a1" },
       { questionId: "q2", optionId: "b1" },

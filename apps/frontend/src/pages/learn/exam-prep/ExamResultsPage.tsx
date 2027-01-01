@@ -5,7 +5,7 @@
  * Without a scored mock in the session, and with no sitting id, the page shows the empty state with a link to the mock.
  * "Study the misses" opens the daily session; "Skip words I got right" and "Back to HSK" open the HSK page.
  */
-import { Empty, TextLink } from "@coji831/spine-react";
+import { Button, Empty } from "@coji831/spine-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ExamResultsView, useExamResults } from "features/exam-prep";
 import { PageHeader, PageShell, PageStack } from "shared/components";
@@ -16,14 +16,14 @@ export function ExamResultsPage() {
   const { sittingId } = useParams<{ sittingId: string }>();
   const results = useExamResults(sittingId);
   const showView = results.results !== null || results.status !== "ready";
+  const title = results.results
+    ? `${results.results.correct} of ${results.results.total}`
+    : "Mock results";
 
   return (
     <PageShell archetype="reports">
       <PageStack>
-        <PageHeader
-          title="Mock results"
-          description="Your score by part and the topics you missed."
-        />
+        <PageHeader title={title} />
         {showView ? (
           <ExamResultsView
             results={results.results}
@@ -36,11 +36,20 @@ export function ExamResultsPage() {
             onSignIn={() => navigate(login_page)}
           />
         ) : (
-          <Empty
-            title="No results yet"
-            description="Finish a mock to see your score here."
-            action={<TextLink onClick={() => navigate(test_mock)}>Take a mock</TextLink>}
-          />
+          <>
+            <Empty
+              title="No results yet"
+              description="Finish a mock to see your score here."
+              action={
+                <Button variant="primary" onClick={() => navigate(test_mock)}>
+                  Take a mock
+                </Button>
+              }
+            />
+            <Button variant="secondary" onClick={() => navigate(hsk_page)}>
+              Back to HSK
+            </Button>
+          </>
         )}
       </PageStack>
     </PageShell>

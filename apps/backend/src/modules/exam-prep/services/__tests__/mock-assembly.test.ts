@@ -64,13 +64,13 @@ describe("assembleMock (Story 46-4, epic 55)", () => {
     }
   });
 
-  it("builds reading items as word -> meaning and listening items as audio -> pinyin", () => {
+  it("builds reading items as word -> meaning and listening items as audio -> meaning", () => {
     const mock = assembleMock(POOL, { level: 2, seed: 3 });
     const listenItem = mock?.items[0];
     const listenWord = POOL.find((p) => p.id === wordIdOf(listenItem?.itemId ?? ""));
     expect(listenItem?.prompt).toEqual({ kind: "audio", text: listenWord?.simplified });
     const listenKey = listenItem?.options.find((o) => o.id === listenItem.correctOptionId);
-    expect(listenKey?.text).toBe(listenWord?.pinyin);
+    expect(listenKey?.text).toBe(listenWord?.meaning.split("; ").slice(0, 2).join("; "));
 
     const readItem = mock?.items[MOCK_ITEMS_PER_PART];
     const word = POOL.find((p) => p.id === wordIdOf(readItem?.itemId ?? ""));
@@ -82,6 +82,18 @@ describe("assembleMock (Story 46-4, epic 55)", () => {
         "; second sense " +
         Number(word?.id.slice(-5)),
     );
+  });
+
+  it("keeps dictionary notation out of the answers", () => {
+    const noted: ExamItemRecord[] = makePool(MOCK_ITEMS_PER_PART).map((p, i) => ({
+      ...p,
+      meaning: `you ${i} (informal, as opposed to courteous 您[nin2]); thou 汝[ru3]`,
+    }));
+    const mock = assembleMock(noted, { level: 1, seed: 1 });
+    const texts = mock?.items.flatMap((item) => item.options.map((o) => o.text)) ?? [];
+    expect(texts.length).toBeGreaterThan(0);
+    expect(texts.filter((text) => /[[\]()]/.test(text))).toEqual([]);
+    expect(texts[0]).toMatch(/^you \d+; thou 汝$/);
   });
 
   it("sets one 1200-second mock contract for the whole mock", () => {
@@ -97,15 +109,6 @@ describe("assembleMock (Story 46-4, epic 55)", () => {
     );
   });
 
-  it("refuses the whole mock when only one part is short", () => {
-    const listeningShort: ExamItemRecord[] = makePool(25).map((p, index) =>
-      index < 10 ? { ...p, pinyin: " " } : p,
-    );
-    expect(countAuthoredItems(listeningShort, "listening")).toBe(15);
-    expect(countAuthoredItems(listeningShort, "reading")).toBe(25);
-    expect(assembleMock(listeningShort, { level: 1, seed: 1 })).toBeNull();
-  });
-
   it("offers no part when there are no authored items", () => {
     expect(assembleMock([], { level: 1, seed: 1 })).toBeNull();
     expect(countAuthoredItems([], "reading")).toBe(0);
@@ -114,13 +117,13 @@ describe("assembleMock (Story 46-4, epic 55)", () => {
 
   it("offers no part below the option count and ignores rows without an answer text", () => {
     expect(assembleMock(makePool(3), { level: 1, seed: 1 })).toBeNull();
-    const blank: ExamItemRecord[] = makePool(5).map((p) => ({ ...p, pinyin: " " }));
+    const blank: ExamItemRecord[] = makePool(5).map((p) => ({ ...p, meaning: " " }));
     expect(countAuthoredItems(blank, "listening")).toBe(0);
-    expect(countAuthoredItems(blank, "reading")).toBe(5);
+    expect(countAuthoredItems(blank, "reading")).toBe(0);
   });
 
   it("collapses rows that share an answer text so options stay unambiguous", () => {
-    const dup: ExamItemRecord[] = makePool(8).map((p) => ({ ...p, pinyin: "same" }));
+    const dup: ExamItemRecord[] = makePool(8).map((p) => ({ ...p, meaning: "same" }));
     expect(countAuthoredItems(dup, "listening")).toBe(0);
   });
 

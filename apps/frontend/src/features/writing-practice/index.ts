@@ -7,7 +7,7 @@ export { WritePracticeView, WriteResultView } from "./components";
 export type { WritePracticeViewProps, WriteResultViewProps } from "./components";
 export { TraceOverlay } from "./components/TraceOverlay/TraceOverlay";
 export type { TraceOverlayProps } from "./components/TraceOverlay/TraceOverlay";
-export { useTraceCycle, useWritePractice } from "./hooks";
+export { useCharacterFacts, useStrokeQuiz, useTraceCycle, useWritePractice } from "./hooks";
 export type { UseTraceCycleResult, UseWritePracticeResult, WriteView } from "./hooks";
 export { rateHandwriting } from "./services/handwritingService";
 export {
@@ -18,5 +18,5 @@ export {
   subsetForLevel,
 } from "./constants/subset";
 export type { WriteLevel } from "./constants/subset";
-export { SUBSET_COPY, WRITE_DESCRIPTION, WRITE_TITLE } from "./constants/copy";
-export type { TracePoint, TraceStroke, WriteOutcome } from "./types";
+export { WRITE_TITLE } from "./constants/copy";
+export type { CharacterFacts, TracePoint, TraceStroke, WriteOutcome } from "./types";

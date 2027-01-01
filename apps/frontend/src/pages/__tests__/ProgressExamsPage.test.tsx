@@ -2,8 +2,8 @@
  * @file pages/__tests__/ProgressExamsPage.test.tsx
  * @description Epic 53 / Story 53-4: the past-exams page draws its frames in order: a guest is sent to `/progress`, an
  *   ended sign-in shows the expired frame, offline and a failed read show no rows. Rows show the mock and quiz copy, an
- *   unknown quiz reads "Quiz", a date outside this year shows its year, at most 20 of each are drawn, and no "See
- *   results" control is drawn. The history service is the seam, mocked here.
+ *   unknown quiz reads "Quiz", a date outside this year shows its year, at most 20 of each are drawn, and "See results"
+ *   opens a mock's sitting. The history service is the seam, mocked here.
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -26,13 +26,12 @@ vi.mock("features/auth", () => ({ useAuth: () => authState }));
 
 const YEAR = new Date().getFullYear();
 const EXAM = {
-  id: "e1",
+  sittingId: "s1",
   level: 1,
-  part: "listening",
-  score: 32,
+  correct: 32,
   total: 40,
-  scaledScore: 80,
   completedAt: new Date(YEAR, 11, 28, 10).toISOString(),
+  parts: [{ part: "listening" }],
 };
 const QUIZ = {
   id: "q1",
@@ -48,6 +47,7 @@ function renderPage(path = "/progress/exams") {
       <Routes>
         <Route path="/progress" element={<h1>Progress stub</h1>} />
         <Route path="/progress/exams" element={<ProgressExamsPage />} />
+        <Route path="/test/results/s1" element={<h1>Sitting stub</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -92,7 +92,7 @@ describe("ProgressExamsPage frames (Epic 53 / Story 53-4)", () => {
     expect(fetchExams).not.toHaveBeenCalled();
   });
 
-  it("draws the mock and quiz rows with their copy, the Back row and the two buttons, and no See results", async () => {
+  it("draws the mock and quiz rows with their copy, the Back row and the two buttons", async () => {
     renderPage();
     expect(await screen.findByText("HSK 1 mock · 32 of 40")).toBeInTheDocument();
     expect(screen.getByText("Listening · 28 December")).toBeInTheDocument();
@@ -101,7 +101,12 @@ describe("ProgressExamsPage frames (Epic 53 / Story 53-4)", () => {
     expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New mock exam" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Take a quiz" })).toBeInTheDocument();
-    expect(screen.queryByText(/see results/i)).not.toBeInTheDocument();
+  });
+
+  it("See results opens the stored sitting of that mock", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: /^See results/ }));
+    expect(screen.getByRole("heading", { name: "Sitting stub" })).toBeInTheDocument();
   });
 
   it("an unknown quiz type reads Quiz, and a date outside this year shows its year", async () => {
@@ -142,7 +147,7 @@ describe("ProgressExamsPage frames (Epic 53 / Story 53-4)", () => {
   });
 
   it("draws at most 20 of each, the newest first", async () => {
-    const exams = Array.from({ length: 22 }, (_, i) => ({ ...EXAM, id: `e${i}` }));
+    const exams = Array.from({ length: 22 }, (_, i) => ({ ...EXAM, sittingId: `e${i}` }));
     const quizzes = Array.from({ length: 22 }, (_, i) => ({ ...QUIZ, id: `q${i}` }));
     fetchExams.mockResolvedValue(exams);
     fetchQuizzes.mockResolvedValue(quizzes);

@@ -18,3 +18,15 @@ export function markedNote(marked: number): string {
     ? "1 word marked as known. You can undo this in Progress."
     : `${marked} words marked as known. You can undo this in Progress.`;
 }
+
+export const QUICK_TEST_UNDO_ERROR = "We could not undo it. Try again.";
+
+const words = (count: number) => (count === 1 ? "1 word" : `${count} words`);
+
+export function quickTestUndoCopy(count: number): string {
+  return `The quick test marked ${words(count)} as known.`;
+}
+
+export function quickTestUndoneCopy(count: number): string {
+  return `Undone: ${words(count)} no longer marked as known.`;
+}

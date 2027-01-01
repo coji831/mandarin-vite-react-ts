@@ -4,10 +4,9 @@
  * The intro: 40 questions, about 20 minutes, optional, and it locks nothing. "Begin" starts the whole mock and goes to
  * the question screen; "Not now" and "Close" return to HSK.
  */
-import { Button } from "@coji831/spine-react";
 import { useNavigate } from "react-router-dom";
 import { ExamIntroView, useExamIntro } from "features/exam-prep";
-import { PageHeader, PageShell, PageStack } from "shared/components";
+import { PageHeader, PageShell, PageStack, TitleWithBack } from "shared/components";
 import { hsk_page, test_mock_question } from "shared/constants";
 
 export function ExamMockIntroPage() {
@@ -17,11 +16,9 @@ export function ExamMockIntroPage() {
   return (
     <PageShell archetype="detail">
       <PageStack>
-        <PageHeader title={`HSK ${intro.level} mock`}>
-          <Button variant="secondary" onClick={() => navigate(hsk_page)}>
-            Close
-          </Button>
-        </PageHeader>
+        <TitleWithBack backLabel="Close" onBack={() => navigate(hsk_page)}>
+          <PageHeader title={`HSK ${intro.level} mock`} />
+        </TitleWithBack>
         <ExamIntroView
           status={intro.status}
           onBegin={intro.begin}

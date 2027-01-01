@@ -38,6 +38,12 @@ describe("ExamMockService (Story 46-4, epic 55)", () => {
     expect(mock.items).toHaveLength(MOCK_ITEM_COUNT);
     expect(mock.items.filter((i) => i.part === "listening")).toHaveLength(MOCK_ITEMS_PER_PART);
     expect(mock.items.filter((i) => i.part === "reading")).toHaveLength(MOCK_ITEMS_PER_PART);
+    // Listening asks for the meaning (`test-question` frame), so no option is the word's pinyin.
+    const pool = makePool(MOCK_ITEMS_PER_PART);
+    const listening = mock.items.find((i) => i.part === "listening")!;
+    for (const option of listening.options) {
+      expect(pool.map((p) => p.pinyin)).not.toContain(option.text);
+    }
     expect(mock.timeLimitSeconds).toBe(1200);
     expect(mock.timeLimitSource).toBe("mock_contract");
   });
@@ -49,17 +55,6 @@ describe("ExamMockService (Story 46-4, epic 55)", () => {
     await expect(start).rejects.toMatchObject({
       part: "listening",
       available: MOCK_ITEMS_PER_PART - 1,
-      required: MOCK_ITEMS_PER_PART,
-    });
-  });
-
-  it("refuses the whole mock when only reading is short", async () => {
-    // 25 rows: the first 10 have no listening answer text, so listening has 15 and reading has 25.
-    const listeningShort = makePool(25).map((p, index) => (index < 10 ? { ...p, pinyin: " " } : p));
-    const { service } = build({ 1: listeningShort });
-    await expect(service.startMock({ level: 1 })).rejects.toMatchObject({
-      part: "listening",
-      available: 15,
       required: MOCK_ITEMS_PER_PART,
     });
   });

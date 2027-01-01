@@ -5,8 +5,7 @@
  * asks them to sign in. Close returns to HSK.
  */
 import { useNavigate } from "react-router-dom";
-import { PageHeader, PageShell, PageStack } from "shared/components";
-import { Button } from "@coji831/spine-react";
+import { PageHeader, PageShell, PageStack, TitleWithBack } from "shared/components";
 import { hsk_page, quick_test_question } from "shared/constants";
 import { QuickTestIntroView, useQuickTestIntro } from "features/quick-test";
 
@@ -17,11 +16,9 @@ export function QuickTestIntroPage() {
   return (
     <PageShell archetype="detail">
       <PageStack>
-        <PageHeader title="Quick test">
-          <Button variant="secondary" onClick={() => navigate(hsk_page)}>
-            Close
-          </Button>
-        </PageHeader>
+        <TitleWithBack backLabel="Close" onBack={() => navigate(hsk_page)}>
+          <PageHeader title="Quick test" />
+        </TitleWithBack>
         <QuickTestIntroView
           status={intro.status}
           onBegin={() => navigate(quick_test_question)}

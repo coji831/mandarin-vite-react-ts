@@ -113,8 +113,7 @@ describe("ExamResultsPage", () => {
   it("a user sees the session score with one primary button, Study the misses", () => {
     useExamSessionStore.setState({ score: SCORE });
     const { container } = renderAt("/test/results");
-    expect(screen.getByRole("heading", { level: 1, name: "Mock results" })).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 2, name: "1 of 2" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "1 of 2" })).toBeTruthy();
     expect(container.querySelectorAll(".sp-btn-primary")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Study the misses" }));
     expect(screen.getByText("Session page")).toBeTruthy();
@@ -122,7 +121,7 @@ describe("ExamResultsPage", () => {
 
   it("a signed-in learner opens a past sitting by its id", async () => {
     renderAt("/test/results/s-1");
-    expect(await screen.findByRole("heading", { level: 2, name: "32 of 40" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "32 of 40" })).toBeTruthy();
     expect(fetchSitting).toHaveBeenCalledWith("s-1");
     expect(screen.getByText("Listening 14 of 20 · Reading 18 of 20")).toBeTruthy();
   });

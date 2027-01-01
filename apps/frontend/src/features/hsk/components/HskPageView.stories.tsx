@@ -1,6 +1,6 @@
 /**
  * HskPageView stories — props-based (Epic 55 / Stories 55-8, 55-9), one per design-note state: signed-in ready, guest,
- * guest save error, signed-in save error, loading, load error and new. The page container wires the data.
+ * guest save error, signed-in save error, loading, load error, new and resume. The page container wires the data.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MemoryRouter } from "react-router-dom";
@@ -32,7 +32,8 @@ const meta: Meta<HskPageViewProps> = {
     level: 1,
     onLevelChange: () => {},
     summary: SUMMARY,
-    hasSavedRun: false,
+    totals: null,
+    onBackToLevel: () => {},
     isFastCasual: false,
     onRetry: () => {},
     saveFailed: false,
@@ -45,8 +46,8 @@ type Story = StoryObj<typeof HskPageView>;
 
 export const SignedIn: Story = {};
 
-export const SignedInSaved: Story = {
-  args: { hasSavedRun: true },
+export const Resume: Story = {
+  args: { view: "resume" },
 };
 
 export const SaveFailed: Story = {
@@ -54,7 +55,7 @@ export const SaveFailed: Story = {
 };
 
 export const Guest: Story = {
-  args: { view: "guest", summary: null, level: 2 },
+  args: { view: "guest", summary: null, totals: { level: 1, words: 300, characters: 74 } },
 };
 
 export const GuestSaveFailed: Story = {

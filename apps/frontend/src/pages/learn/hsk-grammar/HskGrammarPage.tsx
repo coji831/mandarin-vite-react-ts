@@ -7,8 +7,9 @@
  *   `useGrammarByLevel`.
  */
 import { useNavigate } from "react-router-dom";
-import { Button, PageHeader, PageShell, PageStack } from "shared/components";
+import { PageHeader, PageShell, PageStack, TitleWithBack } from "shared/components";
 import { hsk_page } from "shared/constants";
+import { useHideMenu } from "shared/hooks";
 import { openHub } from "shared/hub-entry";
 import { useAuth } from "features/auth";
 import {
@@ -19,6 +20,8 @@ import {
 } from "features/grammar";
 
 export function HskGrammarPage() {
+  // The title row holds Back, so the shell draws no Menu beside it.
+  useHideMenu();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const signedIn = isAuthenticated && !authLoading;
@@ -36,10 +39,9 @@ export function HskGrammarPage() {
   return (
     <PageShell archetype="list">
       <PageStack>
-        <Button variant="secondary" onClick={() => navigate(hsk_page)}>
-          Back
-        </Button>
-        <PageHeader title={`HSK ${level} grammar`} />
+        <TitleWithBack onBack={() => navigate(hsk_page)}>
+          <PageHeader title={`HSK ${level} grammar`} />
+        </TitleWithBack>
         <HskGrammarView
           level={level}
           status={grammar.status}

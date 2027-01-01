@@ -1,161 +1,148 @@
 /**
  * @file WritePracticeView.tsx
- * @description The `write` frame (Epic 55 / Story 55-11): level and character picks (RadioGroup), the temporary local
- * writing canvas (`TraceOverlay`), the optional stroke reference, Clear and Check. When the shared stroke player
- * reports no stroke data for the character, the frame offers the self-grade fallback instead of Check.
- * Presentational only: state lives in `useWritePractice`; the page wires it.
+ * @description The `write` frame (Epic 55 / Story 55-11): character picks named by pinyin (never by the character to be
+ * written), the prompt, the writing canvas that checks each stroke, Show strokes, Clear, Report and Check. When the
+ * character has no stroke data, the learner grades the attempt instead. Presentational: the page wires the hooks.
  */
-import { Alert, RadioGroup } from "@coji831/spine-react";
-import { Button, CharacterStrokePlayer } from "shared/components";
+import { Alert } from "@coji831/spine-react";
+import { Button, ButtonRow, PickRow } from "shared/components";
 
 import {
-  BACK_LABEL,
   CHECK_LABEL,
   CLEAR_LABEL,
+  FACTS_ERROR_TITLE,
   GOT_IT_LABEL,
-  HIDE_STROKES_LABEL,
   LOADING_STROKES_MESSAGE,
   MISSED_IT_LABEL,
   NO_STROKE_DATA_DESCRIPTION,
   NO_STROKE_DATA_TITLE,
+  REPORT_LABEL,
+  RETRY_LABEL,
   SAVING_GRADE_MESSAGE,
-  SUBSET_COPY,
   SHOW_STROKES_LABEL,
-  WRITE_LEVEL_LABEL,
+  strokeProgressCopy,
   WRITE_PICK_LABEL,
-  WRITE_PROMPT,
+  WRITING_AREA_LABEL,
+  writePickHeading,
+  writePrompt,
 } from "../../constants/copy";
 import type { WriteLevel } from "../../constants/subset";
-import type {
-  GradeStatus,
-  SelfGrade,
-  StrokeDataStatus,
-  TracePoint,
-  TraceStroke,
-} from "../../types";
-import { TraceOverlay } from "../TraceOverlay/TraceOverlay";
+import type { CharacterFacts, GradeStatus, SelfGrade, StrokeDataStatus } from "../../types";
 import "./WritePracticeView.css";
 
 export type WritePracticeViewProps = {
   level: WriteLevel;
-  onLevelChange: (level: WriteLevel) => void;
   candidates: readonly string[];
+  facts: Readonly<Record<string, CharacterFacts>>;
+  factsFailed: boolean;
+  onRetryFacts: () => void;
   selected: string;
   onSelect: (character: string) => void;
-  strokes: TraceStroke[];
+  canvasRef: (node: HTMLDivElement | null) => void;
   strokeData: StrokeDataStatus;
-  showStrokes: boolean;
+  written: number;
+  total: number;
+  mistakes: number;
+  playing: boolean;
   status: GradeStatus;
   errorMessage: string | null;
-  onBeginStroke: (point: TracePoint) => void;
-  onExtendStroke: (point: TracePoint) => void;
-  onEndStroke: () => void;
   onClear: () => void;
-  onToggleStrokes: () => void;
-  onStrokeCount: (total: number) => void;
-  onStrokeDataMissing: () => void;
+  onShowStrokes: () => void;
   onCheck: () => void;
   onGrade: (grade: SelfGrade) => void;
-  onBack: () => void;
 };
 
-const LEVEL_OPTIONS = [
-  { value: "1", label: "HSK 1" },
-  { value: "2", label: "HSK 2" },
-];
+/** Two characters can read the same (他, 她), so a repeated pinyin is numbered. */
+function pickLabels(
+  candidates: readonly string[],
+  facts: Readonly<Record<string, CharacterFacts>>,
+): string[] {
+  const seen = new Map<string, number>();
+  return candidates.map((character, index) => {
+    const pinyin = facts[character]?.pinyin;
+    if (!pinyin) return `Character ${index + 1}`;
+    const count = (seen.get(pinyin) ?? 0) + 1;
+    seen.set(pinyin, count);
+    return count === 1 ? pinyin : `${pinyin} (${count})`;
+  });
+}
 
 export function WritePracticeView({
   level,
-  onLevelChange,
   candidates,
+  facts,
+  factsFailed,
+  onRetryFacts,
   selected,
   onSelect,
-  strokes,
+  canvasRef,
   strokeData,
-  showStrokes,
+  written,
+  total,
+  mistakes,
+  playing,
   status,
   errorMessage,
-  onBeginStroke,
-  onExtendStroke,
-  onEndStroke,
   onClear,
-  onToggleStrokes,
-  onStrokeCount,
-  onStrokeDataMissing,
+  onShowStrokes,
   onCheck,
   onGrade,
-  onBack,
 }: WritePracticeViewProps) {
   const submitting = status === "submitting";
+  const ready = strokeData === "ready";
+  const labels = pickLabels(candidates, facts);
+  const chosen = facts[selected];
 
   return (
     <>
-      <div className="flex items-center gap-sm flex-wrap">
-        <Button variant="secondary" onClick={onBack}>
-          {BACK_LABEL}
-        </Button>
-      </div>
-
-      <RadioGroup
-        name="write-level"
-        label={WRITE_LEVEL_LABEL}
-        layout="horizontal"
-        value={String(level)}
-        options={LEVEL_OPTIONS}
-        onChange={(value) => onLevelChange(Number(value) as WriteLevel)}
-      />
-
-      <p className="font-sm text-muted">{SUBSET_COPY}</p>
-      <p className="font-sm text-muted">{WRITE_PROMPT}</p>
-      <RadioGroup
+      <p className="font-sm text-secondary m-0">{writePickHeading(level)}</p>
+      <PickRow
         name="write-character"
         label={WRITE_PICK_LABEL}
-        layout="horizontal"
+        columns={4}
         value={selected}
-        options={candidates.map((character) => ({ value: character, label: character }))}
+        options={candidates.map((character, index) => ({
+          value: character,
+          label: labels[index] ?? "",
+        }))}
         onChange={onSelect}
       />
 
-      <div className="trace-frame flex-center relative">
-        {/* The stroke player always mounts so its data load reports; it is shown only on request. */}
-        <div hidden={!showStrokes}>
-          <CharacterStrokePlayer
-            key={selected}
-            character={selected}
-            mode="mini"
-            autoPlay={showStrokes}
-            onStrokeCount={onStrokeCount}
-            onLoadError={onStrokeDataMissing}
-          />
-        </div>
-        <TraceOverlay
-          strokes={strokes}
-          interactive
-          onBegin={onBeginStroke}
-          onExtend={onExtendStroke}
-          onEnd={onEndStroke}
-        />
-      </div>
+      {factsFailed && (
+        <Alert tone="error" title={FACTS_ERROR_TITLE}>
+          <Button variant="secondary" onClick={onRetryFacts}>
+            {RETRY_LABEL}
+          </Button>
+        </Alert>
+      )}
+      {chosen && (
+        <p role="status" className="font-lg fw-600 text-primary m-0">
+          {writePrompt(chosen.pinyin, chosen.meaning)}
+        </p>
+      )}
 
-      <div className="flex items-center gap-sm flex-wrap">
-        <Button variant="secondary" onClick={onToggleStrokes}>
-          {showStrokes ? HIDE_STROKES_LABEL : SHOW_STROKES_LABEL}
-        </Button>
-        <Button variant="ghost" onClick={onClear} disabled={strokes.length === 0}>
-          {CLEAR_LABEL}
-        </Button>
-      </div>
-
+      <div
+        ref={canvasRef}
+        className="write-canvas"
+        role="group"
+        aria-label={WRITING_AREA_LABEL}
+        hidden={strokeData === "missing"}
+      />
       {strokeData === "loading" && (
-        <p role="status" className="font-sm text-muted">
+        <p role="status" className="font-sm text-secondary m-0">
           {LOADING_STROKES_MESSAGE}
+        </p>
+      )}
+      {ready && (
+        <p role="status" className="font-sm text-secondary text-center m-0">
+          {strokeProgressCopy(written, total, mistakes)}
         </p>
       )}
 
       {strokeData === "missing" && (
         <Alert tone="neutral" title={NO_STROKE_DATA_TITLE}>
           <p>{NO_STROKE_DATA_DESCRIPTION}</p>
-          <div className="flex items-center gap-sm flex-wrap">
+          <ButtonRow>
             <Button
               variant="secondary"
               disabled={submitting}
@@ -166,27 +153,41 @@ export function WritePracticeView({
             <Button variant="primary" disabled={submitting} onClick={() => onGrade("got_it")}>
               {GOT_IT_LABEL}
             </Button>
-          </div>
+          </ButtonRow>
         </Alert>
       )}
 
       {submitting && (
-        <p role="status" className="font-sm text-muted">
+        <p role="status" className="font-sm text-secondary m-0">
           {SAVING_GRADE_MESSAGE}
         </p>
       )}
       {errorMessage && (
-        <p role="alert" className="font-sm text-error">
+        <p role="alert" className="font-sm text-error m-0">
           {errorMessage}
         </p>
       )}
 
-      {strokeData === "ready" && (
-        <div className="flex items-center gap-sm flex-wrap">
-          <Button variant="primary" size="lg" onClick={onCheck}>
-            {CHECK_LABEL}
-          </Button>
-        </div>
+      <ButtonRow>
+        <Button variant="secondary" onClick={onShowStrokes} disabled={!ready || playing}>
+          {SHOW_STROKES_LABEL}
+        </Button>
+        <Button variant="secondary" onClick={onClear} disabled={!ready || written + mistakes === 0}>
+          {CLEAR_LABEL}
+        </Button>
+      </ButtonRow>
+      {/* Where a report goes is epic 57's; the button holds the place until then. */}
+      <Button variant="secondary" disabled>
+        {REPORT_LABEL}
+      </Button>
+      {strokeData !== "missing" && (
+        <Button
+          variant="primary"
+          onClick={onCheck}
+          disabled={!ready || playing || written + mistakes === 0}
+        >
+          {CHECK_LABEL}
+        </Button>
       )}
     </>
   );

@@ -4,12 +4,13 @@
  *   signed-in learner, the device for a guest), the counts from Progress, and "a session is saved" from the saved daily
  *   run. The level picker shows the saved goal; choosing a level saves it through `useHskGoal`.
  */
-import { useCallback } from "react";
-import type { HskGoalLevel, ProgressSummary } from "@mandarin/shared-types";
+import { useCallback, useState } from "react";
+import type { HskGoalLevel, HskLevelTotals, ProgressSummary } from "@mandarin/shared-types";
 import { useAuth } from "features/auth";
 import { useProgressSummary } from "features/progress";
 import { useHasSavedRun } from "features/session";
 import { useHskGoal, type GoalSaveStatus } from "./useHskGoal";
+import { useLevelTotals } from "./useLevelTotals";
 import { deriveHskView, type HskView } from "../utils/hskView";
 
 export const DEFAULT_HSK_LEVEL: HskGoalLevel = 1;
@@ -21,15 +22,19 @@ export interface UseHskPageResult {
   saveStatus: GoalSaveStatus;
   retrySave: () => void;
   summary: ProgressSummary | null;
-  hasSavedRun: boolean;
+  totals: HskLevelTotals | null;
+  backToLevel: () => void;
   reload: () => void;
 }
 
 export function useHskPage(): UseHskPageResult {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const signedIn = isAuthenticated && !authLoading;
-  const progress = useProgressSummary(signedIn);
   const goal = useHskGoal(signedIn);
+  const level = goal.level ?? DEFAULT_HSK_LEVEL;
+  const progress = useProgressSummary(signedIn && goal.status === "ready", level);
+  const totals = useLevelTotals(!authLoading && !isAuthenticated, level);
+  const [leftResume, setLeftResume] = useState(false);
   const hasSavedRun = useHasSavedRun(signedIn);
 
   const view = deriveHskView({
@@ -38,23 +43,27 @@ export function useHskPage(): UseHskPageResult {
     progressStatus: progress.status,
     goalStatus: goal.status,
     summary: progress.summary,
+    resume: hasSavedRun && !leftResume,
   });
 
   const reloadProgress = progress.reload;
   const reloadGoal = goal.reload;
+  const goalFailed = goal.status === "failed";
   const reload = useCallback(() => {
-    reloadProgress();
-    reloadGoal();
-  }, [reloadProgress, reloadGoal]);
+    // The counts are read once the goal is known, so reloading a failed goal reads them too.
+    if (goalFailed) reloadGoal();
+    else reloadProgress();
+  }, [goalFailed, reloadProgress, reloadGoal]);
 
   return {
     view,
-    level: goal.level ?? DEFAULT_HSK_LEVEL,
+    level,
     setLevel: goal.save,
     saveStatus: goal.saveStatus,
     retrySave: goal.retrySave,
     summary: progress.summary,
-    hasSavedRun,
+    totals,
+    backToLevel: useCallback(() => setLeftResume(true), []),
     reload,
   };
 }

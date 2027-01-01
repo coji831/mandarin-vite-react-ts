@@ -12,6 +12,7 @@ import { HskPage } from "../HskPage";
 const fetchSummary = vi.fn();
 const fetchGoal = vi.fn();
 const fetchSavedRun = vi.fn();
+const fetchTotals = vi.fn();
 let signedIn = true;
 
 vi.mock("features/auth", () => ({
@@ -19,6 +20,7 @@ vi.mock("features/auth", () => ({
 }));
 vi.mock("features/progress/services/progressSummaryService", () => ({
   fetchProgressSummary: (...a: unknown[]) => fetchSummary(...a),
+  fetchLevelTotals: (...a: unknown[]) => fetchTotals(...a),
   localTzOffsetMinutes: () => 0,
 }));
 const putGoal = vi.fn();
@@ -56,6 +58,7 @@ beforeEach(() => {
   fetchGoal.mockReset().mockResolvedValue(1);
   fetchSavedRun.mockReset().mockResolvedValue(null);
   putGoal.mockReset();
+  fetchTotals.mockReset().mockResolvedValue({ level: 2, words: 200, characters: 28 });
 });
 
 describe("HskPage, signed in", () => {
@@ -72,12 +75,27 @@ describe("HskPage, signed in", () => {
     fetchSavedRun.mockResolvedValue({ updatedAt: new Date().toISOString() });
     renderPage();
     expect(await screen.findByRole("button", { name: "Continue session" })).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: "HSK 1" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to HSK level" }));
+    expect(screen.getByRole("radio", { name: "HSK 1" })).toBeTruthy();
+  });
+
+  it("reads the counts of the goal's level, and keeps the picker when that level is untouched", async () => {
+    fetchGoal.mockResolvedValue(2);
+    fetchSummary.mockResolvedValue({
+      ...SUMMARY,
+      level: 2,
+      words: { ...SUMMARY.words, read: 0 },
+    });
+    renderPage();
+    expect(await screen.findByText("Read: 0 of 300 words")).toBeTruthy();
+    expect(fetchSummary).toHaveBeenCalledWith(0, 2);
   });
 
   it("shows the new empty state with Start HSK 1 when no word is read", async () => {
     fetchSummary.mockResolvedValue({ ...SUMMARY, words: { ...SUMMARY.words, read: 0 } });
     renderPage();
-    expect(await screen.findByText("No HSK words studied yet")).toBeTruthy();
+    expect(await screen.findByText("Nothing studied at HSK 1 yet.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Start HSK 1" })).toBeTruthy();
   });
 
@@ -113,7 +131,7 @@ describe("HskPage, saving the goal", () => {
 });
 
 describe("HskPage, guest", () => {
-  it("sends no request and reads the goal from the device", () => {
+  it("reads the goal from the device and asks only for the size of its level", async () => {
     signedIn = false;
     localStorage.setItem(GUEST_HSK_GOAL_KEY, "2");
     renderPage();
@@ -122,5 +140,7 @@ describe("HskPage, guest", () => {
     expect(fetchSummary).not.toHaveBeenCalled();
     expect(fetchGoal).not.toHaveBeenCalled();
     expect(fetchSavedRun).not.toHaveBeenCalled();
+    expect(await screen.findByText("HSK 2: 0 of 200 words")).toBeTruthy();
+    expect(fetchTotals).toHaveBeenCalledWith(2);
   });
 });

@@ -1,26 +1,26 @@
 /**
  * @file apps/backend/src/modules/progress/repositories/ProgressSummaryRepository.ts
- * @description Read-only Prisma queries for the Progress summary (Epic 53 / Story 53-2): the HSK 1 word and writing-list
+ * @description Read-only Prisma queries for the Progress summary (Epic 53 / Story 53-2): a level's word and writing-list
  *   sets, and the learner's correct recognition and handwriting answers over them. A read only.
  */
 import { SKILL_DIMENSIONS } from "@mandarin/shared-constants";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
 
 export class ProgressSummaryRepository {
-  /** The HSK 1 word ids, each once even when a word is tagged at several levels. */
-  async levelOneWordIds(): Promise<string[]> {
+  /** The word ids of a level, each once even when a word is tagged at several levels. */
+  async wordIds(level: number): Promise<string[]> {
     const rows = await prisma.wordHskLevel.findMany({
-      where: { hskLevel: 1 },
+      where: { hskLevel: level },
       select: { wordId: true },
       distinct: ["wordId"],
     });
     return rows.map((row) => row.wordId);
   }
 
-  /** The HSK 1 handwriting writing-list character ids. */
-  async writingListCharacterIds(): Promise<string[]> {
+  /** The handwriting writing-list character ids of a level. */
+  async writingListCharacterIds(level: number): Promise<string[]> {
     const rows = await prisma.characterHskLevel.findMany({
-      where: { hskLevel: 1, character: { isHskHandwritingSubset: true } },
+      where: { hskLevel: level, character: { isHskHandwritingSubset: true } },
       select: { characterId: true },
     });
     return rows.map((row) => row.characterId);

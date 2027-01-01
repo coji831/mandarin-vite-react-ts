@@ -7,6 +7,8 @@
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import type {
   QuickTestAnswer,
+  QuickTestLastEnvelope,
+  QuickTestUndoEnvelope,
   QuickTestQuestion,
   QuickTestQuestionsEnvelope,
   QuickTestSubmitBody,
@@ -31,6 +33,18 @@ export async function submitQuickTest(answers: QuickTestAnswer[]): Promise<Quick
     body,
   );
   return response.data.data;
+}
+
+/** How many words the learner's last submit marked and an undo would unmark. Signed-in only. */
+export async function fetchLastQuickTest(): Promise<number> {
+  const response = await apiClient.get<QuickTestLastEnvelope>(ROUTE_PATTERNS.quickTestLast);
+  return response.data.data.markedCount;
+}
+
+/** Reverses the last submit and returns how many words were unmarked. */
+export async function undoQuickTest(): Promise<number> {
+  const response = await apiClient.post<QuickTestUndoEnvelope>(ROUTE_PATTERNS.quickTestUndo, {});
+  return response.data.data.unmarkedWordIds.length;
 }
 
 /** The answers the submit takes: one per answered question, in question order. */

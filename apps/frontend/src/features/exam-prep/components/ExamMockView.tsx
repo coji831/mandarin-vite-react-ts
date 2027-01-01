@@ -2,7 +2,7 @@
  * @file features/exam-prep/components/ExamMockView.tsx
  * @description Presentational whole-mock question body (Epic 46 / Story 46-7; Epic 55 / Story 55-12; `detail`
  * archetype, Focus). One of 40 items at a time: a Progress bar with "Question n of 40", the countdown, the prompt
- * (reading text, or a Play button for listening, or its text fallback), a RadioGroup of choices, "Can't listen now"
+ * (reading text, or a Play button for listening, or its text fallback), the choices as picks, "Can't listen now"
  * on listening items, and a primary Next, or "See results" on the last step. "Close" opens the leave confirm, a
  * spine Modal with "Keep going" (initial focus) and "Leave".
  *
@@ -12,8 +12,8 @@
  * to Close when the confirm closes.
  */
 import { useEffect, useRef } from "react";
-import { Alert, Box, Button, Modal, Progress, RadioGroup, Stack } from "@coji831/spine-react";
-import { CountdownTimer } from "shared/components";
+import { Alert, Button, Modal, Progress, Stack } from "@coji831/spine-react";
+import { CountdownTimer, PageHeader, PickRow } from "shared/components";
 import { useHanzi } from "shared/hooks";
 import { EXAM_LEAVE_COPY, EXAM_LEAVE_TITLE, EXAM_OFFLINE_MESSAGE } from "../constants";
 import type { ExamSubmitStatus } from "../hooks";
@@ -79,15 +79,11 @@ export function ExamMockView({
   }, [leaveOpen]);
 
   const locked = timeUp || submitStatus === "submitting" || submitStatus === "done";
-  const options = item.options.map((option) => ({
-    value: option.id,
-    label: text(option.text),
-    disabled: locked,
-  }));
+  const options = item.options.map((option) => ({ value: option.id, label: text(option.text) }));
   const showSubmit = isLast || timeUp;
   const isListening = item.prompt.kind === "audio";
   const showAudio = isListening && !textOnly;
-  const answered = selectedOptionId !== null;
+  const heading = isListening ? "Listen and choose the meaning" : "Choose the meaning";
 
   return (
     <Stack gap="md">
@@ -103,70 +99,65 @@ export function ExamMockView({
         />
       ) : null}
 
-      <Stack direction="row" gap="sm" justify="between" align="center" wrap>
-        <Button ref={closeRef} variant="secondary" onClick={onOpenLeave}>
-          Close
-        </Button>
+      <div className="flex-between gap-sm">
+        <div className="flex-align-center gap-sm">
+          <Button ref={closeRef} variant="secondary" onClick={onOpenLeave}>
+            Close
+          </Button>
+          <span className="font-sm text-secondary">
+            Question {index + 1} of {total}
+          </span>
+        </div>
         <CountdownTimer seconds={secondsLeft} />
-      </Stack>
+      </div>
 
-      <Stack gap="xs">
-        <span className="font-sm text-secondary">
-          Question {index + 1} of {total}. {answered ? "Answered." : "Not answered yet."}
-        </span>
-        <Progress
-          value={Math.round(((index + 1) / total) * 100)}
-          label={`${index + 1} of ${total}`}
-          aria-label="Mock progress"
-        />
-      </Stack>
+      <Progress
+        value={Math.round(((index + 1) / total) * 100)}
+        label={`${index + 1} of ${total}`}
+        aria-label="Mock progress"
+      />
 
-      <Box as="section" variant="card" padding="md" radius="lg" aria-label="Question">
-        <Stack gap="md">
-          {showAudio ? (
-            <Stack direction="row" gap="sm" wrap>
-              <Button
-                variant="secondary"
-                disabled={locked}
-                onClick={() => onPlayAudio(item.prompt.text)}
-              >
-                Play
-              </Button>
-              <Button variant="secondary" disabled={locked} onClick={onSwitchToText}>
-                Can&apos;t listen now
-              </Button>
-            </Stack>
-          ) : (
-            <p lang={lang ?? "zh"} className="font-3xl">
-              {text(item.prompt.text)}
-            </p>
-          )}
-          <RadioGroup
-            name={`exam-item-${item.itemId}`}
-            label={isListening ? "Listen and choose the meaning" : "Choose the meaning"}
-            layout="vertical"
-            options={options}
-            value={selectedOptionId}
-            onChange={onSelect}
-          />
-          <Stack direction="row" gap="sm" justify="end" wrap>
-            {showSubmit ? (
-              <Button
-                variant="primary"
-                onClick={onSubmit}
-                disabled={submitDisabled}
-                loading={submitStatus === "submitting"}
-              >
-                See results
-              </Button>
-            ) : (
-              <Button variant="primary" onClick={onNext}>
-                Next
-              </Button>
-            )}
-          </Stack>
-        </Stack>
-      </Box>
+      <PageHeader title={heading} />
+
+      {showAudio ? (
+        <Button variant="secondary" disabled={locked} onClick={() => onPlayAudio(item.prompt.text)}>
+          Play
+        </Button>
+      ) : (
+        <p lang={lang ?? "zh"} className="font-3xl text-center m-0">
+          {text(item.prompt.text)}
+        </p>
+      )}
+
+      <PickRow
+        name={`exam-item-${item.itemId}`}
+        label={heading}
+        columns={2}
+        disabled={locked}
+        options={options}
+        value={selectedOptionId}
+        onChange={onSelect}
+      />
+
+      {showAudio ? (
+        <Button variant="secondary" disabled={locked} onClick={onSwitchToText}>
+          Can&apos;t listen now
+        </Button>
+      ) : null}
+      {showSubmit ? (
+        <Button
+          variant="primary"
+          onClick={onSubmit}
+          disabled={submitDisabled}
+          loading={submitStatus === "submitting"}
+        >
+          See results
+        </Button>
+      ) : (
+        <Button variant="primary" onClick={onNext}>
+          Next
+        </Button>
+      )}
 
       <Modal
         isOpen={leaveOpen}
@@ -175,7 +166,7 @@ export function ExamMockView({
         size="sm"
         initialFocusRef={keepGoingRef}
         footer={
-          <Stack direction="row" gap="sm" justify="end" wrap>
+          <Stack direction="col" gap="sm" className="w-full">
             <Button ref={keepGoingRef} variant="primary" onClick={onKeepGoing}>
               Keep going
             </Button>

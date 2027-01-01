@@ -243,6 +243,17 @@ v26.15.1 here; CI and production use 24.
   - Node 26 here versus CI on 24: accepted.
   - The audit findings (frontend-audit HIGH and MEDIUM items, backend-audit partial) are unchanged: the owner did not respond to them in this answer.
 
+## Fixes after the audit (2027-01-01)
+
+An audit of the built screens against the wireframes found faults that the close checks had passed. Fixed on this branch:
+
+- Writing checks real strokes; mock listening answers are meanings, without dictionary notation.
+- The HSK, quick test, mock, results, grammar and past-exam screens follow their frames; each past mock has "See results".
+- The quick test can be undone from Progress; the audit seed gives a learner an HSK goal and a quick-test record.
+- `GET /v1/progress/level-totals` and `GET /v1/quick-test/last` are new.
+- The screen check now covers all 14 frames of this epic (`EPIC=55 npm run e2e:screens`).
+- The level picker is the frame's pick buttons (a native radio group) in place of spine `RadioGroup`.
+
 ## Design note (UI epics only)
 
 Component sets per surface are in each UI story doc under "Screens". Shared rules:

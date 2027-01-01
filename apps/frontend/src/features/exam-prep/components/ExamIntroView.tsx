@@ -50,14 +50,12 @@ export function ExamIntroView({ status, onBegin, onNotNow }: ExamIntroViewProps)
 
       <p className="m-0">{EXAM_INTRO_COPY}</p>
 
-      <Stack direction="row" gap="sm" justify="between" wrap>
-        <Button variant="secondary" onClick={onNotNow}>
-          Not now
-        </Button>
-        <Button variant="primary" onClick={onBegin} disabled={blocked} loading={busy}>
-          Begin
-        </Button>
-      </Stack>
+      <Button variant="secondary" onClick={onNotNow}>
+        Not now
+      </Button>
+      <Button variant="primary" onClick={onBegin} disabled={blocked} loading={busy}>
+        Begin
+      </Button>
     </Stack>
   );
 }

@@ -19,6 +19,13 @@ vi.mock("../../features/progress/services/progressSummaryService", () => ({
   localTzOffsetMinutes: () => 420,
 }));
 
+const { lastMock, undoMock } = vi.hoisted(() => ({ lastMock: vi.fn(), undoMock: vi.fn() }));
+
+vi.mock("../../features/quick-test/services/quickTestService", () => ({
+  fetchLastQuickTest: lastMock,
+  undoQuickTest: undoMock,
+}));
+
 let authState = { isAuthenticated: true, isLoading: false, sessionExpired: false };
 vi.mock("features/auth", () => ({ useAuth: () => authState }));
 
@@ -42,6 +49,8 @@ beforeEach(() => {
   authState = { isAuthenticated: true, isLoading: false, sessionExpired: false };
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(SUMMARY);
+  lastMock.mockReset().mockResolvedValue(0);
+  undoMock.mockReset().mockResolvedValue(7);
   Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
 });
 
@@ -122,5 +131,18 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
     expect(screen.getByText(/You are offline/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
     expect(screen.queryByText(/HSK 1, of/)).not.toBeInTheDocument();
+  });
+});
+
+describe("ProgressPage quick test undo (Epic 55 / Story 55-14)", () => {
+  it("offers to undo the last quick test, unmarks the words and reads the counts again", async () => {
+    lastMock.mockResolvedValue(7);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Undo the quick test" }));
+    expect(
+      await screen.findByText("Undone: 7 words no longer marked as known."),
+    ).toBeInTheDocument();
+    expect(undoMock).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

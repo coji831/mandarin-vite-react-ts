@@ -6,7 +6,7 @@
  * intro.
  */
 import { Navigate, useNavigate } from "react-router-dom";
-import { PageHeader, PageShell, PageStack } from "shared/components";
+import { PageShell, PageStack } from "shared/components";
 import { hsk_page, quick_test_intro, quick_test_result } from "shared/constants";
 import {
   QuickTestQuestionView,
@@ -22,7 +22,6 @@ function QuickTestStep({ question }: { question: QuickTestQuestion }) {
   return (
     <PageShell archetype="detail">
       <PageStack>
-        <PageHeader title={`What does ${question.chinese} mean?`} />
         <QuickTestQuestionView
           question={step.question}
           index={step.index}

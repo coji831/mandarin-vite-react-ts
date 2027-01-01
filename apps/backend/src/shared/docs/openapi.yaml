@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 95 route paths
+    This reference documents the full NestJS 11 route surface: 97 route paths
     across the 30 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics,
     observability, phonetic-clusters, preferences, progress, progression, quick-test, quiz, radicals,
@@ -7356,6 +7356,90 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/quick-test/last:
+    get:
+      summary: How many words the learner can still undo
+      tags:
+        - Quick test
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`. 0 when nothing was submitted or the last submit is undone.
+      responses:
+        "200":
+          description: The count an undo would unmark
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    enum: [true]
+                  data:
+                    type: object
+                    required: [markedCount]
+                    properties:
+                      markedCount: { type: integer }
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load quick test submit (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/progress/level-totals:
+    get:
+      summary: The size of an HSK level
+      tags:
+        - Progress
+      description: |
+        Public. The same word and writing-list counts the summary reads against.
+      parameters:
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [1, 2]
+            default: 1
+      responses:
+        "200":
+          description: Level totals
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    enum: [true]
+                  data:
+                    type: object
+                    required: [level, words, characters]
+                    properties:
+                      level: { type: integer }
+                      words: { type: integer }
+                      characters: { type: integer }
+        "400":
+          description: level is not 1 or 2 (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load level totals (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
   /v1/progress/summary:
     get:
       summary: The signed-in learner's Progress counts
@@ -7375,6 +7459,13 @@ paths:
             type: integer
             minimum: -840
             maximum: 840
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [1, 2]
+            default: 1
       responses:
         "200":
           description: Progress summary
@@ -7393,7 +7484,7 @@ paths:
                     properties:
                       level:
                         type: integer
-                        enum: [1]
+                        enum: [1, 2]
                       words:
                         type: object
                         required: [total, read, hear, say]

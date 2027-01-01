@@ -115,6 +115,8 @@ export declare const ROUTE_PATTERNS: {
   readonly quickTestQuestions: string;
   readonly quickTestSubmit: string;
   readonly quickTestUndo: string;
+  readonly quickTestLast: string;
+  readonly progressLevelTotals: string;
 };
 
 // HSK Levels
