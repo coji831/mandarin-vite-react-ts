@@ -76,13 +76,13 @@ export class SpeakingGuardrailService {
     return toResponse(winner, true);
   }
 
-  /** The effective weekly target: the override, or the 120-minute floor. */
+  /** The effective weekly target: the override, or the 60-minute floor. */
   async getTarget(userId: string): Promise<number> {
     const stored = await this.repository.findTargetMinutes(userId);
     return stored ?? SPEAKING_TARGET_FLOOR_MINUTES;
   }
 
-  /** Store a target override; 120..1200 whole minutes only. */
+  /** Store a target override; 60..1200 whole minutes only. */
   async setTarget(userId: string, request: SpeakingTargetRequest): Promise<number> {
     const minutes = request.targetMinutes;
     if (

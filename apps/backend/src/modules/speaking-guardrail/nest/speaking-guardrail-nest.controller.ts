@@ -2,11 +2,11 @@
  * @file apps/backend/src/modules/speaking-guardrail/nest/speaking-guardrail-nest.controller.ts
  * @description NestJS controller for the speaking guardrail (Epic 37 / Story 37-2).
  *
- * Routes (all `RequireAuthGuard`, the repo's JWT guard; no tier or route gate):
+ * Routes (all `RequireAuthGuard`, the repo's JWT guard; no tier, route or release-flag gate):
  *   - `GET  /v1/speaking/status` — weekly minutes, target, flags, tutor links.
  *   - `POST /v1/speaking/log`    — idempotent on `clientLogId`; the ISO week is
  *     computed server-side from `completedAt`.
- *   - `PUT  /v1/speaking/target` — override 120..1200.
+ *   - `PUT  /v1/speaking/target` — override 60..1200.
  *
  * Errors: invalid input -> 400 `VALIDATION_ERROR`; unexpected failure -> 500
  * (`LOAD_FAILED` / `LOG_FAILED` / `UPDATE_FAILED`). The global
@@ -31,7 +31,6 @@ import type { SpeakingLogResponse, SpeakingStatus } from "@mandarin/shared-types
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
-import { ReleaseFlagGuard, RequireReleaseFlag } from "../../release-flags/index.js";
 import { SpeakingGuardrailService } from "../services/SpeakingGuardrailService.js";
 import { SpeakingValidationError } from "../types/index.js";
 import { parseLogBody, parseTargetBody } from "./speaking-guardrail-validation.js";
@@ -39,8 +38,7 @@ import { parseLogBody, parseTargetBody } from "./speaking-guardrail-validation.j
 const logger = createLogger("SpeakingGuardrailNestController");
 
 @Controller("v1/speaking")
-@UseGuards(RequireAuthGuard, ReleaseFlagGuard)
-@RequireReleaseFlag("guardrail_nudges_enabled")
+@UseGuards(RequireAuthGuard)
 export class SpeakingGuardrailNestController {
   constructor(
     @Inject(SpeakingGuardrailService) private readonly service: SpeakingGuardrailService,

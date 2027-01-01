@@ -1,7 +1,7 @@
 /**
  * @file utils/speakingTarget.ts
  * @description Client-side validation for the weekly speaking target (Epic 37
- * Story 37-7). Mirrors the server contract: an integer from the 120 floor to the
+ * Story 37-7). Mirrors the server contract: an integer from the 60 floor to the
  * 1200 cap, so an out-of-range value never leaves the browser.
  */
 import {

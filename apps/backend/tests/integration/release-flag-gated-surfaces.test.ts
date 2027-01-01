@@ -3,13 +3,11 @@
  * @description DB-backed proof for Epic 48 / Story 48-4 surface gating. It boots the real `AppModule`
  *   against the test database and checks, for each gated live surface, that the router refuses with
  *   404 NOT_FOUND when its flag row is OFF, and reaches the handler when the row is ON:
- *   - `guardrail_nudges_enabled` gates `GET /v1/speaking/status` (speaking guardrail);
  *   - `writing_surface_enabled` gates `POST /v1/study/handwriting/rate` (writing surface);
  *   - `bridge_enabled` gates `GET /v1/bridge/queue` (guest policy `follow`: a guest reads the row);
  *   - `month4_pivot_enabled` gates `GET /v1/progression/pivot-status` (guest policy `follow`).
- *   A guest on the guardrail route is still refused with 401 by the auth guard, whatever the flag.
  *
- *   The test writes the two flag rows and restores their prior state in `afterAll`. No
+ *   The test writes the flag rows and restores their prior state in `afterAll`. No
  *   `describe.skipIf`: an unreachable test database fails this file instead of skipping it.
  */
 
@@ -32,11 +30,9 @@ if (!db.available) {
 const { AppModule } = await import("../../src/nest/app.module.js");
 const { configureNestShellApp } = await import("../../src/nest/configure-app.js");
 
-const GUARDRAIL_FLAG = "guardrail_nudges_enabled";
 const WRITING_FLAG = "writing_surface_enabled";
 const BRIDGE_FLAG = "bridge_enabled";
 const PIVOT_FLAG = "month4_pivot_enabled";
-const GUARDRAIL_PATH = "/api/v1/speaking/status";
 const WRITING_PATH = "/api/v1/study/handwriting/rate";
 const BRIDGE_PATH = "/api/v1/bridge/queue";
 const PIVOT_PATH = "/api/v1/progression/pivot-status";
@@ -60,7 +56,7 @@ async function setFlag(flagKey: string, isEnabled: boolean): Promise<void> {
 
 describe("release flags gate the live surfaces against the test database (Epic 48 / Story 48-4, DB)", () => {
   beforeAll(async () => {
-    for (const flagKey of [GUARDRAIL_FLAG, WRITING_FLAG, BRIDGE_FLAG, PIVOT_FLAG]) {
+    for (const flagKey of [WRITING_FLAG, BRIDGE_FLAG, PIVOT_FLAG]) {
       priorRows.set(
         flagKey,
         await prisma.featureFlag.findUnique({
@@ -91,24 +87,6 @@ describe("release flags gate the live surfaces against the test database (Epic 4
       }
     }
     await disconnectDatabase();
-  });
-
-  it("refuses the guardrail surface with 404 NOT_FOUND when its flag is OFF, and reaches it when ON", async () => {
-    await setFlag(GUARDRAIL_FLAG, false);
-    const off = await request(app.getHttpServer())
-      .get(GUARDRAIL_PATH)
-      .set("Authorization", `Bearer ${learnerToken}`);
-    expect(off.status).toBe(404);
-    expect(off.body).toMatchObject({
-      code: RELEASE_FLAG_OFF_ERROR.code,
-      message: RELEASE_FLAG_OFF_ERROR.message,
-    });
-
-    await setFlag(GUARDRAIL_FLAG, true);
-    const on = await request(app.getHttpServer())
-      .get(GUARDRAIL_PATH)
-      .set("Authorization", `Bearer ${learnerToken}`);
-    expect(on.status).toBe(200);
   });
 
   it("refuses the writing surface with 404 NOT_FOUND when its flag is OFF, and reaches the handler when ON", async () => {
@@ -186,11 +164,5 @@ describe("release flags gate the live surfaces against the test database (Epic 4
     const off = await request(app.getHttpServer()).get(PIVOT_PATH);
     expect(off.status).toBe(200);
     expect(off.body).toMatchObject({ pivoted: false, eligible: false, track: null });
-  });
-
-  it("keeps the auth guard first: a guest gets 401 on the guardrail surface whatever the flag says", async () => {
-    await setFlag(GUARDRAIL_FLAG, true);
-    const guest = await request(app.getHttpServer()).get(GUARDRAIL_PATH);
-    expect(guest.status).toBe(401);
   });
 });

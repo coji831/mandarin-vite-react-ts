@@ -20,7 +20,7 @@ export async function postSpeakingLog(input: SpeakingLogRequest): Promise<Speaki
   return response.data;
 }
 
-/** PUT /v1/speaking/target — the server enforces the 120 floor and 1200 cap. */
+/** PUT /v1/speaking/target — the server enforces the 60 floor and 1200 cap. */
 export async function putSpeakingTarget(targetMinutes: number): Promise<{ targetMinutes: number }> {
   const response = await apiClient.put<{ targetMinutes: number }>(ROUTE_PATTERNS.speakingTarget, {
     targetMinutes,

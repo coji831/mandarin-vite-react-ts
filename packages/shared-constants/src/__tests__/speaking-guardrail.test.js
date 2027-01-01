@@ -12,14 +12,14 @@ import {
 
 describe("speaking guardrail constants (Story 37-1)", () => {
   it("pins the floor, prompt length and cap", () => {
-    expect(SPEAKING_TARGET_FLOOR_MINUTES).toBe(120);
+    expect(SPEAKING_TARGET_FLOOR_MINUTES).toBe(60);
     expect(SPEAKING_PROMPT_MINUTES).toBe(15);
     expect(SPEAKING_TARGET_MAX_MINUTES).toBe(1200);
     expect(SPEAKING_SESSION_TYPES).toEqual({ PROMPT: "prompt", EXTERNAL: "external" });
   });
 
   it("is re-exported from the package index", () => {
-    expect(shared.SPEAKING_TARGET_FLOOR_MINUTES).toBe(120);
+    expect(shared.SPEAKING_TARGET_FLOOR_MINUTES).toBe(60);
     expect(shared.isoWeekKey).toBe(isoWeekKey);
     expect(shared.SPEAKING_PROMPTS).toBe(SPEAKING_PROMPTS);
     expect(shared.SPEAKING_TUTOR_LINKS).toBe(SPEAKING_TUTOR_LINKS);

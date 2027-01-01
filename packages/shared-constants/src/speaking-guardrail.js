@@ -1,13 +1,13 @@
 /**
  * Speaking guardrail constants (Epic 37 / Story 37-1).
  *
- * Seam contract shared by the backend module and the frontend: the fixed weekly
+ * Seam contract shared by the backend module and the frontend: the weekly
  * target floor, the prompt length, the topic prompts, the outbound tutor links
  * and the pure UTC ISO-week key. Dependency-free by rule.
  */
 
 /** Weekly spoken-output target floor, in minutes (never overridden below this). */
-export const SPEAKING_TARGET_FLOOR_MINUTES = 120;
+export const SPEAKING_TARGET_FLOOR_MINUTES = 60;
 
 /** Length of one in-app guided speaking prompt, in minutes. */
 export const SPEAKING_PROMPT_MINUTES = 15;

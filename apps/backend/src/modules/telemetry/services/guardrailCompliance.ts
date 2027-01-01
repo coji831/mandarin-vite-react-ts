@@ -6,7 +6,7 @@
  *
  * - Weekly speaking minutes against the per-learner target. The minutes are the sum of
  *   `speaking_session_logged` payload minutes in the ISO week (UTC, Monday start) that contains
- *   `weekOf`. The target is `resolveSpeakingTargetMinutes(weeklyStudyHours)`: the 120-minute floor
+ *   `weekOf`. The target is `resolveSpeakingTargetMinutes(weeklyStudyHours)`: the 60-minute floor
  *   when `weeklyStudyHours` is unset, otherwise hours times 60, clamped to [floor, cap].
  * - The two-consecutive-zero-output-week flag. A week is zero-output when the learner logged no
  *   speaking minutes in it. The count is the run of zero-output completed weeks ending at the most
@@ -35,7 +35,7 @@ export const SPEAKING_SESSION_EVENT_TYPE = TAXONOMY_ONLY_EVENT_NAME.speakingSess
 /** Event the Epic 37 emitter writes when the zero-output flag is raised. */
 export const ZERO_OUTPUT_FLAG_EVENT_TYPE = TAXONOMY_ONLY_EVENT_NAME.speakingZeroOutputFlagged;
 
-/** Default weekly speaking target: the 120-minute (2 h) floor. */
+/** Default weekly speaking target: the 60-minute (1 h) floor. */
 export const GUARDRAIL_DEFAULT_TARGET_MINUTES = SPEAKING_TARGET_FLOOR_MINUTES;
 
 /** Upper bound on a resolved weekly speaking target. */
@@ -102,7 +102,7 @@ export function weekIndexOf(instant: Date): number {
 
 /**
  * The weekly speaking target from `weeklyStudyHours`. `null` or `undefined` gives the default
- * 120-minute floor. Otherwise the value must be a positive integer number of hours; the result
+ * 60-minute floor. Otherwise the value must be a positive integer number of hours; the result
  * is hours times 60, clamped to [floor, cap].
  */
 export function resolveSpeakingTargetMinutes(weeklyStudyHours: number | null | undefined): number {

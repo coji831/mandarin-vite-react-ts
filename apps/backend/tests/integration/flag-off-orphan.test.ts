@@ -12,6 +12,8 @@
  *
  * The learner is a real `User` row. Its tone-gate pass and track are set through the real router decision
  * and a fixture `PhaseGate` row (the gate pass route itself is walked in learner-chain-e2e.test.ts).
+ * The speaking routes are no longer gated (Epic 56 / Story 56-1): one case proves they answer while
+ * `guardrail_nudges_enabled` is OFF.
  * Gemini is mocked at the module boundary. No skip path: an unreachable database fails the file.
  */
 
@@ -222,42 +224,36 @@ describe("flag OFF returns the prior behaviour with no orphaned rows (Epic 48 / 
     expect((await learnerRowCounts()).handwritingCards).toBe(before.handwritingCards + 1);
   });
 
-  it("guardrail surface: OFF refuses status, log and target with no speaking row written; ON writes them", async () => {
+  it("speaking routes: status, log and target answer with the guardrail flag OFF", async () => {
     await toggleFlag(GUARDRAIL_FLAG, false);
     const before = await learnerRowCounts();
-    const logBody = {
-      clientLogId: `orphan-${runId}-off`,
-      sessionType: "external",
-      durationMinutes: 30,
-      completedAt: new Date().toISOString(),
-    };
 
-    expectFlagOff(
-      await request(app.getHttpServer())
-        .get(api("/v1/speaking/status"))
-        .set("Authorization", `Bearer ${learnerToken}`),
-    );
-    expectFlagOff(
-      await request(app.getHttpServer())
-        .post(api("/v1/speaking/log"))
-        .set("Authorization", `Bearer ${learnerToken}`)
-        .send(logBody),
-    );
-    expectFlagOff(
-      await request(app.getHttpServer())
-        .put(api("/v1/speaking/target"))
-        .set("Authorization", `Bearer ${learnerToken}`)
-        .send({ targetMinutes: SPEAKING_TARGET_FLOOR_MINUTES }),
-    );
-    expect(await learnerRowCounts()).toEqual(before);
+    const status = await request(app.getHttpServer())
+      .get(api("/v1/speaking/status"))
+      .set("Authorization", `Bearer ${learnerToken}`);
+    expect(status.status).toBe(200);
+    expect(status.body.targetMinutes).toBe(SPEAKING_TARGET_FLOOR_MINUTES);
 
-    await toggleFlag(GUARDRAIL_FLAG, true);
-    const on = await request(app.getHttpServer())
+    const log = await request(app.getHttpServer())
       .post(api("/v1/speaking/log"))
       .set("Authorization", `Bearer ${learnerToken}`)
-      .send({ ...logBody, clientLogId: `orphan-${runId}-on` });
-    expect(on.status).toBe(200);
+      .send({
+        clientLogId: `orphan-${runId}-speaking`,
+        sessionType: "prompt",
+        durationMinutes: 5,
+        completedAt: new Date().toISOString(),
+      });
+    expect(log.status).toBe(200);
     expect((await learnerRowCounts()).speakingLog).toBe(before.speakingLog + 1);
+
+    const putTarget = (targetMinutes: number) =>
+      request(app.getHttpServer())
+        .put(api("/v1/speaking/target"))
+        .set("Authorization", `Bearer ${learnerToken}`)
+        .send({ targetMinutes });
+    expect((await putTarget(SPEAKING_TARGET_FLOOR_MINUTES - 1)).status).toBe(400);
+    expect((await putTarget(SPEAKING_TARGET_FLOOR_MINUTES)).status).toBe(200);
+    expect((await learnerRowCounts()).speakingTarget).toBe(1);
   });
 
   it("bridge surface: OFF refuses confirm, carryover, queue and completion (learner and guest) with no transition written; ON writes one", async () => {

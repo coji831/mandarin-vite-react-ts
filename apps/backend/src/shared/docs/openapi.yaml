@@ -6233,10 +6233,11 @@ paths:
       security:
         - bearerAuth: []
       description: |
-        Current UTC ISO-week minutes, the weekly target (the 120-minute floor
+        Current UTC ISO-week minutes, the weekly target (the 60-minute floor
         unless overridden), the zero-week count, the guardrail and below-pace
         flags, the pace minutes and the plain outbound tutor links. Required
-        auth (`RequireAuthGuard`); gates no tier or route.
+        auth (`RequireAuthGuard`); gates no tier or route and sits behind no
+        release flag.
       responses:
         "200":
           description: Speaking status (camelCase)
@@ -6253,7 +6254,7 @@ paths:
                     minimum: 0
                   targetMinutes:
                     type: integer
-                    minimum: 120
+                    minimum: 60
                     maximum: 1200
                   consecutiveZeroWeeks:
                     type: integer
@@ -6310,8 +6311,8 @@ paths:
       security:
         - bearerAuth: []
       description: |
-        Records one in-app prompt (exactly 15 minutes) or one external session
-        (1 to 240 minutes). The server computes the UTC ISO week key from
+        Records one in-app prompt or one external session, each 1 to 240 whole
+        minutes. The server computes the UTC ISO week key from
         `completedAt`; `completedAt` must not be in the future. Idempotent on
         `clientLogId` per user: a replay returns the first row with
         `replayed: true` and creates no second row. Required auth.
@@ -6405,8 +6406,8 @@ paths:
       security:
         - bearerAuth: []
       description: |
-        Stores a weekly target override of 120 to 1200 whole minutes. The
-        fixed 120-minute floor applies when no override exists. Required auth.
+        Stores a weekly target override of 60 to 1200 whole minutes. The
+        fixed 60-minute floor applies when no override exists. Required auth.
       requestBody:
         required: true
         content:
@@ -6416,7 +6417,7 @@ paths:
               properties:
                 targetMinutes:
                   type: integer
-                  minimum: 120
+                  minimum: 60
                   maximum: 1200
               required:
                 - targetMinutes
@@ -6430,12 +6431,12 @@ paths:
                 properties:
                   targetMinutes:
                     type: integer
-                    minimum: 120
+                    minimum: 60
                     maximum: 1200
                 required:
                   - targetMinutes
         "400":
-          description: Target below 120, above 1200 or not a whole number (VALIDATION_ERROR)
+          description: Target below 60, above 1200 or not a whole number (VALIDATION_ERROR)
           content:
             application/json:
               schema:

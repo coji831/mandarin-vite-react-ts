@@ -120,7 +120,7 @@ describe("SpeakingGuardrailPanel", () => {
       completedAt: new Date().toISOString(),
     });
     renderPanel(true);
-    expect(await screen.findByText("15 / 120 min")).toBeInTheDocument();
+    expect(await screen.findByText("15 / 60 min")).toBeInTheDocument();
     expect(screen.queryByText("Start 15-Min Guided Prompt Now")).toBeNull();
     expect(screen.queryByText("You are behind this week's speaking pace")).toBeNull();
     await waitFor(() => expect(requested).not.toHaveBeenCalled());

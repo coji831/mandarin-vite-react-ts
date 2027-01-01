@@ -1,4 +1,4 @@
-export declare const SPEAKING_TARGET_FLOOR_MINUTES: 120;
+export declare const SPEAKING_TARGET_FLOOR_MINUTES: 60;
 export declare const SPEAKING_PROMPT_MINUTES: 15;
 export declare const SPEAKING_TARGET_MAX_MINUTES: 1200;
 

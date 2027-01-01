@@ -4,13 +4,13 @@
  * routes (Epic 37 / Story 37-2). Fail-fast: each parser returns a typed value
  * or throws `SpeakingValidationError`.
  */
-import { SPEAKING_PROMPT_MINUTES, SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
+import { SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
 import type { SpeakingSessionType, SpeakingTargetRequest } from "@mandarin/shared-types";
 import { SpeakingValidationError, type LogSpeakingInput } from "../types/index.js";
 
-/** External sessions are 1..240 minutes. */
-export const SPEAKING_EXTERNAL_MIN_MINUTES = 1;
-export const SPEAKING_EXTERNAL_MAX_MINUTES = 240;
+/** A logged session, prompt or external, is 1..240 minutes. */
+export const SPEAKING_LOG_MIN_MINUTES = 1;
+export const SPEAKING_LOG_MAX_MINUTES = 240;
 /** Tolerated client clock skew when checking "not in the future". */
 export const SPEAKING_FUTURE_SKEW_MS = 60_000;
 const CLIENT_LOG_ID_MAX_LENGTH = 128;
@@ -46,15 +46,9 @@ export function parseLogBody(body: unknown, now: Date = new Date()): LogSpeaking
   if (typeof duration !== "number" || !Number.isInteger(duration)) {
     throw new SpeakingValidationError("durationMinutes must be a whole number");
   }
-  if (sessionType === SPEAKING_SESSION_TYPES.PROMPT) {
-    if (duration !== SPEAKING_PROMPT_MINUTES) {
-      throw new SpeakingValidationError(
-        `durationMinutes must be ${SPEAKING_PROMPT_MINUTES} for a prompt session`,
-      );
-    }
-  } else if (duration < SPEAKING_EXTERNAL_MIN_MINUTES || duration > SPEAKING_EXTERNAL_MAX_MINUTES) {
+  if (duration < SPEAKING_LOG_MIN_MINUTES || duration > SPEAKING_LOG_MAX_MINUTES) {
     throw new SpeakingValidationError(
-      `durationMinutes must be ${SPEAKING_EXTERNAL_MIN_MINUTES} to ${SPEAKING_EXTERNAL_MAX_MINUTES} for an external session`,
+      `durationMinutes must be ${SPEAKING_LOG_MIN_MINUTES} to ${SPEAKING_LOG_MAX_MINUTES}`,
     );
   }
 
