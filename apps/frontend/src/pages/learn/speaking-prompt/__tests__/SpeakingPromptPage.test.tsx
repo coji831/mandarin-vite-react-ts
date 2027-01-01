@@ -151,6 +151,10 @@ function installFakeMicrophone({
 }
 
 const title = (name: string) => screen.getByRole("heading", { level: 1, name });
+/** The h1 behind an open sheet, which the sheet hides from the accessibility tree. */
+const titleBehind = () => screen.getByRole("heading", { level: 1, hidden: true });
+const closeSheet = () =>
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const element = () =>
   waitFor(() => {
@@ -259,43 +263,60 @@ describe("SpeakingPromptPage — Model", () => {
 });
 
 describe("SpeakingPromptPage — Done and later", () => {
-  it("marks said and Save logs a prompt session shown on /speak, with the next prompt", async () => {
+  it("opens the log sheet over the hub, which keeps the finished prompt", async () => {
     renderPage(USER);
     press("Done");
     const sheet = screen.getByRole("dialog", { name: "Log speaking" });
     expect(within(sheet).getByLabelText("Minutes")).toHaveValue(5);
+    expect(titleBehind()).toHaveTextContent("Speak");
+    expect(await screen.findByText("Meet the family · 5 minutes")).toBeInTheDocument();
+    expect(screen.queryByText("叔叔阿姨好！")).toBeNull();
+    expect(localStorage.getItem("speakingGuardrail.lastDonePromptId")).toBe("meet-family");
+  });
+
+  it("marks said, and Save logs a prompt session and shows the saved hub", async () => {
+    renderPage(USER);
+    press("Done");
     await waitFor(() => expect(marks).toEqual([{ promptId: "meet-family", action: "said" }]));
 
-    fireEvent.click(within(sheet).getByRole("button", { name: "Save" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Saved 5 minutes")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ sessionType: "prompt", durationMinutes: 5 });
     expect(await screen.findByText("This week: 25 of 60 minutes")).toBeInTheDocument();
     expect(screen.getByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
   });
 
-  it("keeps the logged prompt shown while the sheet is open, and counts the advance from Done", () => {
+  it("logs nothing when the sheet is closed, and then shows the next prompt", async () => {
     renderPage(USER);
     press("Done");
-    expect(screen.getByRole("heading", { level: 1, hidden: true })).toHaveTextContent(
-      "Meet the family",
-    );
-    expect(screen.getByText("叔叔阿姨好！")).toBeInTheDocument();
-    expect(screen.queryByText("谢谢老师！")).toBeNull();
-    expect(localStorage.getItem("speakingGuardrail.lastDonePromptId")).toBe("meet-family");
-  });
-
-  it("logs nothing when the sheet is closed, and shows the next prompt", () => {
-    renderPage(USER);
-    press("Done");
-    const sheet = screen.getByRole("dialog");
-    fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
+    closeSheet();
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(title("Thank a teacher")).toBeInTheDocument();
+    expect(title("Speak")).toBeInTheDocument();
+    expect(await screen.findByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
     expect(logs).toHaveLength(0);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Log time" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(logs).toHaveLength(1));
+    expect(logs[0]).toMatchObject({ sessionType: "external" });
   });
 
   const entryState = () => screen.getByTestId("entry-state").textContent;
+
+  it("does not open the sheet again on a return through history", async () => {
+    renderPage(USER);
+    press("Done");
+    await waitFor(() => expect(entryState()).toBe("null"));
+    expect(screen.getByRole("dialog", { name: "Log speaking" })).toBeInTheDocument();
+
+    // The probe sits outside the sheet, which hides it from the accessibility tree.
+    fireEvent.click(screen.getByText("probe leave"));
+    fireEvent.click(screen.getByText("probe back"));
+    expect(await screen.findByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 
   it("does not bring the Saved line back on a return through history", async () => {
     renderPage(USER);
@@ -435,9 +456,9 @@ describe("SpeakingPromptPage — Record and Mine", () => {
     await record();
     press("Done");
     expect(mic.trackStop).toHaveBeenCalled();
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
-    expect(button("Record")).toBeInTheDocument();
-    expect(button("Mine")).toBeDisabled();
+    expect(mic.recorderStop).toHaveBeenCalled();
+    expect(mic.createObjectURL).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Log speaking" })).toBeInTheDocument();
   });
 
   it.each(["NotAllowedError", "NotFoundError"])(
@@ -454,8 +475,8 @@ describe("SpeakingPromptPage — Record and Mine", () => {
       expect(button("Model")).toBeInTheDocument();
 
       press("Done");
-      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
-      expect(screen.getByText(BLOCKED)).toBeInTheDocument();
+      expect(screen.getByRole("dialog", { name: "Log speaking" })).toBeInTheDocument();
+      expect(titleBehind()).toHaveTextContent("Speak");
     },
   );
 
@@ -535,6 +556,7 @@ describe("SpeakingPromptPage — guest", () => {
     act(() => el.emitPlaying());
     press("Done");
     const sheet = screen.getByRole("dialog", { name: "Log speaking" });
+    expect(titleBehind()).toHaveTextContent("Speak");
     fireEvent.click(within(sheet).getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Saved 5 minutes")).toBeInTheDocument();
     expect(screen.getByText("This week: 5 of 60 minutes")).toBeInTheDocument();

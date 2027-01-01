@@ -18,7 +18,7 @@ import { PageHeader, PageShell, PageStack } from "shared/components";
 
 export function SpeakingPage() {
   const { isAuthenticated, isLoading, user } = useAuth();
-  // Set by the prompt screen: the later state, or the minutes just saved.
+  // Set by the prompt screen: the later state, or the prompt just finished.
   const arrived = useSpeakArrival();
 
   return (
@@ -33,7 +33,7 @@ export function SpeakingPage() {
           <SpeakHub
             isGuest={!isAuthenticated}
             userId={user?.id ?? null}
-            savedMinutes={arrived?.savedMinutes ?? null}
+            donePromptId={arrived?.donePromptId ?? null}
           />
         )}
       </PageStack>

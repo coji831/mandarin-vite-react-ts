@@ -46,6 +46,6 @@ export interface UseLogSpeakingResult {
 export interface SpeakRouteState {
   /** "Can't speak now" was pressed. */
   speakLater?: boolean;
-  /** Minutes just saved after Done. */
-  savedMinutes?: number;
+  /** The prompt just finished with Done: the hub opens its log sheet. */
+  donePromptId?: string;
 }

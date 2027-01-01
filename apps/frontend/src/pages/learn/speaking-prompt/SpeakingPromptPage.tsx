@@ -14,7 +14,7 @@ import { speak_page } from "shared/constants";
 export function SpeakingPromptPage() {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading, user } = useAuth();
-  const { prompt, markDone, showNext } = useCurrentPrompt();
+  const { prompt, markDone } = useCurrentPrompt();
 
   return (
     <PageShell archetype="detail" className="speak-prompt flex-col" aria-busy={isLoading}>
@@ -28,7 +28,6 @@ export function SpeakingPromptPage() {
           <SpeakPrompt
             prompt={prompt}
             onDone={markDone}
-            onLogClosed={showNext}
             isGuest={!isAuthenticated}
             userId={user?.id ?? null}
           />

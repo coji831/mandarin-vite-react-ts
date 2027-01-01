@@ -80,7 +80,7 @@ Gate wizard at `/start/tone` (`ToneGatePage`) — initials/finals reference, fou
 
 ### Speaking
 
-The speaking hub at `/speak` (`SpeakingPage`, `features/speaking-guardrail`): this week's minutes against the target, the next prompt, Log time and a tutor sheet. The prompt screen at `/speak/prompt` (`SpeakingPromptPage`) shows a short sentence with Model, Record and Mine; Done opens the log sheet. Minutes and heard/said marks that fail to send wait in per-user queues; a guest's minutes stay on the device, and a recording is never uploaded or scored.
+The speaking hub at `/speak` (`SpeakingPage`, `features/speaking-guardrail`): this week's minutes against the target, the next prompt, Log time and a tutor sheet. The prompt screen at `/speak/prompt` (`SpeakingPromptPage`) shows a short sentence with Model, Record and Mine; Done goes to the hub with the log sheet open for that prompt. Minutes and heard/said marks that fail to send wait in per-user queues; a guest's minutes stay on the device, and a recording is never uploaded or scored.
 
 The Epic 31 shadowing code (`features/speaking`) is no longer on any route; epic 57 removes it.
 

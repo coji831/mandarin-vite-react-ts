@@ -11,17 +11,18 @@ Depends on 56-4.
 ### Acceptance criteria
 
 - [x] "heard" is sent once when Model playback starts, and not when it fails.
-- [x] Done sends "said", records the prompt as finished and opens the log sheet; Save logs a `prompt` session; closing
-      the sheet logs nothing. The finished prompt stays shown until the sheet is saved or closed, then the next one.
+- [x] Done sends "said", records the prompt as finished and goes to `/speak` with the log sheet open over the hub; Save
+      logs a `prompt` session and shows "Saved N minutes"; closing the sheet logs nothing. The hub's card keeps the
+      finished prompt until the sheet is saved or closed, then shows the next one.
 - [x] "Can't speak now" goes to `/speak` with the later state, keeps the prompt and counts nothing.
 - [x] A guest sends no word mark.
 
 ### Screens (UI stories only; omit otherwise)
 
-| Screen         | Frame          | Controls (variant · text → target)                                                                                  | States                               | Value sources             |
-| -------------- | -------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------- |
-| `speak-prompt` | `speak-prompt` | secondary · Close → `/speak`; secondary · Model; secondary · Can't speak now → `/speak`; primary · Done → log sheet | auth loading, audio failure, offline | `SPEAKING_PHRASE_PROMPTS` |
-| `speak-later`  | `speak-later`  | secondary · Back to Speak → `/speak`; secondary · Read something → `/read`                                          | one state                            | frame copy                |
+| Screen         | Frame          | Controls (variant · text → target)                                                                                                    | States                               | Value sources             |
+| -------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------- |
+| `speak-prompt` | `speak-prompt` | secondary · Close → `/speak`; secondary · Model; secondary · Can't speak now → `/speak`; primary · Done → `/speak` with the log sheet | auth loading, audio failure, offline | `SPEAKING_PHRASE_PROMPTS` |
+| `speak-later`  | `speak-later`  | secondary · Back to Speak → `/speak`; secondary · Read something → `/read`                                                            | one state                            | frame copy                |
 
 Record and Mine are 56-6.
 
@@ -57,7 +58,8 @@ Record and Mine are 56-6.
 - Landed: the prompt screen (Model, Done, Can't speak now), the next-prompt rule on the hub and the prompt screen,
   heard and said marks with their offline queue, the later and saved states on `/speak`, the `FrameLayout` registry
   entry and story, and the removal of the epic 37 prompt timer, gauge, nudge and external-log code.
-- Done then Save goes to `/speak` with the saved minutes in router state; a guest's minutes save to the device.
+- Done goes to `/speak` with the finished prompt's id in router state, and the hub opens the log sheet; a guest's
+  minutes save to the device.
 - Shared audio change: the manager now emits `started` when the media element or the browser voice reports sound.
   `playing` fires before that, so it would have counted a failed load as heard.
 - Screen check changes, for review: the `speak-prompt` row records Record and Mine as missing until 56-6 (which removes
@@ -65,9 +67,12 @@ Record and Mine are 56-6.
 - Not done / limitations: Record and Mine are 56-6. Queued word marks replay while the prompt screen is open. The
   frames against the real app with an account are checked at epic close, as is the full story suite.
 - Fixed after the code review and the frame check:
-  - The screen behind the log sheet no longer changes to the next prompt on Done.
+  - The log sheet opens over the Speak hub, as the `speak-log` frame draws it, not over the prompt screen.
   - A browser-voice error now shows "The model audio could not be played." and marks nothing; it used to end like a
     normal play. This is a shared audio change: `BrowserTTS.speak` rejects on a real error and the manager emits
     `skipped`.
-  - "Saved N minutes" and the later state no longer return after a reload or Back (`useSpeakArrival`).
+  - The later state and the Done arrival do not return after a reload or Back (`useSpeakArrival`), so the sheet does
+    not open again.
+  - Screen check change, for review: `speak-log` is now reached through Done and waits for the hub's week line behind
+    the sheet (`speak-saved` still opens the sheet through Log time).
   - The replay of heard and said marks stops when the account changes.

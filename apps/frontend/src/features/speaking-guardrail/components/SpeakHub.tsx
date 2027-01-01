@@ -1,7 +1,8 @@
 /**
  * @file components/SpeakHub.tsx
  * @description The speaking hub for a known sign-in state (Epic 56 Story 56-4): wires `useSpeakHub` to the view and
- *   the log and tutor sheets. "Log time" logs an `external` session with the prompt's length suggested.
+ *   the log and tutor sheets. "Log time" logs an `external` session with the prompt's length suggested. Arriving from
+ *   Done, the sheet is open for a `prompt` session and the card keeps the finished prompt until it is closed.
  */
 import { SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
 import { useCurrentPrompt } from "../hooks/useCurrentPrompt";
@@ -14,13 +15,14 @@ export interface SpeakHubProps {
   isGuest: boolean;
   /** Signed-in user id; scopes the offline queue. `null` for a guest. */
   userId: string | null;
-  /** Minutes saved on the prompt screen just before arriving. */
-  savedMinutes?: number | null;
+  /** The prompt finished with Done just before arriving. */
+  donePromptId?: string | null;
 }
 
-export function SpeakHub({ isGuest, userId, savedMinutes = null }: SpeakHubProps) {
-  const hub = useSpeakHub({ isGuest, userId, initialSavedMinutes: savedMinutes });
-  const { prompt } = useCurrentPrompt();
+export function SpeakHub({ isGuest, userId, donePromptId = null }: SpeakHubProps) {
+  const hub = useSpeakHub({ isGuest, userId, donePromptId });
+  const { prompt: nextUp } = useCurrentPrompt();
+  const prompt = hub.donePrompt ?? nextUp;
 
   return (
     <>
@@ -38,7 +40,9 @@ export function SpeakHub({ isGuest, userId, savedMinutes = null }: SpeakHubProps
       <SpeakingLogSheet
         isOpen={hub.logOpen}
         onClose={hub.closeLog}
-        sessionType={SPEAKING_SESSION_TYPES.EXTERNAL}
+        sessionType={
+          hub.donePrompt ? SPEAKING_SESSION_TYPES.PROMPT : SPEAKING_SESSION_TYPES.EXTERNAL
+        }
         suggestedMinutes={prompt.minutes}
         log={hub.log}
         isSubmitting={hub.isSubmitting}
