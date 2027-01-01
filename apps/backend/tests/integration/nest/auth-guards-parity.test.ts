@@ -198,7 +198,7 @@ describe("Nest auth guards — calibrated behavior regression (hermetic)", () =>
       const res = await getBoth(PATHS.require);
       expectParity4xx(res, 401);
       expect(res.nestRes.body.code).toBe("AUTH_REQUIRED");
-      expect(res.nestRes.body.message).toBe("Please sign in to access this feature");
+      expect(res.nestRes.body.message).toBe("Failed to authenticate request");
     });
 
     it("optional: guest passes with userId null (empty, not all-unlocked)", async () => {

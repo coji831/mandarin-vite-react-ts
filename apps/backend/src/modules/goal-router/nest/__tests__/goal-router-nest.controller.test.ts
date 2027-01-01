@@ -231,7 +231,7 @@ describe("POST /v1/goal-router/decisions HTTP contract (hermetic)", () => {
       .post("/v1/goal-router/decisions")
       .send(VALID_BODY);
 
-    expectEnvelope(res, 401, "AUTH_REQUIRED", "Please sign in to access this feature");
+    expectEnvelope(res, 401, "AUTH_REQUIRED", "Failed to authenticate request");
     expect(setTrack).not.toHaveBeenCalled();
   });
 

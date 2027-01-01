@@ -75,12 +75,12 @@ function parseSubmitBody(body: unknown): QuickTestAnswer[] {
   });
 }
 
-function requireUserId(req: Request): string {
+function requireUserId(req: Request, message: string): string {
   const userId = req.userId as string | undefined;
   if (!userId) {
     throw new UnauthorizedException({
       code: "AUTH_REQUIRED",
-      message: "Please sign in to access this feature",
+      message,
     });
   }
   return userId;
@@ -110,7 +110,7 @@ export class QuickTestNestController {
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async submit(@Body() body: unknown, @Req() req: Request): Promise<QuickTestSubmitEnvelope> {
     const answers = parseSubmitBody(body);
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to submit quick test");
     try {
       return { success: true, data: await this.service.submit(userId, answers) };
     } catch (err) {
@@ -130,7 +130,7 @@ export class QuickTestNestController {
   @HttpCode(200)
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async undo(@Req() req: Request): Promise<QuickTestUndoEnvelope> {
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to undo quick test");
     try {
       return { success: true, data: await this.service.undoLast(userId) };
     } catch (err) {

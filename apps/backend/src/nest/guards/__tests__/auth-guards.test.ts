@@ -245,7 +245,7 @@ describe("RequireAuthGuard (requireAuth semantics, guest-rejecting)", () => {
     );
     expectAuthError(error, UnauthorizedException, 401, {
       code: "AUTH_REQUIRED",
-      message: "Please sign in to access this feature",
+      message: "Failed to authenticate request",
     });
   });
 

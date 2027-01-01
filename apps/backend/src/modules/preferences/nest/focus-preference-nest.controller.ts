@@ -55,12 +55,12 @@ function parseUpdateBody(body: unknown): Focus {
   return focus;
 }
 
-function requireUserId(req: Request): string {
+function requireUserId(req: Request, message: string): string {
   const userId = req.userId as string | undefined;
   if (!userId) {
     throw new UnauthorizedException({
       code: "AUTH_REQUIRED",
-      message: "Please sign in to access this feature",
+      message,
     });
   }
   return userId;
@@ -74,7 +74,7 @@ export class FocusPreferenceNestController {
   @Get("focus")
   @UseGuards(RequireAuthGuard)
   async get(@Req() req: Request): Promise<FocusEnvelope> {
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to load focus preference");
     try {
       return { success: true, data: await this.service.get(userId) };
     } catch (err) {
@@ -92,7 +92,7 @@ export class FocusPreferenceNestController {
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async put(@Body() body: unknown, @Req() req: Request): Promise<FocusEnvelope> {
     const focus = parseUpdateBody(body);
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to save focus preference");
     try {
       return { success: true, data: await this.service.set(userId, focus) };
     } catch (err) {

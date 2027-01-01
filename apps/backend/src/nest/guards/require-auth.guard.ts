@@ -6,7 +6,7 @@
  *
  * Contract (calibrated F6 guest semantics; source `wip/guest-access-
  * calibration.md`):
- *   - No token       → 401 `{ code: "AUTH_REQUIRED", message: "Please sign in to access this feature" }`
+ *   - No token       → 401 `{ code: "AUTH_REQUIRED", message: "Failed to authenticate request" }`
  *   - Expired token  → 401 `{ code: "TOKEN_EXPIRED",  message: "Your session has expired. Please sign in again." }`
  *   - Invalid token  → 403 `{ code: "INVALID_TOKEN",  message: "Invalid access token" }`
  *   - Valid token    → attaches `req.user` + `req.userId`, allows the request.

@@ -44,7 +44,7 @@ export class ProgressNestController {
     if (!userId) {
       throw new UnauthorizedException({
         code: "AUTH_REQUIRED",
-        message: "Please sign in to access this feature",
+        message: "Failed to load progress summary",
       });
     }
     const offset = parseTzOffsetQuery(rawOffset);

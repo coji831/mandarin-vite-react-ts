@@ -514,7 +514,7 @@ describe.skipIf(!db.available)("Nest characters + mnemonics regression (integrat
 
     it("POST /api/v1/mnemonics/:glyph (guest) — 401 AUTH_REQUIRED", async () => {
       const res = await postBoth(`/api/v1/mnemonics/${fixtures!.plainGlyph}`);
-      expectParity4xxMnem(res, 401, "AUTH_REQUIRED", "Please sign in to access this feature");
+      expectParity4xxMnem(res, 401, "AUTH_REQUIRED", "Failed to authenticate request");
     });
 
     it("POST /api/v1/mnemonics/ab (authed) — 400 (invalid character)", async () => {

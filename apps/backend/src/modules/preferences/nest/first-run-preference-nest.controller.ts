@@ -58,12 +58,12 @@ function parseUpdateBody(body: unknown): FirstRunUpdate {
   return { step, skipped };
 }
 
-function requireUserId(req: Request): string {
+function requireUserId(req: Request, message: string): string {
   const userId = req.userId as string | undefined;
   if (!userId) {
     throw new UnauthorizedException({
       code: "AUTH_REQUIRED",
-      message: "Please sign in to access this feature",
+      message,
     });
   }
   return userId;
@@ -79,7 +79,7 @@ export class FirstRunPreferenceNestController {
   @Get("first-run")
   @UseGuards(RequireAuthGuard)
   async get(@Req() req: Request): Promise<FirstRunState> {
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to load first-run preference");
     try {
       return await this.service.get(userId);
     } catch (err) {
@@ -97,7 +97,7 @@ export class FirstRunPreferenceNestController {
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async put(@Body() body: unknown, @Req() req: Request): Promise<FirstRunState> {
     const update = parseUpdateBody(body);
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to save first-run preference");
     try {
       return await this.service.set(userId, update);
     } catch (err) {

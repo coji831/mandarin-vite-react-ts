@@ -243,7 +243,7 @@ export class ExamPrepNestController {
     if (!userId) {
       throw new UnauthorizedException({
         code: "AUTH_REQUIRED",
-        message: "Please sign in to access this feature",
+        message,
       });
     }
     const pageLimit = parseHistoryLimit(limit, message);
@@ -274,7 +274,7 @@ export class ExamPrepNestController {
     if (!userId) {
       throw new UnauthorizedException({
         code: "AUTH_REQUIRED",
-        message: "Please sign in to access this feature",
+        message,
       });
     }
     const key = parseSittingKey(sittingId, message);

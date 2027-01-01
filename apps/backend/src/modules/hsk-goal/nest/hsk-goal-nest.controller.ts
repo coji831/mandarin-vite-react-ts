@@ -55,12 +55,12 @@ function parseUpdateBody(body: unknown): HskGoalLevel {
   return level;
 }
 
-function requireUserId(req: Request): string {
+function requireUserId(req: Request, message: string): string {
   const userId = req.userId as string | undefined;
   if (!userId) {
     throw new UnauthorizedException({
       code: "AUTH_REQUIRED",
-      message: "Please sign in to access this feature",
+      message,
     });
   }
   return userId;
@@ -74,7 +74,7 @@ export class HskGoalNestController {
   @Get("goal")
   @UseGuards(RequireAuthGuard)
   async get(@Req() req: Request): Promise<HskGoalEnvelope> {
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to load HSK goal");
     try {
       return { success: true, data: await this.service.get(userId) };
     } catch (err) {
@@ -92,7 +92,7 @@ export class HskGoalNestController {
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async put(@Body() body: unknown, @Req() req: Request): Promise<HskGoalEnvelope> {
     const level = parseUpdateBody(body);
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to save HSK goal");
     try {
       return { success: true, data: await this.service.set(userId, level) };
     } catch (err) {

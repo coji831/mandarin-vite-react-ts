@@ -158,12 +158,7 @@ v26.15.1 here; CI and production use 24.
   (grammar level query header covers hskLevel 1 to 6), `39971a06` (OpenAPI header counts match 95 paths and 30 modules).
 - **Backend coverage:** a rule-based scan covered all 211 changed backend files (`git diff --name-only main...HEAD -- apps/backend`).
   The controllers and key services were read in full. The module-by-module line read is not exhaustive, so backend-audit stays partial.
-- **Backend, epic 55 controllers (intentional):** `GET /v1/quick-test/questions` has no guard (owner decision: guests see questions only); `quick-test` submit and undo require sign-in; `exam-prep` mocks start and submit, predictions and summaries use `OptionalAuthGuard` with guest tests in `exam-attempt-persistence.test.ts`. Error messages follow "Failed to {action} {resource}" except the guard 401 below.
-- **Owner item (open):** the guard-level 401 body "Please sign in to access this feature" appears in 11 controllers
-  (`assistant-nest`, `nudge-preference-nest`, `exam-prep-nest`, `hsk-goal-nest`, `first-run-preference-nest`,
-  `focus-preference-nest`, `script-preference-nest`, `progress-nest`, `quick-test-nest`, `session-run-nest`) and in 2 guard files
-  (`auth-guard.shared.ts`, `require-auth.guard.ts`). The repo rule is "Failed to {action} {resource}". Not changed:
-  owner decision needed, because it alters response bodies used by clients.
+- **Backend, epic 55 controllers (intentional):** `GET /v1/quick-test/questions` has no guard (owner decision: guests see questions only); `quick-test` submit and undo require sign-in; `exam-prep` mocks start and submit, predictions and summaries use `OptionalAuthGuard` with guest tests in `exam-attempt-persistence.test.ts`. Error messages follow "Failed to {action} {resource}", including the 401 bodies: the shared `RequireAuthGuard` answers "Failed to authenticate request" (it serves many routes), and each controller's own sign-in check names its route's action.
 - **Other backend LOW items, left with reasons:** `ActivityStudyReads` default DI (established pattern); `/v1/study/handwriting/rate`
   is not in OpenAPI (not documented on main either).
 

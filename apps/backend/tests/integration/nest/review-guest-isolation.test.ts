@@ -238,7 +238,7 @@ describe.skipIf(!db.available)(
       expect(guestItems.status).toBe(401);
       expect(guestItems.body).toEqual({
         code: "AUTH_REQUIRED",
-        message: "Please sign in to access this feature",
+        message: "Failed to authenticate request",
         requestId: expect.any(String),
       });
 

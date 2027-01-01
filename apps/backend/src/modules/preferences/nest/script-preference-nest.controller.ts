@@ -56,12 +56,12 @@ function parseUpdateBody(body: unknown): ScriptPreference {
   return script;
 }
 
-function requireUserId(req: Request): string {
+function requireUserId(req: Request, message: string): string {
   const userId = req.userId as string | undefined;
   if (!userId) {
     throw new UnauthorizedException({
       code: "AUTH_REQUIRED",
-      message: "Please sign in to access this feature",
+      message,
     });
   }
   return userId;
@@ -75,7 +75,7 @@ export class ScriptPreferenceNestController {
   @Get("script")
   @UseGuards(RequireAuthGuard)
   async get(@Req() req: Request): Promise<ScriptPreferenceEnvelope> {
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to load script preference");
     try {
       return { success: true, data: await this.service.get(userId) };
     } catch (err) {
@@ -93,7 +93,7 @@ export class ScriptPreferenceNestController {
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async put(@Body() body: unknown, @Req() req: Request): Promise<ScriptPreferenceEnvelope> {
     const script = parseUpdateBody(body);
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to save script preference");
     try {
       return { success: true, data: await this.service.set(userId, script) };
     } catch (err) {

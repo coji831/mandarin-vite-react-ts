@@ -479,7 +479,7 @@ describe.skipIf(!db.available)(
     describe("quiz — guest 401 (calibrated requireAuth)", () => {
       it("GET /api/v1/quiz/attempts — guest → 401 AUTH_REQUIRED", async () => {
         const res = await getBoth("/api/v1/quiz/attempts");
-        expectParity4xx(res, 401, "AUTH_REQUIRED", "Please sign in to access this feature");
+        expectParity4xx(res, 401, "AUTH_REQUIRED", "Failed to authenticate request");
       });
 
       it("POST /api/v1/quiz/feedback — guest → 401 AUTH_REQUIRED", async () => {
