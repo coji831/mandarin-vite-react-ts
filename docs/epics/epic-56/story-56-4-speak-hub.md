@@ -1,6 +1,6 @@
 # Story 56-4: Speaking hub (frontend)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -11,12 +11,12 @@ The hub takes `/speak`. Depends on 56-1 and 56-2.
 
 ### Acceptance criteria
 
-- [ ] Signed in, the hub shows "This week: N of T minutes"; a guest sees device minutes of the current ISO week against
+- [x] Signed in, the hub shows "This week: N of T minutes"; a guest sees device minutes of the current ISO week against
       60, or "No speaking logged yet" (verify: component tests).
-- [ ] "Log time" opens the sheet with 5; Save logs an `external` session with one `clientLogId` per opening, and the hub
+- [x] "Log time" opens the sheet with 5; Save logs an `external` session with one `clientLogId` per opening, and the hub
       shows "Saved N minutes".
-- [ ] The title "Speak" is present in the loading, error and offline states.
-- [ ] Signed in, the tutor button opens a sheet listing iTalki and Preply, each in a new tab; a guest has no tutor card.
+- [x] The title "Speak" is present in the loading, error and offline states.
+- [x] Signed in, the tutor button opens a sheet listing iTalki and Preply, each in a new tab; a guest has no tutor card.
 
 ### Screens (UI stories only; omit otherwise)
 
@@ -30,6 +30,17 @@ The hub takes `/speak`. Depends on 56-1 and 56-2.
 ### Rules
 
 - Copy for states with no frame is in the [epic README](README.md#decisions). After "queued", Save stays disabled.
+- Settled after the plan audit (2027-01-01):
+  - This story builds a new log sheet (`SpeakingLogSheet`) and tutor sheet (`TutorSheet`). They do not use
+    `ExternalLogForm` or `TutorLinks`, which 56-5 deletes.
+  - The log sheet takes the session type and suggested minutes as inputs (the caller also passes `useLogSpeaking`'s
+    `log`). The hub's "Log time" logs `external`; 56-5 opens it with `prompt` after Done.
+  - The `speak-later` state belongs to 56-5, carried by router state on `/speak`.
+  - This story owns the frame copy "Log speaking", "Suggested from the prompt length. Change it if needed.", "Talk
+    with a tutor" and "Saved 5 minutes".
+  - A guest with device minutes sees "This week: N of 60 minutes", no "Log time" and no tutor card. A guest makes no
+    speaking status or log request.
+- The load-error and offline states show the copy and the prompt card only (no week card, no tutor card).
 - The prompt card shows the first prompt here; 56-5 adds the next-prompt rule.
 - `/speak` moves to archetype `overview` in `.github/page-inventory.json`; update `features/README.md`.
 - Screen check: `speak`, `speak-guest`, `speak-log`, `speak-saved` (reached through Log time); drop `rebuiltIn` and
@@ -37,12 +48,26 @@ The hub takes `/speak`. Depends on 56-1 and 56-2.
 
 ## Verification
 
-| Command                                              | Result  |
-| ---------------------------------------------------- | ------- |
-| `npm test`                                           | not run |
-| `npm run e2e:screens --workspace=@mandarin/frontend` | not run |
+| Command                                                                                    | Result                                            |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `npm run story:check`                                                                      | passed (1645 affected frontend tests)             |
+| `npm run format:check`, `npm run lint`, `lint:css`                                         | passed (0 errors; existing warnings)              |
+| `npm run build`                                                                            | passed                                            |
+| `npm run check`                                                                            | passed after updating the spine canary counts     |
+| `check:registry-stories`, `module-boundaries`, `page-inventory`, `design-audit:foundation` | passed                                            |
+| `vitest --project=storybook SpeakHubView SpeakingLogSheet`                                 | 11 passed                                         |
+| `npm run e2e:screens --workspace=@mandarin/frontend`                                       | passed, default `EPIC` (the four rows at 3 sizes) |
+| `npm run smoke`                                                                            | passed (cold and warm)                            |
 
 ## Status
 
-- Commits: none yet
-- Not done / limitations: none yet
+- Commits: one story commit
+- Landed: the hub at `/speak` (`overview`), `SpeakingLogSheet`, `TutorSheet`, guest minutes filtered to the current ISO
+  week, and the four screen rows.
+- Screen check changes, for review: (1) a heading's words are no longer compared with a button for equal width
+  (`e2e/layout.mjs`; "Speak" and "Menu" match only by chance in the frame); (2) under a sheet, "Menu" counts only when
+  it can be hit, as the tabs already do (`e2e/screens.e2e.mjs`).
+- Not done / limitations: the frames against the real app with an account are checked at epic close. `EPIC=56` is not
+  runnable until 56-7 removes the `today-everyday` entry. The epic 31 surface is no longer mounted on any route
+  (`?format=` is ignored). For 56-5: the "Saved N minutes" line after Done needs the minutes passed to `/speak`, as the
+  later state does.

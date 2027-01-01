@@ -565,15 +565,15 @@
     {
       "route": "/speak",
       "component": "SpeakingPage",
-      "archetype": "detail",
-      "mode": "focus",
+      "archetype": "overview",
+      "mode": "browse",
       "chrome": {
-        "rail": "collapsed",
-        "topbar": "recessed"
+        "rail": "expanded",
+        "topbar": "standard"
       },
       "anatomy": {
         "shell": "PageShell",
-        "measure": "detail",
+        "measure": "overview",
         "gutter": "default",
         "header": "PageHeader"
       },

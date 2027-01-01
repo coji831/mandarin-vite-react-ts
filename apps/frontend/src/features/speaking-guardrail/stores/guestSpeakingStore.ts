@@ -4,6 +4,7 @@
  * AC3). Backed by `sessionStorage` only: a guest log never touches the network
  * and disappears with the tab session.
  */
+import { isoWeekKey } from "@mandarin/shared-constants";
 import type { SpeakingLogRequest } from "../types";
 
 export const GUEST_SPEAKING_STORAGE_KEY = "speakingGuardrail.guestLogs";
@@ -37,9 +38,12 @@ export function getGuestSpeakingLogs(): SpeakingLogRequest[] {
   return read();
 }
 
-/** Total guest minutes logged in this browser session. */
-export function getGuestWeekMinutes(): number {
-  return read().reduce((sum, e) => sum + e.durationMinutes, 0);
+/** Guest minutes of the current ISO week; an entry from an earlier week (or with no valid date) does not count. */
+export function getGuestWeekMinutes(now: Date = new Date()): number {
+  const week = isoWeekKey(now);
+  return read()
+    .filter((e) => !Number.isNaN(Date.parse(e.completedAt)) && isoWeekKey(e.completedAt) === week)
+    .reduce((sum, e) => sum + e.durationMinutes, 0);
 }
 
 export function clearGuestSpeakingLogs(): void {

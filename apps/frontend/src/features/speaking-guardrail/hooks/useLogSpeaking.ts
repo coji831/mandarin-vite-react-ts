@@ -16,18 +16,13 @@ import {
   isValidationRejection,
   listPendingLogs,
 } from "../stores/pendingLogQueue";
+import { newClientLogId } from "../utils/clientLogId";
 import type {
   LogSpeakingInput,
   LogSpeakingOutcome,
   SpeakingLogRequest,
   UseLogSpeakingResult,
 } from "../types";
-
-function newClientLogId(): string {
-  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 export function useLogSpeaking({
   isGuest,

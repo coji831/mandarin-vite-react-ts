@@ -408,13 +408,22 @@ const SCREENS = [
       characterText: "No card for this character yet",
     },
   },
+  // Epic 56 / Story 56-4: the speaking hub. The week reads 20 minutes until the log sheet saves the suggested 5.
+  { id: "speak", address: "/speak", state: { auth: "user" } },
+  { id: "speak-guest", address: "/speak", state: { auth: "guest" } },
   {
-    id: "speak",
+    id: "speak-log",
     address: "/speak",
-    state: { auth: "guest" },
-    rebuiltIn: 56,
-    // With no backend the page is its error state, which has no heading.
-    differs: { menuOnTitleRow: { built: false, epic: 56, why: "the error state has no title" } },
+    state: { auth: "user", press: ["Log time"], waitForButton: "Save" },
+  },
+  {
+    id: "speak-saved",
+    address: "/speak",
+    state: {
+      auth: "user",
+      press: ["Log time", "Save"],
+      waitForText: "This week: 25 of 60 minutes",
+    },
   },
   { id: "hsk", address: "/hsk", state: { auth: "user" } },
   { id: "hsk-guest", address: "/hsk", state: { auth: "guest" } },
@@ -881,6 +890,8 @@ function savedRun(state) {
  */
 async function stubApi(page, state) {
   const auth = state.auth;
+  // Speaking minutes of the week, as the `speak` frame reads them; a logged session adds to them.
+  let speakingMinutes = 20;
   await page.route(/\/v1\//, async (route) => {
     const req = route.request();
     if (!["fetch", "xhr"].includes(req.resourceType())) return route.continue();
@@ -984,6 +995,14 @@ async function stubApi(page, state) {
       if (path.endsWith("/v1/quick-test/last"))
         return json(200, { success: true, data: { markedCount: 0 } });
       if (path.endsWith("/v1/grammar/patterns")) return json(200, GRAMMAR_LIST);
+      // Speaking hub (Epic 56): the week against the 60-minute target, and the session the log sheet saves.
+      if (path.endsWith("/v1/speaking/status"))
+        return json(200, { weekMinutes: speakingMinutes, targetMinutes: 60 });
+      if (path.endsWith("/v1/speaking/log")) {
+        const body = req.postDataJSON();
+        speakingMinutes += body.durationMinutes;
+        return json(200, { ...body, id: "sl-1", replayed: false });
+      }
       // Progress (Epic 53): `state.progress` picks the variant; the summary read is the only one the page makes.
       if (path.endsWith("/v1/progress/summary")) {
         // An ended sign-in: the read is refused, the refresh is refused too, so the page shows the expired frame.
@@ -1261,7 +1280,10 @@ function readApp(page) {
     return {
       tabs: tabs.map(text),
       currentTab: current ? text(current) : null,
-      menuButton: all(document, "header button").some((el) => text(el) === "Menu"),
+      // Under a sheet the title row is covered: like the tabs, the Menu then counts only when it can be hit.
+      menuButton: all(document, "header button").some(
+        (el) => text(el) === "Menu" && (!dialog || hit(el)),
+      ),
       menu: dialog && {
         entries: all(dialog, "nav a").map(text),
         // An empty line (the sheet's live region for save status) is not a note.
