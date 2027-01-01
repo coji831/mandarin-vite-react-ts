@@ -36,6 +36,15 @@ export function useTake() {
     void start();
   }, [isRecording, start, stop]);
 
+  /**
+   * Ends a recording before another sound starts, keeping the take up to here. A Record still waiting for the
+   * microphone is dropped.
+   */
+  const stopRecording = useCallback(() => {
+    if (isRecording) stop();
+    else if (error === null) discard();
+  }, [isRecording, error, stop, discard]);
+
   const playTake = useCallback(() => {
     if (take) play(take);
   }, [take, play]);
@@ -51,6 +60,7 @@ export function useTake() {
     isRecording,
     hasTake: take !== null,
     toggleRecording,
+    stopRecording,
     playTake,
     stopPlayback,
     reset,

@@ -536,6 +536,14 @@
         "states": ["default", "loading", "error"]
       }
     },
+    "TutorSheet": {
+      "description": "The Talk with a tutor sheet (Epic 56 / Story 56-4): iTalki and Preply, each opening in a new tab. The caller owns isOpen and onClose.",
+      "importPath": "features/speaking-guardrail/components/TutorSheet",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/speaking-guardrail/components/TutorSheet.stories.tsx",
+        "states": ["default"]
+      }
+    },
     "ReadList": {
       "description": "The read list at /read (Epic 54 / Story 54-2): HSK 1-6 chips, text cards with the known share (signed-in) or title only (guest), and loading, error, offline and empty-level states. Props only; the page wires the data.",
       "importPath": "features/readers/components/ReadList",

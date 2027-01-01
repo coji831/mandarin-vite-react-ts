@@ -115,7 +115,7 @@ export interface FakeSpeechSynthesis {
   removeEventListener: ReturnType<typeof vi.fn>;
   emitVoicesChanged: () => void;
   emitEnd: () => void;
-  emitError: () => void;
+  emitError: (error?: string) => void;
   lastUtterance: () => SpeechSynthesisUtterance | null;
   restore: () => void;
 }
@@ -172,11 +172,11 @@ export function installFakeSpeechSynthesis(
         u.onend?.(event);
       }
     },
-    emitError: () => {
+    emitError: (error = "interrupted") => {
       if (current) {
         const u = current;
         current = null;
-        const event = { error: "interrupted", utterance: u } as SpeechSynthesisErrorEvent;
+        const event = { error, utterance: u } as SpeechSynthesisErrorEvent;
         u.onerror?.(event);
       }
     },

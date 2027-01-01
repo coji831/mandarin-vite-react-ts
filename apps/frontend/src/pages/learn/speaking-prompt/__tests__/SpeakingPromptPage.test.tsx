@@ -5,7 +5,7 @@
  */
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import type { SpeakingLogRequest, SpeakingWordsRequest } from "@mandarin/shared-types";
@@ -68,13 +68,33 @@ const handlers = () => [
   ),
 ];
 
+/** Leaves the screen and comes back through history, and shows what the current history entry carries. */
+function HistoryProbe() {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  return (
+    <>
+      <button type="button" onClick={() => navigate("/read")}>
+        probe leave
+      </button>
+      <button type="button" onClick={() => navigate(-1)}>
+        probe back
+      </button>
+      <output data-testid="entry-state">{JSON.stringify(state)}</output>
+    </>
+  );
+}
+
 function renderPage(auth: Partial<AuthContextValue>) {
   return renderWithProviders(
-    <Routes>
-      <Route path="/speak" element={<SpeakingPage />} />
-      <Route path="/speak/prompt" element={<SpeakingPromptPage />} />
-      <Route path="/read" element={<p>read list</p>} />
-    </Routes>,
+    <>
+      <Routes>
+        <Route path="/speak" element={<SpeakingPage />} />
+        <Route path="/speak/prompt" element={<SpeakingPromptPage />} />
+        <Route path="/read" element={<p>read list</p>} />
+      </Routes>
+      <HistoryProbe />
+    </>,
     { route: "/speak/prompt", auth },
   );
 }
@@ -85,15 +105,18 @@ const BLOCKED = "The microphone is blocked. You can still listen and say it alou
 function installFakeMicrophone({
   refuse,
   permission = "prompt",
-}: { refuse?: string; permission?: PermissionState } = {}) {
+  held,
+}: { refuse?: string; permission?: PermissionState; held?: Promise<void> } = {}) {
   const trackStop = vi.fn();
   const recorderStop = vi.fn();
   const createObjectURL = vi.fn(() => "blob:take");
+  const recorderStart = vi.fn();
   class FakeRecorder {
     state = "inactive";
     ondataavailable: ((event: { data: Blob }) => void) | null = null;
     onstop: (() => void) | null = null;
     start() {
+      recorderStart();
       this.state = "recording";
     }
     stop() {
@@ -119,12 +142,12 @@ function installFakeMicrophone({
       getUserMedia: () =>
         refuse
           ? Promise.reject(new DOMException("no", refuse))
-          : Promise.resolve({ getTracks: () => [{ stop: trackStop }] }),
+          : Promise.resolve(held).then(() => ({ getTracks: () => [{ stop: trackStop }] })),
     },
   });
   URL.createObjectURL = createObjectURL;
   URL.revokeObjectURL = vi.fn();
-  return { trackStop, recorderStop, createObjectURL };
+  return { trackStop, recorderStart, recorderStop, createObjectURL };
 }
 
 const title = (name: string) => screen.getByRole("heading", { level: 1, name });
@@ -196,6 +219,16 @@ describe("SpeakingPromptPage — Model", () => {
     expect(requests).toBe(0);
   });
 
+  it("says the audio failed when the browser voice errors, and sends nothing", async () => {
+    server.use(http.post(`${BASE}/v1/tts`, () => new HttpResponse(null, { status: 500 })));
+    renderPage(USER);
+    press("Model");
+    await waitFor(() => expect(speech.speak).toHaveBeenCalled());
+    act(() => speech.emitError("synthesis-failed"));
+    expect(await screen.findByText("The model audio could not be played.")).toBeInTheDocument();
+    expect(requests).toBe(0);
+  });
+
   it("keeps a failed mark and replays it on online", async () => {
     wordsStatus = 503;
     renderPage(USER);
@@ -226,12 +259,11 @@ describe("SpeakingPromptPage — Model", () => {
 });
 
 describe("SpeakingPromptPage — Done and later", () => {
-  it("marks said, moves on, and Save logs a prompt session shown on /speak", async () => {
+  it("marks said and Save logs a prompt session shown on /speak, with the next prompt", async () => {
     renderPage(USER);
     press("Done");
     const sheet = screen.getByRole("dialog", { name: "Log speaking" });
     expect(within(sheet).getByLabelText("Minutes")).toHaveValue(5);
-    expect(screen.getByText("谢谢老师！")).toBeInTheDocument();
     await waitFor(() => expect(marks).toEqual([{ promptId: "meet-family", action: "said" }]));
 
     fireEvent.click(within(sheet).getByRole("button", { name: "Save" }));
@@ -242,7 +274,18 @@ describe("SpeakingPromptPage — Done and later", () => {
     expect(screen.getByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
   });
 
-  it("logs nothing when the sheet is closed, and stays on the next prompt", () => {
+  it("keeps the logged prompt shown while the sheet is open, and counts the advance from Done", () => {
+    renderPage(USER);
+    press("Done");
+    expect(screen.getByRole("heading", { level: 1, hidden: true })).toHaveTextContent(
+      "Meet the family",
+    );
+    expect(screen.getByText("叔叔阿姨好！")).toBeInTheDocument();
+    expect(screen.queryByText("谢谢老师！")).toBeNull();
+    expect(localStorage.getItem("speakingGuardrail.lastDonePromptId")).toBe("meet-family");
+  });
+
+  it("logs nothing when the sheet is closed, and shows the next prompt", () => {
     renderPage(USER);
     press("Done");
     const sheet = screen.getByRole("dialog");
@@ -250,6 +293,34 @@ describe("SpeakingPromptPage — Done and later", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(title("Thank a teacher")).toBeInTheDocument();
     expect(logs).toHaveLength(0);
+  });
+
+  const entryState = () => screen.getByTestId("entry-state").textContent;
+
+  it("does not bring the Saved line back on a return through history", async () => {
+    renderPage(USER);
+    press("Done");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Saved 5 minutes")).toBeInTheDocument();
+    await waitFor(() => expect(entryState()).toBe("null"));
+    expect(screen.getByText("Saved 5 minutes")).toBeInTheDocument();
+
+    press("probe leave");
+    press("probe back");
+    expect(await screen.findByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
+    expect(screen.queryByText("Saved 5 minutes")).toBeNull();
+  });
+
+  it("does not bring the later state back on a return through history", async () => {
+    renderPage(USER);
+    press("Can't speak now");
+    await waitFor(() => expect(entryState()).toBe("null"));
+    expect(screen.getByText("Kept for later. Nothing counts against you.")).toBeInTheDocument();
+
+    press("probe leave");
+    press("probe back");
+    expect(await screen.findByText("Meet the family · 5 minutes")).toBeInTheDocument();
+    expect(screen.queryByText("Kept for later. Nothing counts against you.")).toBeNull();
   });
 
   it("wraps to the first prompt, and starts there for an unknown stored id", () => {
@@ -317,6 +388,35 @@ describe("SpeakingPromptPage — Record and Mine", () => {
     expect(mic.createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
     expect(sent).toEqual([]);
     server.events.removeListener("request:start", onRequest);
+  });
+
+  it("Model during a recording ends it first, so the take does not hold the model", async () => {
+    const mic = installFakeMicrophone();
+    renderPage(USER);
+    await record();
+    press("Model");
+    expect(mic.recorderStop).toHaveBeenCalled();
+    expect(mic.trackStop).toHaveBeenCalled();
+    expect(button("Record")).toBeInTheDocument();
+    expect(button("Mine")).toBeEnabled();
+    await element();
+  });
+
+  it("Model while the microphone is still opening drops that recording", async () => {
+    let open = () => {};
+    const mic = installFakeMicrophone({
+      held: new Promise<void>((resolve) => (open = resolve)),
+    });
+    renderPage(USER);
+    press("Record");
+    press("Model");
+    await act(async () => {
+      open();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(mic.recorderStart).not.toHaveBeenCalled();
+    expect(mic.trackStop).toHaveBeenCalled();
+    expect(button("Record")).toBeInTheDocument();
   });
 
   it("stops the media tracks on leaving the screen", async () => {
@@ -392,6 +492,24 @@ describe("SpeakingPromptPage — a model still loading", () => {
 });
 
 describe("SpeakingPage — queued marks", () => {
+  it("leaves another account's marks in their queue", async () => {
+    const other = "speakingGuardrail.pendingWords.user-a";
+    const theirs = JSON.stringify([{ promptId: "goodbye", action: "said" }]);
+    localStorage.setItem(other, theirs);
+    renderWithProviders(<SpeakingPage />, {
+      route: "/speak",
+      auth: {
+        ...USER,
+        user: { id: "user-b", email: "b@example.test" } as AuthContextValue["user"],
+      },
+    });
+    expect(await screen.findByText("This week: 25 of 60 minutes")).toBeInTheDocument();
+    fireEvent(window, new Event("online"));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(requests).toBe(0);
+    expect(localStorage.getItem(other)).toBe(theirs);
+  });
+
   const KEY = "speakingGuardrail.pendingWords.user-a";
   const queued = JSON.stringify([{ promptId: "goodbye", action: "said" }]);
 

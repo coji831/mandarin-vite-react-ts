@@ -56,3 +56,5 @@ Depends on 56-5. Uses `shared/hooks/usePitchCapture.ts`, not the `PitchRecorder`
 - Not done / limitations: a recording has no length limit. "The microphone is blocked" also shows when there is no
   microphone or the browser cannot record (the story's rule; one frame). The frames against the real app with a real
   microphone are checked at epic close.
+- Fixed after the code review: Model pressed during a recording ends it first, so the take does not hold the model; a
+  Record still waiting for the microphone is dropped.

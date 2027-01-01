@@ -19,6 +19,7 @@
  *    AudioEngine.playUrl).
  *  - Autoplay guard: policy API preferred, `NotAllowedError` runtime fallback —
  *    both converge on `status:"blocked"` (never a TTS loop while blocked).
+ *  - A browser-voice error emits `skipped`, like an unavailable voice.
  *  - Candidate loop: url candidates → engine, tts candidates → BrowserTTS; URL
  *    media errors consult `behavior.onUrlFailed`; all-failed honors
  *    `item.onAllFailed` ("skip" default → advance; "stop" → halt).
@@ -333,9 +334,14 @@ export class AudioManager extends TypedEventEmitter {
     }
     this.updateSnapshot({ status: "playing" });
     this.emit({ type: "playing", index: this.snapshot.currentIndex ?? 0 });
-    await this.tts.speak(candidate.text, this.snapshot.rate, candidate.lang ?? "zh-CN", () =>
-      this.emitStarted(playId),
-    );
+    try {
+      await this.tts.speak(candidate.text, this.snapshot.rate, candidate.lang ?? "zh-CN", () =>
+        this.emitStarted(playId),
+      );
+    } catch {
+      if (playId !== this.currentPlayId) return;
+      this.emit({ type: "skipped", index: this.snapshot.currentIndex ?? 0 });
+    }
     if (playId !== this.currentPlayId) return;
     this.advanceOrComplete(playId);
   }

@@ -4,16 +4,17 @@
  * `sessionStorage` only (no request). Authenticated logs POST through the
  * service; a retryable failure keeps the entry in the signed-in user's
  * localStorage queue, which is flushed on mount and on the browser `online`
- * event. A validation rejection (400/422) is not queued: the outcome is
- * `failed`. A signed-in session with no user id has no queue to write to.
+ * event; the replay stops when the account changes. A refusal not worth
+ * retrying (400, or an admin's 403) is not queued: the outcome is `failed`.
+ * A signed-in session with no user id has no queue to write to.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { postSpeakingLog } from "../services/speakingGuardrailService";
 import { addGuestSpeakingLog } from "../stores/guestSpeakingStore";
 import {
   enqueuePendingLog,
   flushPendingLogs,
-  isValidationRejection,
+  isRetryableLogError,
   listPendingLogs,
 } from "../stores/pendingLogQueue";
 import { newClientLogId } from "../utils/clientLogId";
@@ -38,20 +39,29 @@ export function useLogSpeaking({
     queueUserId ? listPendingLogs(queueUserId).length : 0,
   );
 
+  /** The user whose queue may be replayed; null once the account changes or the screen is left. */
+  const owner = useRef<string | null>(null);
+
   const flush = useCallback(async () => {
     if (!queueUserId) {
       setPendingCount(0);
       return;
     }
-    setPendingCount(await flushPendingLogs(queueUserId, postSpeakingLog));
+    const isCurrent = () => owner.current === queueUserId;
+    const left = await flushPendingLogs(queueUserId, postSpeakingLog, isCurrent);
+    if (isCurrent()) setPendingCount(left);
   }, [queueUserId]);
 
   useEffect(() => {
     if (!queueUserId) return undefined;
+    owner.current = queueUserId;
     void flush();
     const onOnline = () => void flush();
     window.addEventListener("online", onOnline);
-    return () => window.removeEventListener("online", onOnline);
+    return () => {
+      owner.current = null;
+      window.removeEventListener("online", onOnline);
+    };
   }, [queueUserId, flush]);
 
   const log = useCallback(
@@ -71,7 +81,7 @@ export function useLogSpeaking({
         await postSpeakingLog(entry);
         return "saved";
       } catch (error) {
-        if (!queueUserId || isValidationRejection(error)) return "failed";
+        if (!queueUserId || !isRetryableLogError(error)) return "failed";
         enqueuePendingLog(queueUserId, entry);
         setPendingCount(listPendingLogs(queueUserId).length);
         return "queued";

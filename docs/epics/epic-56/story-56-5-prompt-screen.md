@@ -11,8 +11,8 @@ Depends on 56-4.
 ### Acceptance criteria
 
 - [x] "heard" is sent once when Model playback starts, and not when it fails.
-- [x] Done sends "said", moves to the next prompt and opens the log sheet; Save logs a `prompt` session; closing the
-      sheet logs nothing.
+- [x] Done sends "said", records the prompt as finished and opens the log sheet; Save logs a `prompt` session; closing
+      the sheet logs nothing. The finished prompt stays shown until the sheet is saved or closed, then the next one.
 - [x] "Can't speak now" goes to `/speak` with the later state, keeps the prompt and counts nothing.
 - [x] A guest sends no word mark.
 
@@ -64,3 +64,10 @@ Record and Mine are 56-6.
   both entries); `speak-later` is reached through "Can't speak now". No change to the comparison code.
 - Not done / limitations: Record and Mine are 56-6. Queued word marks replay while the prompt screen is open. The
   frames against the real app with an account are checked at epic close, as is the full story suite.
+- Fixed after the code review and the frame check:
+  - The screen behind the log sheet no longer changes to the next prompt on Done.
+  - A browser-voice error now shows "The model audio could not be played." and marks nothing; it used to end like a
+    normal play. This is a shared audio change: `BrowserTTS.speak` rejects on a real error and the manager emits
+    `skipped`.
+  - "Saved N minutes" and the later state no longer return after a reload or Back (`useSpeakArrival`).
+  - The replay of heard and said marks stops when the account changes.

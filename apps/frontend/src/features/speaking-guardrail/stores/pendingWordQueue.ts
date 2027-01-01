@@ -2,7 +2,8 @@
  * @file stores/pendingWordQueue.ts
  * @description `localStorage` queue of heard and said marks that have not reached the server (Epic 56 Story 56-5),
  *   one queue per signed-in user and one entry per prompt and action. A replay removes an entry on success or on a
- *   rejection that is not worth retrying (the same rule as the log queue).
+ *   rejection that is not worth retrying (the same rule as the log queue). A replay stops once its account is no
+ *   longer the signed-in one.
  */
 import type { SpeakingWordsRequest } from "../types";
 import { isRetryableLogError } from "./pendingLogQueue";
@@ -42,6 +43,7 @@ export function enqueuePendingWords(userId: string, mark: SpeakingWordsRequest):
 export async function flushPendingWords(
   userId: string,
   send: (mark: SpeakingWordsRequest) => Promise<void>,
+  isCurrent: () => boolean = () => true,
 ): Promise<void> {
   const remove = (mark: SpeakingWordsRequest) =>
     write(
@@ -49,11 +51,12 @@ export async function flushPendingWords(
       read(userId).filter((entry) => !same(entry, mark)),
     );
   for (const mark of read(userId)) {
+    if (!isCurrent()) return;
     try {
       await send(mark);
       remove(mark);
     } catch (error) {
-      if (!isRetryableLogError(error)) remove(mark);
+      if (isCurrent() && !isRetryableLogError(error)) remove(mark);
     }
   }
 }

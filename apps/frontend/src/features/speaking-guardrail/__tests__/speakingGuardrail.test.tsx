@@ -15,12 +15,14 @@ import {
   listPendingLogs,
   postSpeakingLog,
   putSpeakingTarget,
-  useLogSpeaking,
   useSpeakingStatus,
   enqueuePendingLog,
   flushPendingLogs,
 } from "..";
+import { useLogSpeaking } from "../hooks/useLogSpeaking";
+import { useSpeakingWords } from "../hooks/useSpeakingWords";
 import { pendingLogStorageKey } from "../stores/pendingLogQueue";
+import { pendingWordStorageKey } from "../stores/pendingWordQueue";
 import type { SpeakingLogRequest, SpeakingLogResponse, SpeakingStatus } from "..";
 
 const BASE = "http://localhost:3001/api";
@@ -118,6 +120,78 @@ describe("useLogSpeaking", () => {
       expect(outcome).toBe("failed");
       expect(listPendingLogs(USER_A)).toEqual([]);
     }
+  });
+
+  it("reports a refusal not worth retrying (an admin's 403) as failed and does not queue it", async () => {
+    server.use(http.post(LOG_URL, () => HttpResponse.json({ code: "FORBIDDEN" }, { status: 403 })));
+    const { result } = renderHook(() => useLogSpeaking({ isGuest: false, userId: USER_A }));
+    let outcome: string | undefined;
+    await act(async () => {
+      outcome = await result.current.log({ sessionType: "external", durationMinutes: 5 });
+    });
+    expect(outcome).toBe("failed");
+    expect(listPendingLogs(USER_A)).toEqual([]);
+  });
+
+  it("stops replaying one account's queue when the account changes", async () => {
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    const sent: string[] = [];
+    server.use(
+      http.post(LOG_URL, async ({ request }) => {
+        const body = (await request.json()) as SpeakingLogRequest;
+        sent.push(body.clientLogId);
+        await held;
+        return HttpResponse.json(logResponse(body));
+      }),
+    );
+    enqueuePendingLog(USER_A, entry("a-1"));
+    enqueuePendingLog(USER_A, entry("a-2"));
+    const { rerender } = renderHook(({ userId }) => useLogSpeaking({ isGuest: false, userId }), {
+      initialProps: { userId: USER_A },
+    });
+    await waitFor(() => expect(sent).toEqual(["a-1"]));
+
+    rerender({ userId: USER_B });
+    await act(async () => {
+      answer();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(sent).toEqual(["a-1"]);
+    expect(listPendingLogs(USER_A).map((e) => e.clientLogId)).toEqual(["a-2"]);
+  });
+
+  it("stops replaying one account's heard and said marks when the account changes", async () => {
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    const sent: string[] = [];
+    server.use(
+      http.post(`${BASE}${ROUTE_PATTERNS.speakingWords}`, async ({ request }) => {
+        sent.push(((await request.json()) as { promptId: string }).promptId);
+        await held;
+        return HttpResponse.json({ wordCount: 1 });
+      }),
+    );
+    localStorage.setItem(
+      pendingWordStorageKey(USER_A),
+      JSON.stringify([
+        { promptId: "goodbye", action: "said" },
+        { promptId: "offer-tea", action: "said" },
+      ]),
+    );
+    const { rerender } = renderHook(({ userId }) => useSpeakingWords({ isGuest: false, userId }), {
+      initialProps: { userId: USER_A },
+    });
+    await waitFor(() => expect(sent).toEqual(["goodbye"]));
+
+    rerender({ userId: USER_B });
+    await act(async () => {
+      answer();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(sent).toEqual(["goodbye"]);
+    expect(localStorage.getItem(pendingWordStorageKey(USER_A))).toContain("offer-tea");
+    expect(localStorage.getItem(pendingWordStorageKey(USER_A))).not.toContain("goodbye");
   });
 
   it("still queues a 5xx failure for replay", async () => {

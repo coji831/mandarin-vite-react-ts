@@ -31,7 +31,7 @@ export function SpeakPrompt(props: SpeakPromptProps) {
         isOpen={screen.logOpen}
         onClose={screen.closeLog}
         sessionType={SPEAKING_SESSION_TYPES.PROMPT}
-        suggestedMinutes={screen.suggestedMinutes}
+        suggestedMinutes={props.prompt.minutes}
         log={screen.log}
         isSubmitting={screen.isSubmitting}
         onSaved={screen.onSaved}

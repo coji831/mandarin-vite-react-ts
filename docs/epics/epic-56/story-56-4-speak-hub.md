@@ -71,3 +71,6 @@ The hub takes `/speak`. Depends on 56-1 and 56-2.
   runnable until 56-7 removes the `today-everyday` entry. The epic 31 surface is no longer mounted on any route
   (`?format=` is ignored). For 56-5: the "Saved N minutes" line after Done needs the minutes passed to `/speak`, as the
   later state does.
+- Fixed after the code review: a refusal not worth retrying (an admin's 403) now reads as rejected, not as queued; a
+  log replay stops when the account changes; `TutorSheet` has a story and a registry entry; the barrel no longer exports
+  `useLogSpeaking` or `SpeakingLogSheet`.

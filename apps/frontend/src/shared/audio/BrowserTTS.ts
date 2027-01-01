@@ -15,6 +15,8 @@
  *     overlapping speech).
  *   - Keep utterances short (Chrome ~15s long-utterance pause guard) — matches
  *     current usage (single words / short sentences).
+ *   - A real voice error rejects, so the caller can say that nothing sounded.
+ *     `canceled` and `interrupted` are our own doing and resolve.
  */
 
 type SynthLike = Pick<SpeechSynthesis, "speak" | "cancel" | "getVoices"> &
@@ -35,8 +37,8 @@ export class BrowserTTS {
   }
 
   /**
-   * Speak `text`. Resolves on `onend`; also resolves on cancel/error so the
-   * caller never hangs. Resolves immediately when unavailable.
+   * Speak `text`. Resolves on `onend` and on cancel, rejects on a real voice
+   * error, so it always settles. Resolves immediately when unavailable.
    */
   speak(text: string, rate: number, lang: string, onStart?: () => void): Promise<void> {
     const synth = this.getSynth();
@@ -65,10 +67,10 @@ export class BrowserTTS {
     this.activeUtterance = utterance;
     this.ensureVoiceSubscription(synth);
 
-    return new Promise<void>((resolve) => {
+    return new Promise<void>((resolve, reject) => {
       this.pendingResolve = resolve;
       let settled = false;
-      const finish = () => {
+      const finish = (failure?: Error) => {
         if (settled) return;
         settled = true;
         if (this.activeUtterance === utterance) this.activeUtterance = null;
@@ -76,15 +78,20 @@ export class BrowserTTS {
         utterance.onstart = null;
         utterance.onend = null;
         utterance.onerror = null;
-        resolve();
+        if (failure) reject(failure);
+        else resolve();
       };
       utterance.onstart = () => onStart?.();
-      utterance.onend = finish;
-      utterance.onerror = finish;
+      utterance.onend = () => finish();
+      utterance.onerror = (event) => {
+        const code = event?.error;
+        const ownCancel = code === "canceled" || code === "interrupted";
+        finish(ownCancel ? undefined : new Error(`Failed to speak text: ${code ?? "unknown"}`));
+      };
       try {
         synth.speak(utterance);
-      } catch {
-        finish();
+      } catch (error) {
+        finish(new Error(`Failed to speak text: ${(error as Error)?.message ?? "unknown"}`));
       }
     });
   }

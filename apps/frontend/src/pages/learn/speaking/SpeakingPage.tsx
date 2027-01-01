@@ -6,21 +6,20 @@
  *
  * No guard, no redirect: every Learn route renders for every visitor (A25). A guest's minutes stay on the device.
  */
-import { useLocation } from "react-router-dom";
 import { Skeleton } from "@coji831/spine-react";
 import { useAuth } from "features/auth";
 import {
   SPEAK_TITLE,
   SpeakHub,
   SpeakLaterView,
-  type SpeakRouteState,
+  useSpeakArrival,
 } from "features/speaking-guardrail";
 import { PageHeader, PageShell, PageStack } from "shared/components";
 
 export function SpeakingPage() {
   const { isAuthenticated, isLoading, user } = useAuth();
   // Set by the prompt screen: the later state, or the minutes just saved.
-  const arrived = useLocation().state as SpeakRouteState | null;
+  const arrived = useSpeakArrival();
 
   return (
     <PageShell archetype="overview" aria-busy={isLoading}>
