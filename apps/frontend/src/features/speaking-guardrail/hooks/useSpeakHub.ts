@@ -1,14 +1,20 @@
 /**
  * @file hooks/useSpeakHub.ts
  * @description State of the speaking hub (Epic 56 Story 56-4): the week's minutes, which body to show, the two sheets
- *   and the "Saved" line. Arriving from Done, the log sheet is open for the finished prompt until it is saved or closed
- *   (56-5). Mount it only once the sign-in state is known: `useLogSpeaking` then replays this user's
+ *   and the "Saved" line. Arriving from Done, the log sheet is open for the finished prompt (56-5). The card keeps that
+ *   prompt beside the "Saved" line, and drops it when the sheet is closed unsaved; either way focus then goes to
+ *   "Start prompt", as no control opened that sheet. Mount it only once the sign-in state is known: `useLogSpeaking` then replays this user's
  *   queued logs and heard/said marks, and the week is read again after a log replay and when the device comes back
  *   online.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SPEAKING_PHRASE_PROMPTS, SPEAKING_TARGET_FLOOR_MINUTES } from "@mandarin/shared-constants";
+import {
+  SPEAKING_PHRASE_PROMPTS,
+  SPEAKING_SESSION_TYPES,
+  SPEAKING_TARGET_FLOOR_MINUTES,
+} from "@mandarin/shared-constants";
 import { useOnlineStatus } from "features/audio-first";
+import type { SpeakingSessionType } from "../types";
 import { speakHubView } from "../utils/speakHubView";
 import { useLogSpeaking } from "./useLogSpeaking";
 import { useSpeakingStatus } from "./useSpeakingStatus";
@@ -34,7 +40,12 @@ export function useSpeakHub({
   const [donePrompt, setDonePrompt] = useState(
     () => SPEAKING_PHRASE_PROMPTS.find((prompt) => prompt.id === donePromptId) ?? null,
   );
-  const [logOpen, setLogOpen] = useState(donePrompt !== null);
+  /** What the open log sheet records; null while it is closed. */
+  const [logging, setLogging] = useState<SpeakingSessionType | null>(
+    donePrompt ? SPEAKING_SESSION_TYPES.PROMPT : null,
+  );
+  const startRef = useRef<HTMLAnchorElement>(null);
+  const focusStart = useRef(false);
   const [tutorsOpen, setTutorsOpen] = useState(false);
   const [savedMinutes, setSavedMinutes] = useState<number | null>(null);
 
@@ -50,22 +61,39 @@ export function useSpeakHub({
     wasPending.current = pendingCount;
   }, [pendingCount, refresh]);
 
+  const view = speakHubView({
+    isGuest,
+    hasStatus: status !== null,
+    isLoading,
+    hasError,
+    online,
+  });
+  // `view` too: the link is not there while the week is still loading.
+  useEffect(() => {
+    if (logging === SPEAKING_SESSION_TYPES.PROMPT) focusStart.current = true;
+    else if (focusStart.current && startRef.current) {
+      focusStart.current = false;
+      startRef.current.focus();
+    }
+  }, [logging, view]);
+
+  /** Closed unsaved: a finished prompt gives way to the next one. */
   const closeLog = useCallback(() => {
-    setLogOpen(false);
-    setDonePrompt(null);
-  }, []);
+    if (logging === SPEAKING_SESSION_TYPES.PROMPT) setDonePrompt(null);
+    setLogging(null);
+  }, [logging]);
 
   const onSaved = useCallback(
     (minutes: number) => {
-      closeLog();
+      setLogging(null);
       setSavedMinutes(minutes);
       void refresh();
     },
-    [closeLog, refresh],
+    [refresh],
   );
 
   return {
-    view: speakHubView({ isGuest, hasStatus: status !== null, isLoading, hasError, online }),
+    view,
     // A guest with nothing logged this week has no number to show.
     weekMinutes: isGuest ? guestWeekMinutes || null : (status?.weekMinutes ?? null),
     targetMinutes: status?.targetMinutes ?? SPEAKING_TARGET_FLOOR_MINUTES,
@@ -75,9 +103,10 @@ export function useSpeakHub({
     isSubmitting,
     onSaved,
     donePrompt,
-    logOpen,
-    openLog: () => setLogOpen(true),
+    logging,
+    openLog: () => setLogging(SPEAKING_SESSION_TYPES.EXTERNAL),
     closeLog,
+    startRef,
     tutorsOpen,
     openTutors: () => setTutorsOpen(true),
     closeTutors: () => setTutorsOpen(false),

@@ -274,7 +274,9 @@ describe("SpeakingPromptPage — Done and later", () => {
     expect(localStorage.getItem("speakingGuardrail.lastDonePromptId")).toBe("meet-family");
   });
 
-  it("marks said, and Save logs a prompt session and shows the saved hub", async () => {
+  const startLink = () => screen.getByRole("link", { name: "Start prompt" });
+
+  it("marks said, and Save logs a prompt session and shows the saved hub as its frame", async () => {
     renderPage(USER);
     press("Done");
     await waitFor(() => expect(marks).toEqual([{ promptId: "meet-family", action: "said" }]));
@@ -285,7 +287,22 @@ describe("SpeakingPromptPage — Done and later", () => {
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ sessionType: "prompt", durationMinutes: 5 });
     expect(await screen.findByText("This week: 25 of 60 minutes")).toBeInTheDocument();
-    expect(screen.getByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
+    // The card keeps the finished prompt while the Saved line is on screen.
+    expect(screen.getByText("Meet the family · 5 minutes")).toBeInTheDocument();
+    expect(startLink()).toHaveFocus();
+
+    // "Log time" is its own session: external, and the card stays.
+    press("Log time");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(logs).toHaveLength(2));
+    expect(logs[1]).toMatchObject({ sessionType: "external" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByText("Meet the family · 5 minutes")).toBeInTheDocument();
+
+    // The next visit shows the next prompt.
+    press("probe leave");
+    press("probe back");
+    expect(await screen.findByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
   });
 
   it("logs nothing when the sheet is closed, and then shows the next prompt", async () => {
@@ -296,6 +313,7 @@ describe("SpeakingPromptPage — Done and later", () => {
     expect(title("Speak")).toBeInTheDocument();
     expect(await screen.findByText("Thank a teacher · 5 minutes")).toBeInTheDocument();
     expect(logs).toHaveLength(0);
+    await waitFor(() => expect(startLink()).toHaveFocus());
 
     fireEvent.click(await screen.findByRole("button", { name: "Log time" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Save" }));

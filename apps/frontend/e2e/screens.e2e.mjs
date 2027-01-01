@@ -410,8 +410,8 @@ const SCREENS = [
   // Epic 56 / Story 56-4: the speaking hub. The week reads 20 minutes until the log sheet saves the suggested 5.
   { id: "speak", address: "/speak", state: { auth: "user" } },
   { id: "speak-guest", address: "/speak", state: { auth: "guest" } },
-  // Reached through Done on the prompt screen: the sheet opens over the hub (its week line is behind the sheet).
-  // "Log time" opens the same sheet in `speak-saved`.
+  // Both reached through Done on the prompt screen: the sheet opens over the hub (its week line is behind the sheet),
+  // and after Save the card keeps the finished prompt.
   {
     id: "speak-log",
     address: "/speak/prompt",
@@ -424,10 +424,10 @@ const SCREENS = [
   },
   {
     id: "speak-saved",
-    address: "/speak",
+    address: "/speak/prompt",
     state: {
       auth: "user",
-      press: ["Log time", "Save"],
+      press: ["Done", "Save"],
       waitForText: "This week: 25 of 60 minutes",
     },
   },

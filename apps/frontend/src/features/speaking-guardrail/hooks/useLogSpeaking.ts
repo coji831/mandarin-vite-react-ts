@@ -4,7 +4,8 @@
  * `sessionStorage` only (no request). Authenticated logs POST through the
  * service; a retryable failure keeps the entry in the signed-in user's
  * localStorage queue, which is flushed on mount and on the browser `online`
- * event; the replay stops when the account changes. A refusal not worth
+ * event; the replay stops when the account changes. An expired session is
+ * retryable, so the minutes are kept for after sign-in. A refusal not worth
  * retrying (400, or an admin's 403) is not queued: the outcome is `failed`.
  * A signed-in session with no user id has no queue to write to.
  */

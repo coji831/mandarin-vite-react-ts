@@ -133,6 +133,32 @@ describe("useLogSpeaking", () => {
     expect(listPendingLogs(USER_A)).toEqual([]);
   });
 
+  it("keeps minutes saved with an expired session, to send after sign-in", async () => {
+    server.use(
+      http.post(LOG_URL, () => HttpResponse.json({ code: "UNAUTHENTICATED" }, { status: 401 })),
+    );
+    const { result } = renderHook(() => useLogSpeaking({ isGuest: false, userId: USER_A }));
+    let outcome: string | undefined;
+    await act(async () => {
+      outcome = await result.current.log({ sessionType: "prompt", durationMinutes: 5 });
+    });
+    expect(outcome).toBe("queued");
+    expect(listPendingLogs(USER_A)).toHaveLength(1);
+  });
+
+  it("keeps a heard or said mark sent with an expired session", async () => {
+    server.use(
+      http.post(`${BASE}${ROUTE_PATTERNS.speakingWords}`, () =>
+        HttpResponse.json({ code: "UNAUTHENTICATED" }, { status: 401 }),
+      ),
+    );
+    const { result } = renderHook(() => useSpeakingWords({ isGuest: false, userId: USER_A }));
+    act(() => result.current({ promptId: "goodbye", action: "said" }));
+    await waitFor(() =>
+      expect(localStorage.getItem(pendingWordStorageKey(USER_A))).toContain("goodbye"),
+    );
+  });
+
   it("stops replaying one account's queue when the account changes", async () => {
     let answer = () => {};
     const held = new Promise<void>((resolve) => (answer = resolve));
@@ -288,11 +314,23 @@ describe("pendingLogQueue", () => {
   });
 
   it("removes entries the server rejects for good (non-retryable 4xx)", async () => {
-    for (const status of [400, 401, 403, 404, 409, 410, 422]) {
+    for (const status of [400, 403, 404, 409, 410, 422]) {
       enqueuePendingLog(USER_A, entry(`drop-${status}`));
       server.use(http.post(LOG_URL, () => HttpResponse.json({ message: "no" }, { status })));
       expect(await flushPendingLogs(USER_A, postSpeakingLog)).toBe(0);
       expect(listPendingLogs(USER_A)).toEqual([]);
+    }
+  });
+
+  it("keeps entries when the session has expired (401, or 403 INVALID_TOKEN)", async () => {
+    for (const [status, code] of [
+      [401, "UNAUTHENTICATED"],
+      [403, "INVALID_TOKEN"],
+    ] as const) {
+      localStorage.clear();
+      enqueuePendingLog(USER_A, entry(`auth-${status}`));
+      server.use(http.post(LOG_URL, () => HttpResponse.json({ code }, { status })));
+      expect(await flushPendingLogs(USER_A, postSpeakingLog)).toBe(1);
     }
   });
 

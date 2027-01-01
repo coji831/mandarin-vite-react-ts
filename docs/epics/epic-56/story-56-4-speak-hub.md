@@ -69,9 +69,11 @@ The hub takes `/speak`. Depends on 56-1 and 56-2.
   it can be hit, as the tabs already do (`e2e/screens.e2e.mjs`).
 - Not done / limitations: the frames against the real app with an account are checked at epic close. `EPIC=56` is not
   runnable until 56-7 removes the `today-everyday` entry. The epic 31 surface is no longer mounted on any route
-  (`?format=` is ignored). For 56-5: the "Saved N minutes" line after Done needs the minutes passed to `/speak`, as the
-  later state does.
-- The hub also owns the log sheet after Done (56-5): it opens on arrival as a `prompt` session.
+  (`?format=` is ignored). For 56-5: after Done the hub takes the finished prompt from router state and opens the log
+  sheet itself, so the "Saved N minutes" line stays hub state.
+- The hub also owns the log sheet after Done (56-5): it opens on arrival as a `prompt` session. Closing or saving that
+  sheet puts focus on "Start prompt".
 - Fixed after the code review: a refusal not worth retrying (an admin's 403) now reads as rejected, not as queued; a
-  log replay stops when the account changes; `TutorSheet` has a story and a registry entry; the barrel no longer exports
+  log replay stops when the account changes; minutes saved with an expired session (401, or 403 `INVALID_TOKEN`) are
+  queued and sent after sign-in; `TutorSheet` has a story and a registry entry; the barrel no longer exports
   `useLogSpeaking` or `SpeakingLogSheet`.

@@ -4,6 +4,7 @@
  *   card, the prompt card and the tutor card, plus loading, offline and load-error states. A guest has no "Log time"
  *   and no tutor card. Props only.
  */
+import type { Ref } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Box, Button as SpineButton, Skeleton } from "@coji831/spine-react";
 import type { SpeakingPhrasePrompt } from "@mandarin/shared-constants";
@@ -36,6 +37,8 @@ export interface SpeakHubViewProps {
   onLogTime: () => void;
   onOpenTutors: () => void;
   onRetry: () => void;
+  /** The "Start prompt" link, so focus can be put on it. */
+  startRef?: Ref<HTMLAnchorElement>;
 }
 
 const CARD = "flex-col gap-sm w-full";
@@ -50,6 +53,7 @@ export function SpeakHubView({
   onLogTime,
   onOpenTutors,
   onRetry,
+  startRef,
 }: SpeakHubViewProps) {
   if (view === "loading") return <Skeleton variant="card" />;
 
@@ -81,7 +85,9 @@ export function SpeakHubView({
       <Box variant="card" padding="md" className={CARD}>
         <p className="font-md text-primary m-0">{promptLine(prompt.title, prompt.minutes)}</p>
         <SpineButton asChild variant="primary">
-          <Link to={speak_prompt}>{START_PROMPT_LABEL}</Link>
+          <Link ref={startRef} to={speak_prompt}>
+            {START_PROMPT_LABEL}
+          </Link>
         </SpineButton>
       </Box>
 

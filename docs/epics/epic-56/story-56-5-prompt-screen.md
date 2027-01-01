@@ -12,8 +12,9 @@ Depends on 56-4.
 
 - [x] "heard" is sent once when Model playback starts, and not when it fails.
 - [x] Done sends "said", records the prompt as finished and goes to `/speak` with the log sheet open over the hub; Save
-      logs a `prompt` session and shows "Saved N minutes"; closing the sheet logs nothing. The hub's card keeps the
-      finished prompt until the sheet is saved or closed, then shows the next one.
+      logs a `prompt` session and shows "Saved N minutes"; closing the sheet logs nothing. Beside the Saved line the
+      hub's card keeps the finished prompt, as the `speak-saved` frame draws it, and the next visit shows the next one;
+      closing the sheet unsaved shows the next one at once (owner, 2027-01-02: "Match the frame").
 - [x] "Can't speak now" goes to `/speak` with the later state, keeps the prompt and counts nothing.
 - [x] A guest sends no word mark.
 
@@ -64,7 +65,8 @@ Record and Mine are 56-6.
   `playing` fires before that, so it would have counted a failed load as heard.
 - Screen check changes, for review: the `speak-prompt` row records Record and Mine as missing until 56-6 (which removes
   both entries); `speak-later` is reached through "Can't speak now". No change to the comparison code.
-- Not done / limitations: Record and Mine are 56-6. Queued word marks replay while the prompt screen is open. The
+- Not done / limitations: Record and Mine are 56-6. Queued word marks replay on the prompt screen and, from 56-6, on
+  `/speak`. The
   frames against the real app with an account are checked at epic close, as is the full story suite.
 - Fixed after the code review and the frame check:
   - The log sheet opens over the Speak hub, as the `speak-log` frame draws it, not over the prompt screen.
@@ -73,6 +75,9 @@ Record and Mine are 56-6.
     `skipped`.
   - The later state and the Done arrival do not return after a reload or Back (`useSpeakArrival`), so the sheet does
     not open again.
-  - Screen check change, for review: `speak-log` is now reached through Done and waits for the hub's week line behind
-    the sheet (`speak-saved` still opens the sheet through Log time).
+  - Screen check change, for review: `speak-log` and `speak-saved` are now reached through Done. `speak-log` waits for
+    the hub's week line behind the sheet; `speak-saved` checks that the card still reads the finished prompt.
+  - The `speak-saved` card keeps the finished prompt; "Start prompt" under it opens the next prompt, as the advance
+    counts from Done.
+  - A heard or said mark sent with an expired session is kept for after sign-in.
   - The replay of heard and said marks stops when the account changes.

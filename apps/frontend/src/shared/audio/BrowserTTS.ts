@@ -5,9 +5,10 @@
  * MOVED from shared/lib/browserTTS.ts as part of the Audio Playback
  * consolidation (Phase A), with HARDENING:
  *   - Android-WebView absence: `speechSynthesis` absent from `window` OR
- *     present-but-broken (missing speak/cancel, or any call throws/no-ops) →
- *     `speak()` resolves immediately / reports unavailable. Never hangs, never
- *     loops, never throws.
+ *     present-but-broken (missing speak/cancel, or building the utterance
+ *     throws) → `speak()` resolves immediately / reports unavailable. A
+ *     `speechSynthesis.speak` that throws rejects, as a voice error does. Never
+ *     hangs, never loops, never throws synchronously.
  *   - `getVoices()` is async until `voiceschanged` (Safari 16+): we speak
  *     immediately with `utterance.lang` using the default voice, subscribe to
  *     `voiceschanged` once, and re-apply the zh voice when the list arrives.

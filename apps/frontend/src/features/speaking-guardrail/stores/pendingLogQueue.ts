@@ -6,9 +6,11 @@
  * counts as success and leaves the queue. The queue is per user (the storage key
  * carries the user id) so one account's entries never flush under another's
  * session on a shared browser. A replay the server rejects for good (a
- * non-retryable 4xx) leaves the queue; a network error, 5xx, 408 or 429 stays.
+ * non-retryable 4xx) leaves the queue; a network error, 5xx, 408, 429 or an
+ * expired session stays.
  * A replay stops once its account is no longer the signed-in one.
  */
+import { isAuthFailure } from "shared/api";
 import type { SpeakingLogRequest, SpeakingLogResponse } from "../types";
 
 export const PENDING_LOG_STORAGE_KEY = "speakingGuardrail.pendingLogs";
@@ -20,10 +22,12 @@ export function pendingLogStorageKey(userId: string): string {
 
 /**
  * A failed send is worth retrying unless the server rejected it for good: any
- * 4xx other than 408 (timeout) and 429 (rate limit). No status (network error),
- * 5xx and everything else retry.
+ * 4xx other than an expired session (401, or 403 `INVALID_TOKEN`; it is sent
+ * after sign-in), 408 (timeout) and 429 (rate limit). No status (network
+ * error), 5xx and everything else retry.
  */
 export function isRetryableLogError(error: unknown): boolean {
+  if (isAuthFailure(error)) return true;
   const status =
     error && typeof error === "object" ? (error as { status?: unknown }).status : undefined;
   if (typeof status !== "number") return true;
