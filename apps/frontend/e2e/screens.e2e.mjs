@@ -49,10 +49,10 @@ const JOBS = Number(process.env.SCREEN_JOBS ?? 4);
 const [SHARD, SHARDS] = (process.env.SCREEN_SHARD ?? "1/1").split("/").map(Number);
 assert.ok(SHARD >= 1 && SHARD <= SHARDS, `SCREEN_SHARD must be like 1/3`);
 /**
- * The epic being built, from `EPIC=<n>` (default 54). Entries waiting for a later epic fail until that epic is built,
+ * The epic being built, from `EPIC=<n>` (default 56). Entries waiting for a later epic fail until that epic is built,
  * so the run is always the one for the epic named.
  */
-const EPIC = Number(process.env.EPIC ?? 54);
+const EPIC = Number(process.env.EPIC ?? 56);
 assert.ok(Number.isInteger(EPIC), `EPIC must be an epic number, got "${process.env.EPIC}"`);
 const SPINE_ISSUE = /^https:\/\/github\.com\/coji831\/spine\/issues\/\d+$/;
 /** A guest page taller than a phone screen, ending in a focusable control. */
@@ -477,7 +477,13 @@ const SCREENS = [
     address: "/hsk/quick-test",
     state: { auth: "user", press: ["Begin"], answer: { count: 10, heading: "7 of 10" } },
   },
-  { id: "progress", address: "/progress", state: { auth: "user", progress: "numbers" } },
+  // Epic 56 / Story 56-8: the frame's one "not counted yet" line is now "Hear {n}" and "Say {n}" (owner decision).
+  {
+    id: "progress",
+    address: "/progress",
+    state: { auth: "user", progress: "numbers" },
+    textDiffers: [{ text: "Hear and Say not counted yet", signedOff: "2027-01-01" }],
+  },
   { id: "progress-empty", address: "/progress", state: { auth: "user", progress: "empty" } },
   { id: "progress-guest", address: "/progress", state: { auth: "guest" } },
   { id: "progress-loading", address: "/progress", state: { auth: "user", progress: "loading" } },
@@ -717,11 +723,11 @@ const DUE_ITEMS = [
 
 /**
  * The Progress summary a signed-in learner gets (Epic 53). The numbers are the wireframe frame's own, so the frame's
- * copy compares line for line; `state.progress` picks the empty, loading or error variant.
+ * copy compares line for line (the frame has no Hear and Say numbers, so those two are samples); `state.progress` picks the empty, loading or error variant.
  */
 const PROGRESS_SUMMARY = {
   level: 1,
-  words: { total: 300, read: 180, hear: 0, say: 0 },
+  words: { total: 300, read: 180, hear: 42, say: 17 },
   characters: { total: 74, write: 20 },
   week: { days: 5, reviews: 48 },
   hasActivity: true,

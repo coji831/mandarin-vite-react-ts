@@ -19,7 +19,7 @@ function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : many;
 }
 
-/** The skill and week cards of a loaded summary. Zeros are real zeros; the two unmeasured skills say so. */
+/** The skill and week cards of a loaded summary. Zeros are real zeros. */
 export function ProgressSummaryView({ summary }: { summary: ProgressSummary }) {
   const navigate = useNavigate();
   return (
@@ -27,7 +27,8 @@ export function ProgressSummaryView({ summary }: { summary: ProgressSummary }) {
       <Box variant="card-elevated" className="flex-col gap-xs w-full">
         <p className="font-sm text-primary m-0">HSK 1, of {summary.words.total} words:</p>
         <p className="font-sm text-secondary m-0">Read {summary.words.read}</p>
-        <p className="font-sm text-secondary m-0">Hear and Say not counted yet</p>
+        <p className="font-sm text-secondary m-0">Hear {summary.words.hear}</p>
+        <p className="font-sm text-secondary m-0">Say {summary.words.say}</p>
         <p className="font-sm text-secondary m-0">
           Write {summary.characters.write} of {summary.characters.total} writing-list characters
         </p>
