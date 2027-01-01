@@ -6,6 +6,7 @@ import {
   SPEAKING_TARGET_MAX_MINUTES,
   SPEAKING_SESSION_TYPES,
   SPEAKING_PROMPTS,
+  SPEAKING_PHRASE_PROMPTS,
   SPEAKING_TUTOR_LINKS,
   isoWeekKey,
 } from "../speaking-guardrail.js";
@@ -22,6 +23,7 @@ describe("speaking guardrail constants (Story 37-1)", () => {
     expect(shared.SPEAKING_TARGET_FLOOR_MINUTES).toBe(60);
     expect(shared.isoWeekKey).toBe(isoWeekKey);
     expect(shared.SPEAKING_PROMPTS).toBe(SPEAKING_PROMPTS);
+    expect(shared.SPEAKING_PHRASE_PROMPTS).toBe(SPEAKING_PHRASE_PROMPTS);
     expect(shared.SPEAKING_TUTOR_LINKS).toBe(SPEAKING_TUTOR_LINKS);
   });
 
@@ -31,6 +33,16 @@ describe("speaking guardrail constants (Story 37-1)", () => {
     for (const prompt of SPEAKING_PROMPTS) {
       expect([1, 2]).toContain(prompt.hskLevel);
       expect(prompt.topic.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("ships eight five-minute phrase prompts with unique ids and words", () => {
+    expect(SPEAKING_PHRASE_PROMPTS).toHaveLength(8);
+    expect(new Set(SPEAKING_PHRASE_PROMPTS.map((p) => p.id)).size).toBe(8);
+    for (const prompt of SPEAKING_PHRASE_PROMPTS) {
+      expect(prompt.minutes).toBe(5);
+      expect(prompt.title && prompt.hanzi && prompt.pinyin && prompt.english).toBeTruthy();
+      expect(new Set(prompt.wordIds).size).toBe(prompt.wordIds.length);
     }
   });
 

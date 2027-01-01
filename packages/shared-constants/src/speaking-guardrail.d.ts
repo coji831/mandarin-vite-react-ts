@@ -19,6 +19,17 @@ export interface SpeakingTutorLink {
   readonly url: string;
 }
 
+export interface SpeakingPhrasePrompt {
+  readonly id: string;
+  readonly title: string;
+  readonly hanzi: string;
+  readonly pinyin: string;
+  readonly english: string;
+  readonly minutes: 5;
+  readonly wordIds: readonly string[];
+}
+
+export declare const SPEAKING_PHRASE_PROMPTS: readonly SpeakingPhrasePrompt[];
 export declare const SPEAKING_PROMPTS: readonly SpeakingPrompt[];
 export declare const SPEAKING_TUTOR_LINKS: readonly SpeakingTutorLink[];
 

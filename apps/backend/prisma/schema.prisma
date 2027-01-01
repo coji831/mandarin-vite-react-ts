@@ -43,6 +43,7 @@ model User {
   speakingLogs        SpeakingLog[]
   speakingTarget      SpeakingTarget?
   speakingNudges      SpeakingNudge[]
+  speakingWordRecords SpeakingWordRecord[]
   assistantFeedback   AssistantFeedback[]
   srsParams           UserSrsParams?
   hskGoal             HskGoal?
@@ -613,6 +614,7 @@ model Word {
   wordStudyContext   WordStudyContext[]
   wordLookupEvents   WordLookupEvent[]
   quickTestQuestions QuickTestQuestion[]
+  speakingWordRecords SpeakingWordRecord[]
   measureWordWords   MeasureWordWord[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
@@ -1361,6 +1363,21 @@ model SpeakingTarget {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Hand-written additive migration `20270101120000_story_56_2_speaking_word_record`.
+// One row per learner and word; each time keeps its first value.
+model SpeakingWordRecord {
+  userId    String
+  wordId    String
+  heardAt   DateTime?
+  saidAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word      Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@id([userId, wordId])
 }
 
 model SpeakingNudge {

@@ -51,6 +51,7 @@ export declare const ROUTE_PATTERNS: {
   readonly speakingStatus: string;
   readonly speakingLog: string;
   readonly speakingTarget: string;
+  readonly speakingWords: string;
   readonly goalRouterDecisions: string;
   readonly goalRouterPreview: string;
   readonly examPrepMockStart: string;

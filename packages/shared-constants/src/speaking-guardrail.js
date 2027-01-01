@@ -51,6 +51,85 @@ export const SPEAKING_PROMPTS = Object.freeze([
   },
 ]);
 
+/**
+ * Short phrase prompts (Epic 56 / Story 56-2). `wordIds` are `Word.id`s in sentence order; the
+ * server derives the heard/said words from them, never from the client.
+ */
+export const SPEAKING_PHRASE_PROMPTS = Object.freeze([
+  Object.freeze({
+    id: "meet-family",
+    title: "Meet the family",
+    hanzi: "叔叔阿姨好！",
+    pinyin: "shūshu āyí hǎo",
+    english: "Hello, uncle and aunt.",
+    minutes: 5,
+    wordIds: Object.freeze(["w_02908", "w_02246", "w_00138"]),
+  }),
+  Object.freeze({
+    id: "thank-teacher",
+    title: "Thank a teacher",
+    hanzi: "谢谢老师！",
+    pinyin: "xièxie lǎoshī",
+    english: "Thank you, teacher.",
+    minutes: 5,
+    wordIds: Object.freeze(["w_00410", "w_00209"]),
+  }),
+  Object.freeze({
+    id: "ask-name",
+    title: "Ask a name",
+    hanzi: "你叫什么名字？",
+    pinyin: "nǐ jiào shénme míngzi",
+    english: "What is your name?",
+    minutes: 5,
+    wordIds: Object.freeze(["w_00271", "w_00176", "w_00328", "w_00245"]),
+  }),
+  Object.freeze({
+    id: "offer-tea",
+    title: "Offer tea",
+    hanzi: "请喝茶。",
+    pinyin: "qǐng hē chá",
+    english: "Please have some tea.",
+    minutes: 5,
+    wordIds: Object.freeze(["w_00296", "w_00144", "w_00036"]),
+  }),
+  Object.freeze({
+    id: "weather",
+    title: "The weather",
+    hanzi: "今天天气很热。",
+    pinyin: "jīntiān tiānqì hěn rè",
+    english: "It is very hot today.",
+    minutes: 5,
+    wordIds: Object.freeze(["w_00181", "w_00360", "w_00146", "w_00304"]),
+  }),
+  Object.freeze({
+    id: "ask-price",
+    title: "Ask a price",
+    hanzi: "这个多少钱？",
+    pinyin: "zhège duōshao qián",
+    english: "How much is this?",
+    minutes: 5,
+    wordIds: Object.freeze(["w_11097", "w_00095", "w_00294"]),
+  }),
+  Object.freeze({
+    id: "goodbye",
+    title: "Say goodbye",
+    hanzi: "明天见！",
+    pinyin: "míngtiān jiàn",
+    english: "See you tomorrow.",
+    minutes: 5,
+    wordIds: Object.freeze(["w_00248", "w_00173"]),
+  }),
+  Object.freeze({
+    id: "who-you-are",
+    title: "Say who you are",
+    hanzi: "我是学生。",
+    pinyin: "wǒ shì xuésheng",
+    english: "I am a student.",
+    minutes: 5,
+    wordIds: Object.freeze(["w_00380", "w_00337", "w_00419"]),
+  }),
+]);
+
 /** Plain outbound tutor links; no tracking parameter, labelled external in the UI. */
 export const SPEAKING_TUTOR_LINKS = Object.freeze([
   { id: "italki", label: "iTalki", url: "https://www.italki.com/en/teachers/chinese" },

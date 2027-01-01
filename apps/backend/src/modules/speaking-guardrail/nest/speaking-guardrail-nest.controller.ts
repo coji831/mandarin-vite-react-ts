@@ -7,9 +7,10 @@
  *   - `POST /v1/speaking/log`    — idempotent on `clientLogId`; the ISO week is
  *     computed server-side from `completedAt`.
  *   - `PUT  /v1/speaking/target` — override 60..1200.
+ *   - `POST /v1/speaking/words`  — mark a prompt's words heard or said (Epic 56).
  *
  * Errors: invalid input -> 400 `VALIDATION_ERROR`; unexpected failure -> 500
- * (`LOAD_FAILED` / `LOG_FAILED` / `UPDATE_FAILED`). The global
+ * (`LOAD_FAILED` / `LOG_FAILED` / `UPDATE_FAILED` / `SAVE_FAILED`). The global
  * `AppExceptionFilter` serializes them into `{ code, message, requestId }`.
  * `/v1/speaking/attempts` (Epic 31) is a sibling and is not touched.
  */
@@ -27,13 +28,17 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import type { Request } from "express";
-import type { SpeakingLogResponse, SpeakingStatus } from "@mandarin/shared-types";
+import type {
+  SpeakingLogResponse,
+  SpeakingStatus,
+  SpeakingWordsResponse,
+} from "@mandarin/shared-types";
 import { createLogger } from "../../../shared/utils/logger.js";
 import { RequireAuthGuard } from "../../../nest/guards/require-auth.guard.js";
 import { DenyAdminStudyWriteGuard } from "../../../nest/guards/deny-admin-study-write.guard.js";
 import { SpeakingGuardrailService } from "../services/SpeakingGuardrailService.js";
 import { SpeakingValidationError } from "../types/index.js";
-import { parseLogBody, parseTargetBody } from "./speaking-guardrail-validation.js";
+import { parseLogBody, parseTargetBody, parseWordsBody } from "./speaking-guardrail-validation.js";
 
 const logger = createLogger("SpeakingGuardrailNestController");
 
@@ -75,6 +80,28 @@ export class SpeakingGuardrailNestController {
       throw new InternalServerErrorException({
         code: "LOG_FAILED",
         message: "Failed to log speaking session",
+      });
+    }
+  }
+
+  @Post("words")
+  @HttpCode(200)
+  @UseGuards(DenyAdminStudyWriteGuard)
+  async markWords(@Body() body: unknown, @Req() req: Request): Promise<SpeakingWordsResponse> {
+    try {
+      const input = parseWordsBody(body);
+      return await this.service.markWords(req.userId as string, input);
+    } catch (error) {
+      if (error instanceof SpeakingValidationError) {
+        throw new BadRequestException({
+          code: "VALIDATION_ERROR",
+          message: "Failed to save speaking words",
+        });
+      }
+      logger.error("Failed to save speaking words", error);
+      throw new InternalServerErrorException({
+        code: "SAVE_FAILED",
+        message: "Failed to save speaking words",
       });
     }
   }

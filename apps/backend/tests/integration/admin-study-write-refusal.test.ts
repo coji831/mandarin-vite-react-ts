@@ -96,6 +96,7 @@ const STUDY_WRITE_INVENTORY = [
   "POST /v1/speaking/log",
   "PUT /v1/speaking/target",
   "POST /v1/speaking/attempts",
+  "POST /v1/speaking/words",
   "POST /v1/tone-gate/attempts",
 ];
 

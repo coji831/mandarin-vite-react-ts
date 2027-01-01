@@ -117,10 +117,12 @@ describe("ROUTE_PATTERNS — Epic 37 speaking guardrail routes (Story 37-1)", ()
     expect(ROUTE_PATTERNS.speakingStatus).toBe("/v1/speaking/status");
     expect(ROUTE_PATTERNS.speakingLog).toBe("/v1/speaking/log");
     expect(ROUTE_PATTERNS.speakingTarget).toBe("/v1/speaking/target");
+    expect(ROUTE_PATTERNS.speakingWords).toBe("/v1/speaking/words");
     expect(ROUTE_PATTERNS.speakingAttempts).toBe("/v1/speaking/attempts");
     expect(DTS_SOURCE).toContain("readonly speakingStatus: string;");
     expect(DTS_SOURCE).toContain("readonly speakingLog: string;");
     expect(DTS_SOURCE).toContain("readonly speakingTarget: string;");
+    expect(DTS_SOURCE).toContain("readonly speakingWords: string;");
   });
 });
 

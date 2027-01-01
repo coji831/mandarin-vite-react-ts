@@ -21,6 +21,7 @@ describe("speaking guardrail openapi (Epic 37 / Story 37-2)", () => {
     [ROUTE_PATTERNS.speakingStatus, "get"],
     [ROUTE_PATTERNS.speakingLog, "post"],
     [ROUTE_PATTERNS.speakingTarget, "put"],
+    [ROUTE_PATTERNS.speakingWords, "post"],
   ])("declares %s %s with bearer auth", (route, method) => {
     const op = doc.paths[route]?.[method];
     expect(op).toBeDefined();

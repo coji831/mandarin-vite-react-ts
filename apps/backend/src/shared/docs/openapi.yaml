@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 97 route paths
+    This reference documents the full NestJS 11 route surface: 98 route paths
     across the 30 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics,
     observability, phonetic-clusters, preferences, progress, progression, quick-test, quiz, radicals,
@@ -6397,6 +6397,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/speaking/words:
+    post:
+      summary: Record a prompt's words as heard or said
+      tags:
+        - Speaking
+      security:
+        - bearerAuth: []
+      description: |
+        Marks every word of one speaking prompt as heard or said. The word ids
+        come from the prompt on the server, never from the request; ids missing
+        from the database are skipped. Only the first time per word and action
+        is kept, so a replay changes nothing. Required auth; an admin account is
+        refused.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                promptId:
+                  type: string
+                action:
+                  type: string
+                  enum: [heard, said]
+              required:
+                - promptId
+                - action
+      responses:
+        "200":
+          description: The words now marked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  promptId:
+                    type: string
+                  action:
+                    type: string
+                    enum: [heard, said]
+                  wordIds:
+                    type: array
+                    items:
+                      type: string
+                required:
+                  - promptId
+                  - action
+                  - wordIds
+        "400":
+          description: Unknown prompt or action (VALIDATION_ERROR)
+        "401":
+          description: Not signed in (AUTH_REQUIRED)
+        "403":
+          description: Admin account (FORBIDDEN)
+        "500":
+          description: Unexpected failure (SAVE_FAILED)
 
   /v1/speaking/target:
     put:

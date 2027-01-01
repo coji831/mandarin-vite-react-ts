@@ -4,9 +4,13 @@
  * routes (Epic 37 / Story 37-2). Fail-fast: each parser returns a typed value
  * or throws `SpeakingValidationError`.
  */
-import { SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
+import { SPEAKING_PHRASE_PROMPTS, SPEAKING_SESSION_TYPES } from "@mandarin/shared-constants";
 import type { SpeakingSessionType, SpeakingTargetRequest } from "@mandarin/shared-types";
-import { SpeakingValidationError, type LogSpeakingInput } from "../types/index.js";
+import {
+  SpeakingValidationError,
+  type LogSpeakingInput,
+  type MarkSpeakingWordsInput,
+} from "../types/index.js";
 
 /** A logged session, prompt or external, is 1..240 minutes. */
 export const SPEAKING_LOG_MIN_MINUTES = 1;
@@ -79,4 +83,17 @@ export function parseTargetBody(body: unknown): SpeakingTargetRequest {
     throw new SpeakingValidationError("targetMinutes must be a whole number");
   }
   return { targetMinutes };
+}
+
+export function parseWordsBody(body: unknown): MarkSpeakingWordsInput {
+  const record = asRecord(body);
+  const prompt = SPEAKING_PHRASE_PROMPTS.find((candidate) => candidate.id === record.promptId);
+  if (!prompt) {
+    throw new SpeakingValidationError("promptId must name a speaking prompt");
+  }
+  const action = record.action;
+  if (action !== "heard" && action !== "said") {
+    throw new SpeakingValidationError("action must be heard or said");
+  }
+  return { prompt, action };
 }
