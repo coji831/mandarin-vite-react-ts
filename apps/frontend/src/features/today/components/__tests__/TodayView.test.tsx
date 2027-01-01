@@ -26,6 +26,8 @@ const DAILY_STEPS_URL = "http://localhost:3001/api/v1/assistant/daily-steps";
 const FOCUS_URL = "http://localhost:3001/api/v1/preferences/focus";
 const SESSION_RUN_URL = "http://localhost:3001/api/v1/session/run";
 const FIRST_RUN_URL = "http://localhost:3001/api/v1/preferences/first-run";
+const SPEAKING_STATUS_URL = "http://localhost:3001/api/v1/speaking/status";
+const SPEAKING_LINE = "Speaking this week: 20 of 60 minutes";
 const NO_SKIPS = { startSkipped: false, toneCheckSkipped: false };
 
 /** The stored skipped steps the first-run GET returns; a test changes it to model a save or a finished practice. */
@@ -77,6 +79,7 @@ beforeEach(() => {
   server.use(
     http.get(SESSION_RUN_URL, () => HttpResponse.json({ success: true, data: { run: null } })),
     http.get(FIRST_RUN_URL, () => HttpResponse.json(storedFirstRun)),
+    http.get(SPEAKING_STATUS_URL, () => HttpResponse.json({ weekMinutes: 20, targetMinutes: 60 })),
   );
 });
 
@@ -93,7 +96,33 @@ describe("TodayView", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeInTheDocument();
     expect(screen.getByText("Review 18 words · Use 1 word")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Practise speaking" })).toBeInTheDocument();
+    expect(await screen.findByText(SPEAKING_LINE)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "HSK shortcuts" })).toBeNull();
+  });
+
+  // Story 56-7: without a status there is no card, only the button.
+  it.each([
+    ["is still loading", () => new Promise<never>(() => undefined)],
+    ["failed to load", () => HttpResponse.json({ code: "LOAD_ERROR" }, { status: 500 })],
+  ])("shows only Practise speaking while the speaking status %s", async (_name, respond) => {
+    const user = userEvent.setup();
+    let answered = false;
+    server.use(
+      http.get(DAILY_STEPS_URL, () => HttpResponse.json(STEP_LIST)),
+      http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "everyday" } })),
+      http.get(SPEAKING_STATUS_URL, () => {
+        answered = true;
+        return respond();
+      }),
+    );
+
+    renderToday();
+    await screen.findByRole("heading", { name: "About 12 minutes" });
+    await waitFor(() => expect(answered).toBe(true));
+
+    expect(screen.queryByText(/Speaking this week/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Practise speaking" }));
+    expect(await screen.findByRole("heading", { name: "Speak" })).toBeInTheDocument();
   });
 
   it("marks the focus toggle with aria-pressed and switches to the HSK view", async () => {

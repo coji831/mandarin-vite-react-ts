@@ -1,6 +1,6 @@
 # Story 56-7: Today speaking card (frontend)
 
-**Status:** planned
+**Status:** completed
 
 ## Requirement
 
@@ -11,9 +11,9 @@ Depends on 56-1. Carried from epic 51.
 
 ### Acceptance criteria
 
-- [ ] Where "Practise speaking" shows in the everyday plan view, a card reads "Speaking this week: N of T minutes".
-- [ ] While the status is loading or failed, only the button shows.
-- [ ] `today-done`, `today-hsk`, offline and guest Today are unchanged.
+- [x] Where "Practise speaking" shows in the everyday plan view, a card reads "Speaking this week: N of T minutes".
+- [x] While the status is loading or failed, only the button shows.
+- [x] `today-done`, `today-hsk`, offline and guest Today are unchanged.
 
 ### Screens (UI stories only; omit otherwise)
 
@@ -28,12 +28,20 @@ Depends on 56-1. Carried from epic 51.
 
 ## Verification
 
-| Command                                              | Result  |
-| ---------------------------------------------------- | ------- |
-| `npm test`                                           | not run |
-| `npm run e2e:screens --workspace=@mandarin/frontend` | not run |
+| Command                                                                                    | Result                                                   |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| `npm run story:check` (lint, typecheck, changed tests)                                     | passed                                                   |
+| `npm run test:full`, `npm test`                                                            | passed                                                   |
+| `npm run format:check`, `lint:css`, `npm run build`, `npm run check`                       | passed                                                   |
+| `check:registry-stories`, `module-boundaries`, `page-inventory`, `design-audit:foundation` | passed                                                   |
+| `npm run smoke`                                                                            | passed (cold and warm)                                   |
+| `EPIC=56 npm run e2e:screens --workspace=@mandarin/frontend`                               | passed, all screens (`E2E_BASE_URL` on the running Vite) |
 
 ## Status
 
-- Commits: none yet
-- Not done / limitations: none yet
+- Commits: one story commit
+- Landed: the everyday plan view draws "Speaking this week: N of T minutes" and "Practise speaking" in one card, from
+  `GET /v1/speaking/status`. While it loads or when it fails, only the button shows. The status is read only where the
+  block shows.
+- Screen check: the `textDiffers` entry on `today-everyday` is removed.
+- Not done / limitations: the card against the real app with logged minutes is checked at epic close.

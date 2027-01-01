@@ -86,7 +86,6 @@ const SCREENS = [
     id: "today-everyday",
     address: "/",
     state: { auth: "user" },
-    textDiffers: [{ text: "Speaking this week", epic: 56 }],
   },
   // Guest Today (epic 52 / story 52-5) is built: the guest `/` is compared with its frame.
   { id: "today-guest", address: "/", state: { auth: "guest" } },
