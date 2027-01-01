@@ -492,7 +492,8 @@ describe.skipIf(!db.available)("NestJS 11 shell ↔ Express route parity (integr
             requestId: string;
             context: { code: string; message: string; stack: string };
           };
-          expect(parsed.level).toBe("error");
+          // A 413 is a client error, so it logs at warn (5xx stays at error).
+          expect(parsed.level).toBe("warn");
           expect(parsed.requestId).toEqual(expect.any(String));
           expect(parsed.context).toMatchObject({
             code: "INTERNAL_ERROR",

@@ -6,8 +6,9 @@
  * Every 4xx/5xx from the Nest shell is serialized as `{ code, message,
  * requestId }` with the same status mapping as `src/shared/middleware/
  * errorHandler.ts` (`err.status || err.statusCode || 500`) and the same log
- * call (`logger.error("API Error", { requestId, code, message, stack })`) so
- * the O1 error-visibility parity AC is satisfied on the migrated surface.
+ * fields (`"API Error", { requestId, code, message, stack }`) so the O1
+ * error-visibility parity AC is satisfied on the migrated surface. A 4xx logs
+ * at `warn` and a 5xx at `error` (see `logError`).
  *
  * Nest's `HttpException` is mapped into the Express error-like shape:
  *   - status  ← `HttpException.getStatus()`
@@ -114,7 +115,11 @@ export function resolveHttpError(
 }
 
 /**
- * Log an error identically to `errorHandler.ts` (O1 error-visibility parity).
+ * Log an error with the same `{ requestId, code, message, stack }` fields as
+ * `errorHandler.ts` (O1 error-visibility parity). The level follows the
+ * status: a 5xx is a server fault and logs at `error`; a 4xx is the caller's
+ * mistake (bot probes for `/wp-login.php`, a guest refresh with no token) and
+ * logs at `warn`, so the error stream holds only real server faults.
  * The explicit `requestId` in the context is lifted to the top-level
  * `requestId` field by the structured logger (Epic 33 / Story 33-1).
  */
@@ -122,13 +127,19 @@ export function logError(
   logger: ReturnType<typeof createLogger>,
   err: ErrorLike,
   envelope: ErrorEnvelope,
+  status: number = 500,
 ): void {
-  logger.error("API Error", {
+  const context = {
     requestId: envelope.requestId,
     code: envelope.code,
     message: envelope.message,
     stack: err.stack,
-  });
+  };
+  if (status >= 400 && status < 500) {
+    logger.warn("API Error", context);
+  } else {
+    logger.error("API Error", context);
+  }
 }
 
 /**
@@ -153,7 +164,7 @@ export class AppExceptionFilter implements ExceptionFilter {
 
     const requestId = req.requestId || uuidv4();
     const { status, envelope } = resolveHttpError(err, requestId);
-    logError(this.logger, err, envelope);
+    logError(this.logger, err, envelope, status);
 
     res.status(status).json(envelope);
   }
@@ -166,7 +177,7 @@ function expressErrorBridge(err: unknown, req: Request, res: Response, _next: Ne
   const errorLike = (err instanceof Error ? err : {}) as ErrorLike;
   const requestId = req.requestId || uuidv4();
   const { status, envelope } = resolveHttpError(errorLike, requestId);
-  logError(bridgeLogger, errorLike, envelope);
+  logError(bridgeLogger, errorLike, envelope, status);
 
   res.status(status).json(envelope);
 }
