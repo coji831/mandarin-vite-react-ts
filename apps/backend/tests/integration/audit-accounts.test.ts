@@ -9,6 +9,7 @@ import {
   assertAuditSeedAllowed,
   resetAuditAccounts,
 } from "../../scripts/database/audit-accounts.js";
+import { ProgressSummaryRepository } from "../../src/modules/progress/repositories/ProgressSummaryRepository.js";
 import { PivotRepository } from "../../src/modules/pivot/repositories/PivotRepository.js";
 import { prisma } from "../../src/shared/infrastructure/database/client.js";
 import { getDatabaseUrl } from "./helpers/db.js";
@@ -79,6 +80,15 @@ describe.skipIf(!seeded)("resetAuditAccounts (real seeded DB)", () => {
     expect(first.find((a) => a.email === AUDIT_ACCOUNTS.bridged)).toMatchObject({
       gate: { track: "standard_hsk", toneGatePassed: true },
       transitions: 1,
+    });
+
+    const standard = await prisma.user.findUniqueOrThrow({
+      where: { email: AUDIT_ACCOUNTS.standardHsk },
+    });
+    const progress = new ProgressSummaryRepository();
+    expect(await progress.countSpokenWords(standard.id, await progress.wordIds(1))).toEqual({
+      hear: 5,
+      say: 3,
     });
   }, 120_000);
 });
