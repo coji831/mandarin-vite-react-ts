@@ -136,7 +136,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Epic 53 plan: Progress counts what the learner did, and past exams and quizzes are listed | ratified | [docs/planning/epics/epic-53.md](planning/epics/epic-53.md) |
 | Epic 54 plan: reading with tappable words, meanings, word and character sheets, and Pinyin typing | ratified | [docs/planning/epics/epic-54.md](planning/epics/epic-54.md) |
 | Epic 55 plan: HSK goal and level page, writing from memory, mock exam, quick test and grammar by level | draft | [docs/planning/epics/epic-55.md](planning/epics/epic-55.md) |
-| Epic 56 plan: speaking hub with timed prompts, a speaking log, a weekly target and audio drills | draft | [docs/planning/epics/epic-56.md](planning/epics/epic-56.md) |
+| Epic 56 plan: speaking hub with short phrase prompts, a speaking log and a weekly target | draft | [docs/planning/epics/epic-56.md](planning/epics/epic-56.md) |
 | Epic 57 plan: library, settings, assistant and feedback move to the new design and replaced screens are removed | draft | [docs/planning/epics/epic-57.md](planning/epics/epic-57.md) |
 | Epic 58 plan: account export and deletion, security scan, alerts, load test and launch sign-off | draft | [docs/planning/epics/epic-58.md](planning/epics/epic-58.md) |
 

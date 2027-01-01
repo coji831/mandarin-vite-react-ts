@@ -1,13 +1,13 @@
 ---
 purpose: Roadmap for epics 50–58, the UI redesign around two open feature sets, with its build and audit process
 status: ratified
-last-verified: 2026-12-27
+last-verified: 2027-01-01
 type: planning
 ---
 
 # Epics 50–58 — UI redesign
 
-**Last Updated:** December 27, 2026
+**Last Updated:** January 1, 2027
 
 Continues the [epic plan 25–49](epics-25-49.md).
 
@@ -24,7 +24,7 @@ five tabs: Today, Read, Speak, HSK, Progress. These rows are the outline. Each e
 | needs 50, 51        | 53 — Progress                | Progress counts everything the learner did                            |
 | needs 50            | 54 — Reading                 | Linked words, previews, real-life texts                               |
 | needs 50, 51        | 55 — HSK and writing         | HSK goal, mock exams, writing from memory, grammar practice           |
-| needs 50            | 56 — Speaking                | Timer, log, weekly target, audio drills                               |
+| needs 50            | 56 — Speaking                | Phrase prompts, log, weekly target                                    |
 | needs 50–56         | 57 — Library, settings, tidy | Kept screens move across, replaced screens are removed                |
 | needs 57            | 58 — Launch readiness        | Account export and deletion, security scan, alerts, load and sign-off |
 

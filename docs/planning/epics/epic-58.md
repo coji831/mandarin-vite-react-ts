@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 58 plan: account export and deletion, security scan, alerts, load test and launch sign-off"
 status: draft
-last-verified: 2026-12-31
+last-verified: 2027-01-01
 type: planning
 epic-status: planned
 dependencies: [57]
@@ -31,6 +31,7 @@ dependencies: [57]
 **Carried in:**
 
 - Spacing and contrast left over from earlier epics (the roadmap: "58 takes only what is left").
+- From 56: the account export includes the learner's `SpeakingWordRecord` rows (words heard and said).
 
 **Open questions for the plan:**
 
