@@ -425,15 +425,17 @@ const SCREENS = [
       waitForText: "This week: 25 of 60 minutes",
     },
   },
-  // Story 56-5: the prompt screen and "Can't speak now". Record and Mine arrive with story 56-6.
+  // Stories 56-5 and 56-6: the prompt screen, the blocked microphone (Record is refused) and "Can't speak now".
+  { id: "speak-prompt", address: "/speak/prompt", state: { auth: "user" } },
   {
-    id: "speak-prompt",
+    id: "speak-nomic",
     address: "/speak/prompt",
-    state: { auth: "user" },
-    textDiffers: [
-      { text: "Record", epic: 56 },
-      { text: "Mine", epic: 56 },
-    ],
+    state: {
+      auth: "user",
+      micDenied: true,
+      press: ["Record"],
+      waitForText: "The microphone is blocked.",
+    },
   },
   {
     id: "speak-later",
@@ -1127,6 +1129,13 @@ async function openScreen(browser, viewport, address, state) {
         "mandarin:run-summary:v1:u-e2e",
         JSON.stringify({ reviewed: 14, movedUp: 3, date: new Date().toDateString() }),
       );
+    });
+  }
+  // The learner refuses the microphone when Record asks for it.
+  if (state.micDenied) {
+    await context.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = () =>
+        Promise.reject(new DOMException("denied", "NotAllowedError"));
     });
   }
   const page = await context.newPage();

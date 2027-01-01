@@ -1,11 +1,12 @@
 /**
- * SpeakingPromptPage.test.tsx — Epic 56 / Story 56-5. The prompt screen with the real audio manager (fake media
- * element and speech) and the API faked by MSW: heard and said marks, Done and the log sheet, the later state.
+ * SpeakingPromptPage.test.tsx — Epic 56 / Stories 56-5, 56-6. The prompt screen with the real audio manager and
+ * capture hook (fake media element, speech, microphone and recorder) and the API faked by MSW: heard and said marks,
+ * Done and the log sheet, the later state, Record and Mine, the blocked microphone.
  */
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { Route, Routes } from "react-router-dom";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import type { SpeakingLogRequest, SpeakingWordsRequest } from "@mandarin/shared-types";
 import type { AuthContextValue } from "features/auth";
@@ -78,6 +79,54 @@ function renderPage(auth: Partial<AuthContextValue>) {
   );
 }
 
+const BLOCKED = "The microphone is blocked. You can still listen and say it aloud.";
+
+/** jsdom has no microphone: fakes for `getUserMedia`, the recorder, the audio graph and object URLs. */
+function installFakeMicrophone({
+  refuse,
+  permission = "prompt",
+}: { refuse?: string; permission?: PermissionState } = {}) {
+  const trackStop = vi.fn();
+  const recorderStop = vi.fn();
+  const createObjectURL = vi.fn(() => "blob:take");
+  class FakeRecorder {
+    state = "inactive";
+    ondataavailable: ((event: { data: Blob }) => void) | null = null;
+    onstop: (() => void) | null = null;
+    start() {
+      this.state = "recording";
+    }
+    stop() {
+      recorderStop();
+      this.state = "inactive";
+      this.ondataavailable?.({ data: new Blob(["chunk"]) });
+      this.onstop?.();
+    }
+  }
+  const node = { connect: vi.fn(), disconnect: vi.fn(), getFloatTimeDomainData: vi.fn() };
+  class FakeContext {
+    createMediaStreamSource = () => node;
+    createAnalyser = () => node;
+    close = () => Promise.resolve();
+  }
+  vi.stubGlobal("MediaRecorder", FakeRecorder);
+  vi.stubGlobal("AudioContext", FakeContext);
+  vi.stubGlobal("navigator", {
+    onLine: true,
+    userAgent: "test",
+    permissions: { query: () => Promise.resolve({ state: permission }) },
+    mediaDevices: {
+      getUserMedia: () =>
+        refuse
+          ? Promise.reject(new DOMException("no", refuse))
+          : Promise.resolve({ getTracks: () => [{ stop: trackStop }] }),
+    },
+  });
+  URL.createObjectURL = createObjectURL;
+  URL.revokeObjectURL = vi.fn();
+  return { trackStop, recorderStop, createObjectURL };
+}
+
 const title = (name: string) => screen.getByRole("heading", { level: 1, name });
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const element = () =>
@@ -105,6 +154,7 @@ afterEach(() => {
   wordAudioCache.clear();
   audio.restore();
   speech.restore();
+  vi.unstubAllGlobals();
 });
 afterAll(() => server.close());
 
@@ -236,6 +286,126 @@ describe("SpeakingPromptPage — Done and later", () => {
     renderPage({ ...USER, isLoading: true });
     expect(title("Meet the family")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+  });
+});
+
+describe("SpeakingPromptPage — Record and Mine", () => {
+  const button = (name: string) => screen.getByRole("button", { name });
+  const record = async () => {
+    press("Record");
+    await screen.findByRole("button", { name: "Stop" });
+  };
+
+  it("reads Stop while recording, then Mine plays the take and nothing is sent", async () => {
+    const mic = installFakeMicrophone();
+    const sent: string[] = [];
+    const onRequest = ({ request }: { request: Request }) => void sent.push(request.url);
+    server.events.on("request:start", onRequest);
+    renderPage(USER);
+    expect(button("Mine")).toBeDisabled();
+
+    await record();
+    expect(button("Mine")).toBeDisabled();
+    press("Stop");
+    expect(button("Record")).toBeInTheDocument();
+    expect(button("Mine")).toBeEnabled();
+    expect(mic.trackStop).toHaveBeenCalled();
+
+    press("Mine");
+    expect(audio.elements).toHaveLength(1);
+    expect(audio.last().play).toHaveBeenCalled();
+    expect(mic.createObjectURL).toHaveBeenCalledWith(expect.any(Blob));
+    expect(sent).toEqual([]);
+    server.events.removeListener("request:start", onRequest);
+  });
+
+  it("stops the media tracks on leaving the screen", async () => {
+    const mic = installFakeMicrophone();
+    renderPage(USER);
+    await record();
+    expect(mic.trackStop).not.toHaveBeenCalled();
+    press("Close");
+    expect(mic.trackStop).toHaveBeenCalled();
+    expect(mic.recorderStop).toHaveBeenCalled();
+  });
+
+  it("Done during a recording stops and discards it", async () => {
+    const mic = installFakeMicrophone();
+    renderPage(USER);
+    await record();
+    press("Done");
+    expect(mic.trackStop).toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+    expect(button("Record")).toBeInTheDocument();
+    expect(button("Mine")).toBeDisabled();
+  });
+
+  it.each(["NotAllowedError", "NotFoundError"])(
+    "shows the blocked screen when Record fails with %s",
+    async (name) => {
+      installFakeMicrophone({ refuse: name });
+      renderPage(USER);
+      press("Record");
+      expect(await screen.findByText(BLOCKED)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Record" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Mine" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Can't speak now" })).toBeNull();
+      expect(screen.queryByText("叔叔阿姨好！")).toBeNull();
+      expect(button("Model")).toBeInTheDocument();
+
+      press("Done");
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+      expect(screen.getByText(BLOCKED)).toBeInTheDocument();
+    },
+  );
+
+  it("shows the blocked screen on arrival when permission is already denied", async () => {
+    installFakeMicrophone({ permission: "denied" });
+    renderPage(USER);
+    expect(await screen.findByText(BLOCKED)).toBeInTheDocument();
+  });
+});
+
+describe("SpeakingPromptPage — a model still loading", () => {
+  it.each(["Done", "Close"])("does not play after %s", async (leave) => {
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    let asked = false;
+    server.use(
+      http.post(`${BASE}/v1/tts`, async () => {
+        asked = true;
+        await held;
+        return HttpResponse.json({ audioUrl: "https://cdn/model.mp3" });
+      }),
+    );
+    renderPage(USER);
+    press("Model");
+    await waitFor(() => expect(asked).toBe(true));
+    press(leave);
+    await act(async () => {
+      answer();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(audio.elements).toHaveLength(0);
+    expect(speech.speak).not.toHaveBeenCalled();
+  });
+});
+
+describe("SpeakingPage — queued marks", () => {
+  const KEY = "speakingGuardrail.pendingWords.user-a";
+  const queued = JSON.stringify([{ promptId: "goodbye", action: "said" }]);
+
+  it("replays them on mount and on online", async () => {
+    localStorage.setItem(KEY, queued);
+    wordsStatus = 503;
+    renderWithProviders(<SpeakingPage />, { route: "/speak", auth: USER });
+    await waitFor(() => expect(requests).toBe(1));
+    expect(localStorage.getItem(KEY)).toBe(queued);
+
+    wordsStatus = 200;
+    fireEvent(window, new Event("online"));
+    await waitFor(() => expect(localStorage.getItem(KEY)).toBe("[]"));
+    expect(marks).toEqual([{ promptId: "goodbye", action: "said" }]);
   });
 });
 

@@ -2,7 +2,8 @@
  * @file hooks/useModelAudio.ts
  * @description The Model button of the prompt screen (Epic 56 Story 56-5). Plays the sentence through the shared
  *   audio manager. "Heard" is reported when the manager says sound has `started`, once per prompt while the screen is
- *   open; a play that is skipped or blocked reports nothing and shows as failed.
+ *   open; a play that is skipped or blocked reports nothing and shows as failed. Leaving the screen stops it, also
+ *   while it is still loading (56-6).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getAudioManager } from "shared/audio";
@@ -47,6 +48,8 @@ export function useModelAudio(onHeard: (promptId: string) => void) {
     setFailed(false);
     stopAudio();
   }, [stopAudio]);
+
+  useEffect(() => stop, [stop]);
 
   return { playModel, stop, failed };
 }

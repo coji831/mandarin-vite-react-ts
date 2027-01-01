@@ -1,7 +1,7 @@
 /**
  * @file features/speaking-guardrail/constants.ts
  * @description Screen copy of the speaking hub and its sheets (Epic 56 Story 56-4): the `speak`, `speak-guest`,
- *   `speak-log`, `speak-saved`, `speak-prompt` and `speak-later` frames, and the owner-approved copy for the states with no frame.
+ *   `speak-log`, `speak-saved`, `speak-prompt`, `speak-nomic` and `speak-later` frames, and the owner-approved copy for the states with no frame.
  */
 import { LOG_MINUTES_RANGE_ERROR } from "./utils/logMinutes";
 
@@ -20,6 +20,10 @@ export const LOG_MINUTES_LABEL = "Minutes";
 export const LOG_SAVE_LABEL = "Save";
 
 export const MODEL_LABEL = "Model";
+export const RECORD_LABEL = "Record";
+export const STOP_LABEL = "Stop";
+export const MINE_LABEL = "Mine";
+export const MIC_BLOCKED = "The microphone is blocked. You can still listen and say it aloud.";
 export const CLOSE_LABEL = "Close";
 export const DONE_LABEL = "Done";
 export const LATER_LABEL = "Can't speak now";

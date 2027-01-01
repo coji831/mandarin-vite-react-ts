@@ -505,7 +505,7 @@
       }
     },
     "SpeakPromptView": {
-      "description": "The body of the prompt screen at /speak/prompt (Epic 56 / Story 56-5): the sentence, Model, the audio-failure notice, and Can't speak now above Done. Props only; SpeakPrompt wires useSpeakPrompt.",
+      "description": "The body of the prompt screen at /speak/prompt (Epic 56 / Story 56-5): the sentence, Model, Record and Mine, the audio-failure notice, and Can't speak now above Done; with the microphone blocked (56-6), the message, Model and Done. Props only; SpeakPrompt wires useSpeakPrompt.",
       "importPath": "features/speaking-guardrail/components/SpeakPromptView",
       "storybook": {
         "storyFile": "apps/frontend/src/features/speaking-guardrail/components/SpeakPromptView.stories.tsx",

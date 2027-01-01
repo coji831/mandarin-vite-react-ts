@@ -9,12 +9,14 @@
  * mode — so every per-word/per-turn consumer shares one engine and one
  * arbitration. `play(text)` public signature is UNCHANGED (9 consumers).
  *
+ * `stop()` also cancels a play that is still loading, so it cannot sound afterwards (Epic 56 Story 56-6).
+ *
  * Auth-agnostic (Phase 0 TTS detachment): `/v1/tts` is `optionalAuth` — guests
  * and users POST it alike. HTTP stays in the service layer (`shared/services/audio`)
  * — no `apiClient` here.
  */
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { LANGUAGE_CODES } from "@mandarin/shared-constants";
 import { isHanziText, resolveHanzi } from "@mandarin/shared-utils";
 import type { PinyinCharacterMap } from "@mandarin/shared-utils";
@@ -59,6 +61,9 @@ export function useAudioItemPlayback(
     stopOnUnmount: true,
   });
 
+  /** Bumped by `stop`, so a play still resolving its sources is dropped. */
+  const stops = useRef(0);
+
   const play = useCallback(
     (text: string, playOptions?: PlayOptions) => {
       if (!text) return;
@@ -78,6 +83,7 @@ export function useAudioItemPlayback(
           resolveHanzi: (t) => resolveHanzi(t, charMap),
         });
       manager.init({ behavior });
+      const stopsAtPlay = stops.current;
 
       void (async () => {
         if (playOptions?.textIsChinese !== true && !isHanziText(text)) {
@@ -88,6 +94,7 @@ export function useAudioItemPlayback(
           }
         }
         const items = await resolveBehaviorSources(behavior.sources);
+        if (stops.current !== stopsAtPlay) return;
         void manager.load(items);
         manager.play(0, "single");
       })();
@@ -96,7 +103,10 @@ export function useAudioItemPlayback(
   );
 
   const pause = useCallback(() => manager.pause(), [manager]);
-  const stop = useCallback(() => manager.stop(), [manager]);
+  const stop = useCallback(() => {
+    stops.current += 1;
+    manager.stop();
+  }, [manager]);
 
   return {
     play,

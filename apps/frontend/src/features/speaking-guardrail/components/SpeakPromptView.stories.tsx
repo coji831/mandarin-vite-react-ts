@@ -1,5 +1,6 @@
 /**
- * SpeakPromptView stories — props-based (Epic 56 / Story 56-5): the sentence and the audio-failure state.
+ * SpeakPromptView stories — props-based (Epic 56 / Stories 56-5, 56-6): the sentence, recording, a take, the blocked
+ * microphone and the audio-failure state.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { SPEAKING_PHRASE_PROMPTS } from "@mandarin/shared-constants";
@@ -22,7 +23,12 @@ const meta: Meta<SpeakPromptViewProps> = {
   args: {
     prompt: SPEAKING_PHRASE_PROMPTS[0],
     audioFailed: false,
+    micBlocked: false,
+    isRecording: false,
+    hasTake: false,
     onModel: noop,
+    onRecord: noop,
+    onMine: noop,
     onLater: noop,
     onDone: noop,
   },
@@ -32,5 +38,8 @@ export default meta;
 type Story = StoryObj<typeof SpeakPromptView>;
 
 export const Default: Story = {};
+export const Recording: Story = { args: { isRecording: true } };
+export const HasTake: Story = { args: { hasTake: true } };
+export const MicBlocked: Story = { args: { micBlocked: true } };
 export const AudioFailed: Story = { args: { audioFailed: true } };
 export const LongSentence: Story = { args: { prompt: SPEAKING_PHRASE_PROMPTS[2] } };

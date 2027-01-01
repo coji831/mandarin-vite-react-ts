@@ -18,7 +18,12 @@ export function SpeakPrompt(props: SpeakPromptProps) {
       <SpeakPromptView
         prompt={props.prompt}
         audioFailed={screen.audioFailed}
+        micBlocked={screen.micBlocked}
+        isRecording={screen.isRecording}
+        hasTake={screen.hasTake}
         onModel={screen.playModel}
+        onRecord={screen.toggleRecording}
+        onMine={screen.playTake}
         onLater={screen.later}
         onDone={screen.done}
       />

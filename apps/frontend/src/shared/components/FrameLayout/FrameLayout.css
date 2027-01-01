@@ -1,6 +1,7 @@
-/* Equal widths, whatever the labels say (the wireframes' `.row button`). */
+/* Equal widths, whatever the labels say (the wireframes' `.row button`); three still fit a 320 px screen. */
 .frame-button-row > * {
   flex: 1;
+  min-width: 0;
 }
 
 .frame-pick-row {
