@@ -76,7 +76,7 @@ vi.mock("features/progress/services/progressSummaryService", async (importOrigin
   ...(await importOriginal<typeof import("features/progress/services/progressSummaryService")>()),
   fetchProgressSummary: async () => ({
     level: 1,
-    words: { total: 1, read: 0, hear: null, say: null },
+    words: { total: 1, read: 0, hear: 0, say: 0 },
     characters: { total: 1, write: 0 },
     week: { days: 0, reviews: 0 },
     hasActivity: true,

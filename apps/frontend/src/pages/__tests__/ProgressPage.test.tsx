@@ -31,7 +31,7 @@ vi.mock("features/auth", () => ({ useAuth: () => authState }));
 
 const SUMMARY: ProgressSummary = {
   level: 1,
-  words: { total: 497, read: 3, hear: null, say: null },
+  words: { total: 497, read: 3, hear: 0, say: 0 },
   characters: { total: 74, write: 1 },
   week: { days: 1, reviews: 1 },
   hasActivity: true,

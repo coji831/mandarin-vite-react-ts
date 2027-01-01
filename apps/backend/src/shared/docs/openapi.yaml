@@ -7509,7 +7509,8 @@ paths:
       description: |
         Guarded by `RequireAuthGuard`: a guest gets 401. `tzOffsetMinutes` is minutes east of UTC (UTC+7 is 420) and
         must be a whole number from -840 to 840; a missing or out-of-range value is 400. The week starts Monday 00:00 in
-        that offset. `hear` and `say` are null until epic 56 records them. A failed read is 500 and shows no counts.
+        that offset. `hear` and `say` count the level's words the learner has
+        heard and said. A failed read is 500 and shows no counts.
       parameters:
         - name: tzOffsetMinutes
           in: query
@@ -7550,8 +7551,8 @@ paths:
                         properties:
                           total: { type: integer }
                           read: { type: integer }
-                          hear: { type: "null" }
-                          say: { type: "null" }
+                          hear: { type: integer }
+                          say: { type: integer }
                       characters:
                         type: object
                         required: [total, write]

@@ -1,6 +1,6 @@
 /**
  * @file apps/backend/src/modules/progress/services/ProgressSummaryService.ts
- * @description The Progress summary (Epic 53 / Story 53-2): HSK 1 word and writing-list counts, and this week's study
+ * @description The Progress summary (Epic 53 / Story 53-2): a level's word (read, hear, say) and writing-list counts, and this week's study
  *   days and card ratings, in the learner's local time. A failed source throws; no count is ever zeroed by a failure.
  */
 import type { HskGoalLevel, HskLevelTotals, ProgressSummary } from "@mandarin/shared-types";
@@ -16,7 +16,11 @@ export const TZ_OFFSET_LIMIT_MINUTES = 840;
 export interface ProgressSummaryDeps {
   repository: Pick<
     ProgressSummaryRepository,
-    "wordIds" | "writingListCharacterIds" | "countReadWords" | "countWrittenCharacters"
+    | "wordIds"
+    | "writingListCharacterIds"
+    | "countReadWords"
+    | "countSpokenWords"
+    | "countWrittenCharacters"
   >;
   study: Pick<StudyActivityReader, "latest" | "between">;
   events: Pick<StudyActivityEventReads, "studyTimesBetween">;
@@ -84,8 +88,9 @@ export class ProgressSummaryService {
       study.between(userId, weekStart, to),
       events.studyTimesBetween(userId, ["review_rating"], weekStart, to),
     ]);
-    const [read, written] = await Promise.all([
+    const [read, { hear, say }, written] = await Promise.all([
       repository.countReadWords(userId, wordIds),
+      repository.countSpokenWords(userId, wordIds),
       repository.countWrittenCharacters(userId, writingIds),
     ]);
 
@@ -93,10 +98,18 @@ export class ProgressSummaryService {
     const reviews = weekRatings.length;
     return {
       level,
-      words: { total: wordIds.length, read, hear: null, say: null },
+      words: { total: wordIds.length, read, hear, say },
       characters: { total: writingIds.length, write: written },
       week: { days, reviews },
-      hasActivity: latest !== null || read > 0 || written > 0 || days > 0 || reviews > 0,
+      // Playing or saying a word writes no study event, so the counts themselves are activity.
+      hasActivity:
+        latest !== null ||
+        read > 0 ||
+        hear > 0 ||
+        say > 0 ||
+        written > 0 ||
+        days > 0 ||
+        reviews > 0,
     };
   }
 }

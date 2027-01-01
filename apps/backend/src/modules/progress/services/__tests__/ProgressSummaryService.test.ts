@@ -19,6 +19,8 @@ function service(options: {
   writingIds?: string[];
   read?: number;
   written?: number;
+  hear?: number;
+  say?: number;
   latest?: Date | null;
   weekStudy?: Date[];
   weekRatings?: Date[];
@@ -27,6 +29,7 @@ function service(options: {
     wordIds: vi.fn(async () => options.wordIds ?? []),
     writingListCharacterIds: vi.fn(async () => options.writingIds ?? []),
     countReadWords: vi.fn(async () => options.read ?? 0),
+    countSpokenWords: vi.fn(async () => ({ hear: options.hear ?? 0, say: options.say ?? 0 })),
     countWrittenCharacters: vi.fn(async () => options.written ?? 0),
   };
   const study = {
@@ -37,6 +40,7 @@ function service(options: {
   return {
     summary: new ProgressSummaryService({ repository, study, events } as never),
     events,
+    repository,
     study,
   };
 }
@@ -135,17 +139,19 @@ describe("week counts (Epic 53 / Story 53-2)", () => {
 describe("summary shape (Epic 53 / Story 53-2)", () => {
   const now = iso("2026-12-30T05:00:00.000Z");
 
-  it("reports level 1, null hear and say, and the counts it read", async () => {
+  it("reports level 1 and the counts it read", async () => {
     const { summary } = service({
       wordIds: ["w1", "w2", "w3"],
       writingIds: ["c1", "c2"],
       read: 2,
+      hear: 3,
+      say: 1,
       written: 1,
       latest: iso("2026-12-20T00:00:00.000Z"),
     });
     expect(await summary.summary("user-1", 420, now)).toEqual({
       level: 1,
-      words: { total: 3, read: 2, hear: null, say: null },
+      words: { total: 3, read: 2, hear: 3, say: 1 },
       characters: { total: 2, write: 1 },
       week: { days: 0, reviews: 0 },
       hasActivity: true,
@@ -161,6 +167,22 @@ describe("summary shape (Epic 53 / Story 53-2)", () => {
     expect(empty.hasActivity).toBe(false);
     expect(empty.words.total).toBe(1);
   });
+
+  it("counts heard and said over the asked level's word set (Story 56-3)", async () => {
+    const { summary, repository } = service({ wordIds: ["w1", "w2"], hear: 2, say: 1 });
+    const result = await summary.summary("user-1", 420, now, 2);
+    expect(repository.wordIds).toHaveBeenCalledWith(2);
+    expect(repository.countSpokenWords).toHaveBeenCalledWith("user-1", ["w1", "w2"]);
+    expect(result.words).toEqual({ total: 2, read: 0, hear: 2, say: 1 });
+  });
+
+  it.each([{ hear: 1 }, { say: 1 }])(
+    "hasActivity is true with only speaking records %o (Story 56-3)",
+    async (counts) => {
+      const { summary } = service({ wordIds: ["w1"], ...counts });
+      expect((await summary.summary("u", 420, now)).hasActivity).toBe(true);
+    },
+  );
 
   it("hasActivity is true when the learner studied before this week", async () => {
     const { summary } = service({ latest: iso("2026-11-01T00:00:00.000Z") });
