@@ -15,8 +15,8 @@
  * Tabs reduce SOUTH-zone density while keeping all content accessible.
  */
 
-import { useState } from "react";
 import { Box, Tabs } from "@coji831/spine-react";
+import { useCharacterHubTabs, type HubTab } from "../../hooks/useCharacterHubTabs";
 import { HubActions } from "../HubActions/HubActions";
 import { HubCharacterCard } from "../HubCharacterCard/HubCharacterCard";
 import { HubCommonWords } from "../HubCommonWords/HubCommonWords";
@@ -31,13 +31,11 @@ export type CharacterHubProps = {
   entityLabel?: string | null;
 };
 
-type HubTab = "words" | "story";
-
 export function CharacterHub({ entityId, entityLabel }: CharacterHubProps) {
   const character = entityId;
   const pinyin = entityLabel ?? null;
   const loading = !character;
-  const [activeTab, setActiveTab] = useState<HubTab>("story");
+  const { activeTab, setActiveTab } = useCharacterHubTabs();
 
   return (
     <div className="hub-cardinal flex-1 flex-col gap-sm">

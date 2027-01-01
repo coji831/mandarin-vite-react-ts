@@ -12,3 +12,4 @@ export { AnimationCanvas } from "./AnimationCanvas";
 export type { AnimationCanvasProps } from "./AnimationCanvas";
 export { CharacterStrokePlayer } from "./CharacterStrokePlayer";
 export type { CharacterStrokePlayerProps, CharacterStrokeMode } from "./CharacterStrokePlayer";
+export { loadStrokeData } from "./strokeData";

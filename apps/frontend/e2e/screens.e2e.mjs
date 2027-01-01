@@ -250,18 +250,12 @@ const SCREENS = [
     id: "session-write",
     address: "/session",
     state: { auth: "user", focus: "hsk", savedRun: "write" },
-    textDiffers: [{ text: "chá · tea", epic: 55 }],
   },
   // A write result is not saved, so it is reached by drawing a stroke and checking it.
   {
     id: "session-write-result",
     address: "/session",
     state: { auth: "user", focus: "hsk", savedRun: "write", draw: true },
-    textDiffers: [
-      { text: "chá · tea", epic: 55 },
-      { text: "8 strokes written", epic: 55 },
-      { text: "茶", epic: 55 },
-    ],
   },
   {
     id: "session-sentence",
@@ -422,7 +416,42 @@ const SCREENS = [
     // With no backend the page is its error state, which has no heading.
     differs: { menuOnTitleRow: { built: false, epic: 56, why: "the error state has no title" } },
   },
-  { id: "hsk", address: "/hsk", state: { auth: "guest" }, rebuiltIn: 55 },
+  { id: "hsk", address: "/hsk", state: { auth: "user" } },
+  { id: "hsk-guest", address: "/hsk", state: { auth: "guest" } },
+  { id: "hsk-new", address: "/hsk", state: { auth: "user", progress: "empty" } },
+  { id: "hsk-resume", address: "/hsk", state: { auth: "user", savedRun: "read" } },
+  { id: "write", address: "/write", state: { auth: "user", write: "pick" } },
+  { id: "write-result", address: "/write", state: { auth: "user", write: "result" } },
+  { id: "test-intro", address: "/test/mock", state: { auth: "user" } },
+  {
+    id: "test-question",
+    address: "/test/mock",
+    state: { auth: "user", press: ["Begin"], waitForText: "Question 1 of 40" },
+  },
+  {
+    id: "test-leave",
+    address: "/test/mock",
+    state: { auth: "user", press: ["Begin"], waitForText: "Question 1 of 40", thenPress: "Close" },
+  },
+  {
+    id: "test-results",
+    address: "/test/mock",
+    state: { auth: "user", press: ["Begin"], answer: { count: 40, heading: "32 of 40" } },
+    // The pass mark is settled at 60, so the frame's "(to confirm)" is dropped (owner decision).
+    textDiffers: [{ text: "(to confirm)", signedOff: "2026-12-31" }],
+  },
+  { id: "hsk-grammar", address: "/hsk/grammar", state: { auth: "user" } },
+  { id: "quick-intro", address: "/hsk/quick-test", state: { auth: "user" } },
+  {
+    id: "quick-question",
+    address: "/hsk/quick-test",
+    state: { auth: "user", press: ["Begin"], waitForText: "Step 1 of 10" },
+  },
+  {
+    id: "quick-result",
+    address: "/hsk/quick-test",
+    state: { auth: "user", press: ["Begin"], answer: { count: 10, heading: "7 of 10" } },
+  },
   { id: "progress", address: "/progress", state: { auth: "user", progress: "numbers" } },
   { id: "progress-empty", address: "/progress", state: { auth: "user", progress: "empty" } },
   { id: "progress-guest", address: "/progress", state: { auth: "guest" } },
@@ -505,7 +534,8 @@ async function readWireframes(browser) {
         texts: all(root, "h1:not(.sp-sr-only), p, label, .count")
           .filter((el) => !el.closest("details, nav"))
           .map(text)
-          .filter(Boolean),
+          // A "Prototype:" line is a note about the wireframe itself, not copy of the screen.
+          .filter((line) => line && !line.startsWith("Prototype:")),
         buttons: all(root, "a.btn, button.btn").map(text),
       };
     });
@@ -546,6 +576,100 @@ const DAILY_STEPS = {
   daysSinceLastActivity: 0,
 };
 
+/** The writing list's characters the frame names; their pinyin is the frame's own. The rest read as other syllables. */
+const WRITE_FACTS = {
+  茶: ["chá", "tea"],
+  喝: ["hē", "to drink"],
+  不: ["rén", "person"],
+  人: ["kǒu", "mouth"],
+};
+
+/** Nine level strokes, top to bottom, in hanzi-writer's 1024 unit space (y upwards). */
+const STROKE_YS = [780, 690, 600, 510, 420, 330, 240, 150, 60];
+const STROKE_DATA = {
+  strokes: STROKE_YS.map(
+    (y) => `M 200 ${y - 20} L 800 ${y - 20} L 800 ${y + 20} L 200 ${y + 20} Z`,
+  ),
+  medians: STROKE_YS.map((y) => [
+    [200, y],
+    [500, y],
+    [800, y],
+  ]),
+};
+
+const MOCK_EXAM = {
+  mockId: "m-e2e",
+  level: 1,
+  seed: 1,
+  levelLabel: { level: 1, syllabus: "2025", cumulativeWords: 300 },
+  timeLimitSeconds: 1200,
+  items: Array.from({ length: 40 }, (_, i) => ({
+    itemId: `i-${i}`,
+    part: i < 20 ? "listening" : "reading",
+    prompt: i < 20 ? { kind: "audio", text: "喝茶" } : { kind: "text", text: "喝茶" },
+    options: [
+      { id: "a", text: "to drink tea" },
+      { id: "b", text: "to eat rice" },
+      { id: "c", text: "to read a book" },
+    ],
+  })),
+};
+
+/** The `test-results` frame's sample: 14 of 20 listening, 18 of 20 reading, eight misses in two topics. */
+const MOCK_SCORE = {
+  mockId: "m-e2e",
+  level: 1,
+  seed: 1,
+  total: 40,
+  correct: 32,
+  unanswered: 0,
+  scaledScore: 80,
+  persistence: { saved: true, retryable: false },
+  parts: [
+    { part: "listening", correct: 14, total: 20 },
+    { part: "reading", correct: 18, total: 20 },
+  ],
+  results: MOCK_EXAM.items.map((item, i) => {
+    const correct = i >= 8;
+    return {
+      itemId: item.itemId,
+      part: item.part,
+      topic: correct ? null : i < 6 ? "telling the time" : "measure words",
+      correct,
+      selectedOptionId: correct ? "a" : "b",
+      correctOptionId: "a",
+    };
+  }),
+};
+
+const QUICK_QUESTIONS = Array.from({ length: 10 }, (_, i) => ({
+  id: `qt-${i}`,
+  position: i + 1,
+  chinese: "茶",
+  pinyin: "cha2",
+  options: [
+    { id: "a", meaning: "tea" },
+    { id: "b", meaning: "water" },
+    { id: "c", meaning: "rice" },
+  ],
+}));
+
+const GRAMMAR_LIST = {
+  items: [
+    {
+      id: "gr-e2e",
+      name: "yes-or-no questions",
+      structure: "吗",
+      phase: 1,
+      hskLevel: 1,
+      exampleCount: 1,
+    },
+  ],
+  total: 1,
+  page: 1,
+  pageSize: 100,
+};
+
 /** A review item as the server sends it: numbered `pinyin`, plain `pinyinPlain`, no tone number. */
 const reviewItem = (id, character, pinyin, meaning) => ({
   id,
@@ -573,29 +697,28 @@ const DUE_ITEMS = [
 const PROGRESS_SUMMARY = {
   level: 1,
   words: { total: 300, read: 180, hear: null, say: null },
-  characters: { total: 72, write: 20 },
+  characters: { total: 74, write: 20 },
   week: { days: 5, reviews: 48 },
   hasActivity: true,
 };
 const PROGRESS_EMPTY = {
   level: 1,
   words: { total: 300, read: 0, hear: null, say: null },
-  characters: { total: 72, write: 0 },
+  characters: { total: 74, write: 0 },
   week: { days: 0, reviews: 0 },
   hasActivity: false,
 };
 
 /** Past mock exams and quizzes (Epic 53): the frame's two rows, dated in the current year as the frame reads them. */
 const HISTORY_YEAR = new Date().getFullYear();
-const EXAM_ROWS = [
+const EXAM_SITTINGS = [
   {
-    id: "exam-1",
+    sittingId: "sitting-1",
     level: 1,
-    part: "listening",
-    score: 32,
+    correct: 32,
     total: 40,
-    scaledScore: 80,
     completedAt: `${HISTORY_YEAR}-12-28T10:00:00`,
+    parts: [{ part: "listening" }],
   },
 ];
 const QUIZ_ROWS = [
@@ -668,10 +791,10 @@ const runItem = (item, isNew = false) => ({
   isNew,
   skillDimension: item.skillDimension,
 });
-/** The write frames show 茶, which the writing subset lacks (epic 55), so a saved write step holds 大. */
-const WRITE_DUE = reviewItem("w_da", "大", "da4", "big");
+/** The write frames show 茶 (epic 55 adds 茶 and 喝 to the writing subset), so a saved write step holds 茶. */
+const WRITE_DUE = reviewItem("w_cha", "茶", "cha2", "tea");
 const WRITTEN = runItem(WRITE_DUE);
-/** The HSK focus run holds a writing-subset character (大), so its write step is on screen (four steps in all). */
+/** The HSK focus run holds a writing-subset character (茶), so its write step is on screen (four steps in all). */
 const RUN_WORDS = [...DUE_ITEMS.map((item) => runItem(item)), runItem(NEW_WORD, true), WRITTEN];
 /** Five subset words: the HSK card's "Write 5 characters". */
 const HSK_ITEMS = ["大", "人", "一", "中", "上"].map((c, i) =>
@@ -800,6 +923,14 @@ async function stubApi(page, state) {
       const glyph = decodeURIComponent(url.split("/").at(-2));
       return json(200, { success: true, data: { glyph, components: COMPONENTS[glyph] ?? [] } });
     }
+    const glyphRoute = /\/v1\/characters\/([^/?]+)$/.exec(new URL(req.url()).pathname);
+    if (glyphRoute) {
+      const [pinyin, definition] = WRITE_FACTS[decodeURIComponent(glyphRoute[1])] ?? ["yī", "one"];
+      return json(200, { readings: [{ pinyin }], definition });
+    }
+    if (new URL(req.url()).pathname.endsWith("/v1/progress/level-totals")) {
+      return json(200, { success: true, data: { level: 1, words: 300, characters: 74 } });
+    }
     // A guest's sign-in or create-account request is refused with the server's code (`registerError`, `loginError`).
     if (auth === "guest" && req.method() === "POST") {
       const path = new URL(req.url()).pathname;
@@ -835,6 +966,24 @@ async function stubApi(page, state) {
         if (!state.drills) return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
         return json(200, TONE_DRILLS);
       }
+      // HSK goal (Epic 55): the signed-in picker shows HSK 1, the frame's own selection.
+      if (path.endsWith("/v1/hsk/goal")) {
+        return json(200, { success: true, data: { level: 1 } });
+      }
+      // HSK (Epic 55): the mock, the quick test and the grammar list.
+      if (path.endsWith("/v1/exam-prep/mocks/start"))
+        return json(200, { success: true, data: MOCK_EXAM });
+      if (path.endsWith("/v1/exam-prep/mocks/submit"))
+        return json(200, { success: true, data: MOCK_SCORE });
+      if (path.endsWith("/v1/quick-test/questions"))
+        return json(200, { success: true, data: { questions: QUICK_QUESTIONS } });
+      if (path.endsWith("/v1/quick-test/submit")) {
+        const markedWordIds = Array.from({ length: 7 }, (_, i) => `w-${i}`);
+        return json(200, { success: true, data: { submitId: "s-1", total: 10, markedWordIds } });
+      }
+      if (path.endsWith("/v1/quick-test/last"))
+        return json(200, { success: true, data: { markedCount: 0 } });
+      if (path.endsWith("/v1/grammar/patterns")) return json(200, GRAMMAR_LIST);
       // Progress (Epic 53): `state.progress` picks the variant; the summary read is the only one the page makes.
       if (path.endsWith("/v1/progress/summary")) {
         // An ended sign-in: the read is refused, the refresh is refused too, so the page shows the expired frame.
@@ -853,7 +1002,10 @@ async function stubApi(page, state) {
         if (state.history === "error")
           return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
         if (state.history === "loading") return;
-        return json(200, { success: true, data: state.history === "empty" ? [] : EXAM_ROWS });
+        return json(200, {
+          success: true,
+          sittings: state.history === "empty" ? [] : EXAM_SITTINGS,
+        });
       }
       if (path.endsWith("/v1/quiz/attempts") && req.method() === "GET") {
         if (state.expired) return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
@@ -908,6 +1060,11 @@ async function stubApi(page, state) {
       if (path.endsWith("/v1/review/result") && req.method() === "POST" && state.expired) {
         return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
       }
+      // A written character's self-grade is saved when the learner is signed in (the frame's "Saved" copy).
+      if (path.endsWith("/v1/study/handwriting/rate") && req.method() === "POST") {
+        if (state.expired) return json(401, { code: "UNAUTHENTICATED", message: "sign-in ended" });
+        return json(200, { success: true, data: {} });
+      }
       return json(503, { code: "UNAVAILABLE", message: "not stubbed" });
     }
     return json(401, { code: "UNAUTHENTICATED", message: "not signed in" });
@@ -940,6 +1097,14 @@ async function openScreen(browser, viewport, address, state) {
   }
   const page = await context.newPage();
   await stubApi(page, state);
+  // The stroke data comes from a CDN; the check draws its own nine strokes.
+  await page.route(/hanzi-writer-data/, (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify(STROKE_DATA),
+    }),
+  );
   await page.goto(`${BASE_URL}${address}`);
   // h2: a full-page error state (Speak with no backend) has no h1.
   await page.locator("main :is(h1, h2)").first().waitFor();
@@ -957,6 +1122,19 @@ async function openScreen(browser, viewport, address, state) {
   for (const [label, value] of Object.entries(state.fill ?? {})) {
     await page.getByLabel(label, { exact: true }).fill(value);
   }
+  // A test of `count` questions: pick the first answer and go on, to the last step.
+  if (state.answer) {
+    for (let step = 1; step <= state.answer.count; step += 1) {
+      await page
+        .getByText(new RegExp(`(Question|Step) ${step} of ${state.answer.count}`))
+        .waitFor();
+      await page.locator("main input[type=radio]").first().check({ force: true });
+      const last = step === state.answer.count;
+      await page.getByRole("button", { name: last ? /^See results?$/ : "Next" }).click();
+    }
+    await page.getByRole("heading", { level: 1, name: state.answer.heading }).waitFor();
+  }
+  if (state.write) await openWriting(page, state.write);
   if (state.submit) await page.getByRole("button", { name: state.submit, exact: true }).click();
   // The rating's outcome arrives after the press: wait for the screen it leads to, not the step it left.
   if (state.waitForButton) {
@@ -972,6 +1150,8 @@ async function openScreen(browser, viewport, address, state) {
     await page.mouse.up();
     // Check enables once the character's stroke data has loaded.
     await page.getByRole("button", { name: "Check", exact: true }).click();
+    // The save outcome arrives after Check: wait for the saved line, not the sending state.
+    await page.getByText("it comes back tomorrow", { exact: false }).waitFor();
   }
   // A listening pair: the learner picks one reading and checks it (`pick`), or answers all 20 pairs (`answerAll`).
   if (state.pick) {
@@ -991,6 +1171,11 @@ async function openScreen(browser, viewport, address, state) {
     }
   }
   if (state.waitForText) await page.getByText(state.waitForText).waitFor();
+  // A control pressed on the screen `waitForText` named, such as Close to open the leave confirm.
+  if (state.thenPress) {
+    await page.getByRole("button", { name: state.thenPress, exact: true }).click();
+    await page.getByRole("dialog").waitFor();
+  }
   if (state.openWord) {
     // The read step's tappable word opens the word sheet; the sheet is checked once its lookup has loaded.
     await page.getByRole("button", { name: state.openWord, exact: true }).click();
@@ -1007,6 +1192,51 @@ async function openScreen(browser, viewport, address, state) {
     if (state.characterText) await page.getByText(state.characterText).waitFor();
   }
   return { context, page };
+}
+
+/** Draws the stub character's nine strokes on the writing canvas. */
+async function drawStrokes(page) {
+  const svg = page.getByRole("group", { name: "writing area" }).locator("svg");
+  await svg.waitFor();
+  await page.getByText("0 of 9 strokes.").waitFor();
+  await svg.scrollIntoViewIfNeeded();
+  const box = await svg.boundingBox();
+  const unit = (box.width - 16) / 1024;
+  for (const [index, y] of STROKE_YS.entries()) {
+    const top = box.y + box.height - 8 - (y + 124) * unit;
+    await page.mouse.move(box.x + 8 + 200 * unit, top);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 8 + 800 * unit, top, { steps: 8 });
+    await page.mouse.up();
+    await page.getByText(`${index + 1} of 9 strokes.`).waitFor();
+  }
+}
+
+/** Goes on through the list to the frame's own picks (chá first); `result` then writes that character. */
+async function openWriting(page, goal) {
+  const wanted = page.getByRole("radio", { name: "chá" });
+  const firstPick = page.getByRole("radiogroup", { name: "Character" }).getByRole("radio").first();
+  for (let round = 0; round < 80; round += 1) {
+    await firstPick.waitFor();
+    await page.getByText(/^Write the character for /).waitFor();
+    if ((await wanted.count()) > 0) break;
+    await page.getByText("0 of 9 strokes.").waitFor();
+    const svg = page.getByRole("group", { name: "writing area" }).locator("svg");
+    await svg.scrollIntoViewIfNeeded();
+    const box = await svg.boundingBox();
+    await page.mouse.move(box.x + 20, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 60, box.y + 60, { steps: 4 });
+    await page.mouse.up();
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await page.getByRole("button", { name: "Next character" }).click();
+  }
+  await wanted.waitFor();
+  if (goal === "result") {
+    await drawStrokes(page);
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+    await page.getByText("Saved.").waitFor();
+  }
 }
 
 /** What the built page shows. A tab counts as shown only when it can be seen and hit. */
@@ -1026,7 +1256,7 @@ function readApp(page) {
       // Visual order: top to bottom (rail), then left to right (bar).
       .sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left)
       .map(({ el }) => el);
-    const dialog = document.querySelector('[role="dialog"]');
+    const dialog = document.querySelector('[role="dialog"], [role="alertdialog"]');
     const current = tabs.find((el) => el.getAttribute("aria-current") === "page");
     return {
       tabs: tabs.map(text),

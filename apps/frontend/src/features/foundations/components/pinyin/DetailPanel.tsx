@@ -4,8 +4,6 @@
  * Shows pinyin, tone options, character link, meaning, and play button.
  */
 
-import { useState } from "react";
-
 import {
   applyToneMark,
   extractToneNumber,
@@ -19,6 +17,7 @@ import { Button, ButtonVariant, Icon } from "shared/components";
 import { useAudioItemPlayback, useHanzi } from "shared/hooks";
 import { openHub } from "shared/store";
 import { TONE_COLORS } from "../../utils/pinyinUtils";
+import { useDetailToneSelection } from "../../hooks/useDetailToneSelection";
 import "./DetailPanel.css";
 
 // ─── Constants ───
@@ -101,7 +100,7 @@ interface DetailPanelProps {
 
 export function DetailPanel({ initial, final, tones, charMap, onClose }: DetailPanelProps) {
   const defaultTone = tones[0] ?? "";
-  const [activeTone, setActiveTone] = useState(defaultTone);
+  const { activeTone, setActiveTone } = useDetailToneSelection(defaultTone);
   const { play } = useAudioItemPlayback();
   const { text, lang } = useHanzi();
   const toneNum = extractToneNumber(activeTone);

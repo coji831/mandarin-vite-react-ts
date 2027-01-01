@@ -127,7 +127,7 @@ describe("tone-gate drills seed (Story 29.1)", () => {
     });
     // Existing manifest expectations are preserved by the regeneration.
     expect(manifest.phase2["pinyin-phonemes.json"].entries).toBe(59);
-    expect(manifest.phase2["character-tags.json"].entries).toBe(100);
+    expect(manifest.phase2["character-tags.json"].entries).toBe(102);
     expect(manifest.phase2["word-tags.json"].entries).toBe(200);
     expect(manifest.phase2["grammar-patterns.json"].entries).toBe(153);
     expect(manifest.phase2["tone-pairs.json"].entries).toBe(6);

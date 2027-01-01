@@ -284,7 +284,7 @@ export class AssistantNestController {
     if (!userId) {
       throw new UnauthorizedException({
         code: "AUTH_REQUIRED",
-        message: "Please sign in to access this feature",
+        message: "Failed to save assistant feedback",
       });
     }
     try {

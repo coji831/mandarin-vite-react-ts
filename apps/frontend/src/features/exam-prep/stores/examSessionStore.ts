@@ -1,8 +1,8 @@
 /**
  * @file features/exam-prep/stores/examSessionStore.ts
- * @description Session-local exam state (Epic 46 / Story 46-7): the assembled mock, the learner's answers (kept
- * while offline), the deadline, the scored result and a guest's session attempts. In memory only: a guest's score
- * is session-local by design, and nothing here is persisted to storage.
+ * @description Session-local exam state (Epic 46 / Story 46-7; whole mock Epic 55 / Story 55-12): the assembled mock,
+ * the learner's answers (kept while offline), the deadline, the scored result and a guest's session attempts. In
+ * memory only: a guest's score is session-local by design, and nothing here is persisted to storage.
  */
 import { create } from "zustand";
 import type { ExamAnswer, GuestAttempt, MockExam, MockScore } from "../types";
@@ -15,7 +15,7 @@ export interface ExamSessionState {
   /** Epoch ms the mock ends at; null before a mock starts. */
   deadline: number | null;
   score: MockScore | null;
-  /** A guest's completed attempts this session, newest last. */
+  /** A guest's completed attempts this session, one per part, newest last. */
   guestAttempts: GuestAttempt[];
   begin: (mock: MockExam, now: number) => void;
   select: (itemId: string, optionId: string) => void;
@@ -42,7 +42,12 @@ export const useExamSessionStore = create<ExamSessionState>((set) => ({
       guestAttempts: isGuest
         ? [
             ...s.guestAttempts,
-            { part: score.part, score: score.correct, total: score.total, completedAt },
+            ...score.parts.map((part) => ({
+              part: part.part,
+              score: part.correct,
+              total: part.total,
+              completedAt,
+            })),
           ]
         : s.guestAttempts,
     })),

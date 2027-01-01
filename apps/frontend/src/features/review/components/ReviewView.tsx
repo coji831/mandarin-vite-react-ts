@@ -7,8 +7,9 @@
  * Epic 35 / Story 35-12 (A28(1)): the picker lives only on the ReviewPage
  * overview entry; this Focus session never renders `ReviewPicker`.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { useReview } from "../hooks/useReview";
+import { useAudioWindowExpiry } from "../hooks/useAudioWindowExpiry";
 import type { ReviewSource } from "../types";
 import { useAudioItemPlayback } from "shared/hooks";
 import { isAuthFailure } from "shared/api";
@@ -65,7 +66,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
   const online = useOnlineStatus();
   // The expiry message lives in the host's persistent live region: the cue unmounts
   // in the same tick as the reveal, so a region inside it would never be spoken.
-  const [expiredItemId, setExpiredItemId] = useState<string | null>(null);
+  const { expiredItemId, markExpired } = useAudioWindowExpiry();
   // BM-1: a guest can DO the review (session-local queue) — only persistence is
   // locked, so the one ask appears at completion.
   const isGuest = !isAuthenticated && !sessionExpired;
@@ -187,7 +188,7 @@ export function ReviewView({ onBack, presetType, presetSource }: ReviewViewProps
               replayAllowed={windowConfig.replayAllowed}
               enabled
               onExpire={() => {
-                setExpiredItemId(currentItem.id);
+                markExpired(currentItem.id);
                 revealAnswer();
               }}
             />

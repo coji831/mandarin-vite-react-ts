@@ -137,7 +137,10 @@ export class ReviewNestController {
     // controller (unreachable under the guard).
     const userId = req.userId as string;
     if (!userId) {
-      throw new UnauthorizedException({ code: "AUTH_ERROR", message: "Authentication required" });
+      throw new UnauthorizedException({
+        code: "AUTH_ERROR",
+        message: "Failed to fetch review items",
+      });
     }
 
     const source = typeof sourceQuery === "string" ? sourceQuery : undefined;
@@ -181,7 +184,7 @@ export class ReviewNestController {
   ): Promise<unknown> {
     const userId = req.userId as string;
     if (!userId) {
-      throw new UnauthorizedException({ code: "AUTH_ERROR", message: "Authentication required" });
+      throw new UnauthorizedException({ code: "AUTH_ERROR", message: "Failed to record rating" });
     }
 
     const { itemType, itemId, rating } = body ?? {};
@@ -237,7 +240,7 @@ export class ReviewNestController {
   async getDueCount(@Query("type") typeQuery: unknown, @Req() req: Request): Promise<unknown> {
     const userId = req.userId as string;
     if (!userId) {
-      throw new UnauthorizedException({ code: "AUTH_ERROR", message: "Authentication required" });
+      throw new UnauthorizedException({ code: "AUTH_ERROR", message: "Failed to fetch due count" });
     }
 
     const type = typeof typeQuery === "string" ? typeQuery : undefined;

@@ -19,13 +19,20 @@ vi.mock("../../features/progress/services/progressSummaryService", () => ({
   localTzOffsetMinutes: () => 420,
 }));
 
+const { lastMock, undoMock } = vi.hoisted(() => ({ lastMock: vi.fn(), undoMock: vi.fn() }));
+
+vi.mock("../../features/quick-test/services/quickTestService", () => ({
+  fetchLastQuickTest: lastMock,
+  undoQuickTest: undoMock,
+}));
+
 let authState = { isAuthenticated: true, isLoading: false, sessionExpired: false };
 vi.mock("features/auth", () => ({ useAuth: () => authState }));
 
 const SUMMARY: ProgressSummary = {
   level: 1,
   words: { total: 497, read: 3, hear: null, say: null },
-  characters: { total: 72, write: 1 },
+  characters: { total: 74, write: 1 },
   week: { days: 1, reviews: 1 },
   hasActivity: true,
 };
@@ -42,6 +49,8 @@ beforeEach(() => {
   authState = { isAuthenticated: true, isLoading: false, sessionExpired: false };
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(SUMMARY);
+  lastMock.mockReset().mockResolvedValue(0);
+  undoMock.mockReset().mockResolvedValue(7);
   Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
 });
 
@@ -75,7 +84,7 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
     expect(await screen.findByText("HSK 1, of 497 words:")).toBeInTheDocument();
     expect(screen.getByText("Read 3")).toBeInTheDocument();
     expect(screen.getByText("Hear and Say not counted yet")).toBeInTheDocument();
-    expect(screen.getByText("Write 1 of 72 writing-list characters")).toBeInTheDocument();
+    expect(screen.getByText("Write 1 of 74 writing-list characters")).toBeInTheDocument();
     expect(screen.getByText("This week: 1 day, 1 review")).toBeInTheDocument();
   });
 
@@ -122,5 +131,18 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
     expect(screen.getByText(/You are offline/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
     expect(screen.queryByText(/HSK 1, of/)).not.toBeInTheDocument();
+  });
+});
+
+describe("ProgressPage quick test undo (Epic 55 / Story 55-14)", () => {
+  it("offers to undo the last quick test, unmarks the words and reads the counts again", async () => {
+    lastMock.mockResolvedValue(7);
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Undo the quick test" }));
+    expect(
+      await screen.findByText("Undone: 7 words no longer marked as known."),
+    ).toBeInTheDocument();
+    expect(undoMock).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

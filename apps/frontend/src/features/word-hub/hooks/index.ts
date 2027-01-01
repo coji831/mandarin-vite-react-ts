@@ -6,4 +6,5 @@
 export { useWordDetail } from "./useWordDetail";
 export type { WordDetailResult } from "./useWordDetail";
 export { useMeasureWords } from "./useMeasureWords";
+export { useMeasureWordSelection } from "./useMeasureWordSelection";
 export type { MeasureWordsResult } from "./useMeasureWords";

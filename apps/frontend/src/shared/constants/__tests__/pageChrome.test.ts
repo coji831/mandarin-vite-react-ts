@@ -110,7 +110,7 @@ describe("resolvePageMode", () => {
     ["/speak/prompt", "detail"],
     ["/hsk", "list"],
     ["/hsk/bridge", "wizard"],
-    ["/write", "wizard"],
+    ["/write", "detail"],
     ["/library", "list"],
     ["/library/radicals", "overview"],
     ["/library/grammar", "overview"],

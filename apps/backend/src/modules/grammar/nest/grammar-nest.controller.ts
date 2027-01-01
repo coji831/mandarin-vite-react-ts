@@ -42,6 +42,7 @@ export class GrammarNestController {
    * GET /api/v1/grammar/patterns
    * List patterns with optional `search` / `hskLevel` / `phase` filters and
    * `page` / `pageSize` pagination. All filters are optional and additive.
+   * `hskLevel` accepts integers 1 to 6; any other value is a 400 VALIDATION_ERROR.
    */
   @Get()
   async list(@Query() query: Record<string, unknown>): Promise<unknown> {
@@ -55,7 +56,10 @@ export class GrammarNestController {
       return await this.service.listPatterns({ search, hskLevel, phase, page, pageSize });
     } catch (err) {
       if (err instanceof GrammarValidationError) {
-        throw new BadRequestException();
+        throw new BadRequestException({
+          code: "VALIDATION_ERROR",
+          message: "Failed to load grammar patterns: invalid filter or pagination value",
+        });
       }
       logger.error("Failed to load grammar patterns", err);
       throw new InternalServerErrorException();

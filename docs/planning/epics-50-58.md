@@ -12,8 +12,8 @@ type: planning
 Continues the [epic plan 25–49](epics-25-49.md).
 
 A redesign of routes, pages and layouts around two feature sets, everyday and HSK, open to every learner under
-five tabs: Today, Read, Speak, HSK, Progress. These rows are the outline. Each epic gets its file under
-`epics/` and its pack under `docs/epics/` when it is planned, under the same
+five tabs: Today, Read, Speak, HSK, Progress. These rows are the outline. Each epic has its file under
+`epics/`, gets its pack under `docs/epics/` when it is planned, and follows the same
 [closure contract](README.md#closure-contract-epics-2749). One PR per epic.
 
 | Gate (dependencies) | Epic                         | What the learner gets                                                 |

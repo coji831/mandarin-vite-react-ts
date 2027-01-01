@@ -24,7 +24,7 @@ function service(options: {
   weekRatings?: Date[];
 }) {
   const repository = {
-    levelOneWordIds: vi.fn(async () => options.wordIds ?? []),
+    wordIds: vi.fn(async () => options.wordIds ?? []),
     writingListCharacterIds: vi.fn(async () => options.writingIds ?? []),
     countReadWords: vi.fn(async () => options.read ?? 0),
     countWrittenCharacters: vi.fn(async () => options.written ?? 0),
@@ -178,5 +178,12 @@ describe("summary shape (Epic 53 / Story 53-2)", () => {
     expect(isValidTzOffset(840)).toBe(true);
     expect(isValidTzOffset(-840)).toBe(true);
     expect(isValidTzOffset(841)).toBe(false);
+  });
+});
+
+describe("ProgressSummaryService.levelTotals (Story 55-8)", () => {
+  it("counts the words and writing-list characters of the level asked for", async () => {
+    const { summary } = service({ wordIds: ["w-1", "w-2"], writingIds: ["c-1"] });
+    await expect(summary.levelTotals(2)).resolves.toEqual({ level: 2, words: 2, characters: 1 });
   });
 });

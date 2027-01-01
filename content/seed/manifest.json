@@ -48,8 +48,8 @@
       "sha256": "ef6aa4d543c7bb88c7a1e0cafce1e8b398d4c74bf7a74aa91ea66a31530f2406"
     },
     "character-tags.json": {
-      "entries": 100,
-      "sha256": "c8099baf22d39eaafaf1c181074d048e9dc52d2579552efaf043ac144f24f3ab"
+      "entries": 102,
+      "sha256": "3085faa5061250213f49415a62c1ff6b6d0c7fc3cf4c7045c6e744ca51029eba"
     },
     "characters.json": {
       "entries": 103006,
@@ -102,6 +102,10 @@
     "quiz-formats.json": {
       "entries": 40,
       "sha256": "7a582760339737206f578bb6dae51f4b6d898ac09d0dd49085c187dbdab586d8"
+    },
+    "quick-test-questions.json": {
+      "entries": 10,
+      "sha256": "4af760210d776b862dc8ca4171e76b7f53842d6930872968d9d54a05ce85f024"
     },
     "radicals.json": {
       "entries": 20,

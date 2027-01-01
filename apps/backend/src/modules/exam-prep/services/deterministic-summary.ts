@@ -5,11 +5,19 @@
  */
 import { PREDICTION_PASS_THRESHOLD, type MockScore } from "../types/index.js";
 
-/** One English sentence from the score alone: the result, the pass line, and what to revise. */
+const PART_LABEL: Record<MockScore["parts"][number]["part"], string> = {
+  listening: "Listening",
+  reading: "Reading",
+};
+
+/** One English sentence from the score alone: the result, the per-part split, the pass line, and what to revise. */
 export function deterministicSummary(score: MockScore): string {
-  const head = `HSK ${score.level} ${score.part}: ${score.correct} of ${score.total} correct (${score.scaledScore}%).`;
+  const split = score.parts
+    .map((part) => `${PART_LABEL[part.part]} ${part.correct} of ${part.total}`)
+    .join(", ");
+  const head = `HSK ${score.level} mock: ${score.correct} of ${score.total} correct (${score.scaledScore}%). ${split}.`;
   if (score.total === 0) {
-    return `HSK ${score.level} ${score.part}: no questions were scored.`;
+    return `HSK ${score.level} mock: no questions were scored.`;
   }
   const wrong = score.total - score.correct;
   if (wrong === 0) {

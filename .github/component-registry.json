@@ -479,6 +479,23 @@
         "states": ["default", "no-card", "no-parts", "loading", "error"]
       }
     },
+    "HskPageView": {
+      "description": "The HSK page (Epic 55 / Stories 55-8, 55-9): HSK 1-2 level picker as RadioGroup that saves the goal (server for signed-in, device for guest), counts from Progress, resume line, and loading, error, save-error, guest, new states. Props only; the page wires useHskPage.",
+      "importPath": "features/hsk/components/HskPageView",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/hsk/components/HskPageView.stories.tsx",
+        "states": [
+          "signed-in",
+          "signed-in-saved",
+          "save-failed",
+          "guest",
+          "guest-save-failed",
+          "loading",
+          "load-error",
+          "new"
+        ]
+      }
+    },
     "ReadList": {
       "description": "The read list at /read (Epic 54 / Story 54-2): HSK 1-6 chips, text cards with the known share (signed-in) or title only (guest), and loading, error, offline and empty-level states. Props only; the page wires the data.",
       "importPath": "features/readers/components/ReadList",
@@ -526,6 +543,18 @@
         "storyFile": "apps/frontend/src/features/assistant/components/StreamingLiveRegion.stories.tsx",
         "states": ["default", "edge"]
       }
+    },
+    "TraceOverlay": {
+      "description": "TEMPORARY local writing canvas (Epic 55 / Story 55-11): the freehand drawing surface of the daily-run write step, used where spine has no handwriting canvas. Replace with the spine canvas when spine ships one (spine issue: spine: add handwriting canvas component). Pure projection of strokes; the owner passes the pointer handlers.",
+      "importPath": "features/writing-practice/components/TraceOverlay/TraceOverlay"
+    },
+    "WritePracticeView": {
+      "description": "The write frame (Epic 55 / Story 55-11): character picks by pinyin, the stroke-checked writing canvas, Show strokes, Clear, Report, Check, and the self-grade fallback (Got it, Missed it) when the stroke data is missing. Props only; the page wires useWritePractice.",
+      "importPath": "features/writing-practice/components/WritePracticeView/WritePracticeView"
+    },
+    "WriteResultView": {
+      "description": "The write-result frame (Epic 55 / Story 55-11): the stroke count from the check or the self-grade, then Done and Next character. Props only.",
+      "importPath": "features/writing-practice/components/WriteResultView/WriteResultView"
     }
   },
   "rules": [

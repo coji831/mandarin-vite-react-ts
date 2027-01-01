@@ -37,7 +37,6 @@
  * cannot persist consent, so the host treats it as `denied` (default-deny,
  * UIUX D-5) rather than falsely reporting it as granted.
  */
-import { useState } from "react";
 import type { MenuContext, NotFoundContext } from "shared/hooks";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Alert } from "@coji831/spine-react";
@@ -52,7 +51,6 @@ import {
 } from "../constants/pageChrome";
 import { TABS } from "../constants/tabs";
 import { AppTopBar, BottomNav, ErrorCaptureConsentBanner, SideNav } from "shared/components";
-import { getConsentStatus, setConsentStatus as persistConsentStatus } from "shared/errors";
 // NOTE (deliberate exception): AppLayout (shared) imports from features for the
 // two app-wide surfaces that MUST be mounted once at the shell — the account
 // chrome from `features/auth` (`isAuthenticated`, `sessionExpired`) and the
@@ -63,56 +61,27 @@ import { getConsentStatus, setConsentStatus as persistConsentStatus } from "shar
 // `scripts/check-module-boundaries.mjs`).
 import { useAuth } from "features/auth";
 import { HubSheet } from "features/lexical-hub/components";
+import { useAppLayoutState } from "../hooks/useAppLayoutState";
 import "./AppLayout.css";
 
 export { AppLayout };
-
-const SIDEBAR_COLLAPSE_KEY = "mandarin:sidebar-collapsed";
 
 function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   const { isAuthenticated, sessionExpired } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Error-capture consent (Story 33-7): `getConsentStatus()` is default-deny —
-  // absent is `undecided` (banner shown), a storage read throw is `denied`
-  // (banner hidden). Local state makes the chosen transition unmount instantly.
-  const [consentStatus, setConsentStatus] = useState(() => getConsentStatus());
-
-  const handleAllowErrorReports = () => {
-    // UIUX D-5: if the write cannot persist, capture stays default-deny —
-    // never report the host as "granted" when storage rejected the choice.
-    setConsentStatus(persistConsentStatus("granted") ? "granted" : "denied");
-  };
-
-  const handleDeclineErrorReports = () => {
-    // Whether or not the write persists, the effective posture is denied.
-    persistConsentStatus("denied");
-    setConsentStatus("denied");
-  };
-
-  // Sidebar collapse state (desktop rail) — persisted so the user's choice sticks.
-  // `initialCollapsed` overrides the stored value (used by stories/tests).
-  const [collapsed, setCollapsed] = useState<boolean>(() => {
-    if (initialCollapsed !== undefined) return initialCollapsed;
-    try {
-      return localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "true";
-    } catch {
-      return false;
-    }
-  });
-
-  const handleToggleCollapse = () => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_COLLAPSE_KEY, String(next));
-      } catch {
-        // Storage unavailable — collapse still applies for this session.
-      }
-      return next;
-    });
-  };
+  const {
+    consentStatus,
+    handleAllowErrorReports,
+    handleDeclineErrorReports,
+    collapsed,
+    handleToggleCollapse,
+    isNotFound,
+    setNotFound,
+    menuHidden,
+    setMenuHidden,
+  } = useAppLayoutState({ initialCollapsed });
 
   // Mode-aware chrome (dual-mode chrome law, page-archetypes.md §0): the mode
   // comes from the page's archetype, not per-page hacks. Focus = rail collapsed
@@ -125,11 +94,6 @@ function AppLayout({ initialCollapsed }: { initialCollapsed?: boolean } = {}) {
   // Screens without tabs (tabs.ts) show a Close link in the top bar instead.
   const closeTo = resolveTabHiddenExit(location.pathname, location.search);
   const showTabs = closeTo === null;
-  // The not-found page reports itself: an unknown address that no tab owns marks Today,
-  // and the screen carries no Menu (wireframe `#notfound`).
-  const [isNotFound, setNotFound] = useState(false);
-  // A page with its own title row (Epic 53 / Story 53-4) reports that it draws no Menu; its tabs stay.
-  const [menuHidden, setMenuHidden] = useState(false);
   const showMenu = showTabs && !isNotFound && !menuHidden;
   const currentTab = resolveCurrentTab(location.pathname) ?? (isNotFound ? "today" : null);
   const isAuthPage = mode === "auth";

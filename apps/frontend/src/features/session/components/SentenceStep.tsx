@@ -3,16 +3,13 @@
  * @description The sentence step of the daily run (Epic 51 / Story 51-6): the word to use, a "Your sentence" text input,
  *   Record and Play mine through `usePitchCapture`. Recording is not scored. Finish and Skip this are on the run frame.
  */
-import { useState } from "react";
 import { Input } from "@coji831/spine-react";
-import { Button, type PitchTake } from "shared/components";
-import { usePitchCapture } from "shared/hooks";
+import { Button } from "shared/components";
 import { RUN_COPY } from "../constants/runCopy";
+import { useSentenceStep } from "../hooks/useSentenceStep";
 
 export function SentenceStep({ word }: { word: string }) {
-  const [sentence, setSentence] = useState("");
-  const [take, setTake] = useState<PitchTake | null>(null);
-  const capture = usePitchCapture({ onTake: setTake });
+  const { sentence, setSentence, take, capture } = useSentenceStep();
 
   return (
     <>

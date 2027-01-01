@@ -55,10 +55,12 @@ describe("OpenAPI examPrepAttempts (Story 46-5)", () => {
     const operation = spec.paths[ROUTE_PATTERNS.examPrepAttempts]?.get;
     expect(operation).toBeDefined();
     expect(operation?.security).toBeDefined();
-    expect(Object.keys(operation?.responses ?? {})).toEqual(["200", "401", "500"]);
+    expect(Object.keys(operation?.responses ?? {})).toEqual(["200", "400", "401", "500"]);
     expect(spec.components.schemas.ExamAttemptHistoryResponse?.required).toEqual([
       "success",
       "data",
+      "sittings",
+      "nextCursor",
     ]);
   });
 });

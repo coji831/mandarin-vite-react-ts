@@ -3,6 +3,7 @@ export {
   submitMock,
   fetchAttempts,
   fetchPrediction,
+  fetchSitting,
   fetchSummary,
   isNotFound,
 } from "./examPrepService";

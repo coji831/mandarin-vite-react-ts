@@ -78,12 +78,20 @@ describe.each([
 });
 
 describe("OpenAPI exam-prep schemas (Story 46-4)", () => {
-  it("documents the closed part and level sets and the seed bounds", () => {
+  it("documents one whole mock per level: no part on the request, the closed level set", () => {
     const start = schemas.MockExamStartRequest;
-    expect(start?.required).toEqual(["level", "part"]);
-    expect(start?.properties?.part?.enum).toEqual(["listening", "reading"]);
+    expect(start?.required).toEqual(["level"]);
+    expect(start?.properties?.part).toBeUndefined();
     expect(start?.properties?.level?.enum).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(schemas.MockExamSubmitRequest?.required).toEqual(["level", "part", "seed", "answers"]);
+    expect(schemas.MockExamSubmitRequest?.required).toEqual(["level", "seed", "answers"]);
+    expect(schemas.MockExamSubmitRequest?.properties?.part).toBeUndefined();
+  });
+
+  it("documents the per-part split on the score and the part on each item", () => {
+    expect(schemas.MockExamScore?.required).toContain("parts");
+    expect(schemas.MockExam?.required).not.toContain("part");
+    expect(schemas.MockExamItem?.required).toContain("part");
+    expect(schemas.MockExamItem?.properties?.part?.enum).toEqual(["listening", "reading"]);
   });
 
   it("labels levels from the 2025 series only and never exposes the key in the mock", () => {

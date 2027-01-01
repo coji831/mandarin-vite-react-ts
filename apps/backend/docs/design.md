@@ -2,7 +2,7 @@
 purpose: "Backend modulith architecture — modules, shared infrastructure, layer responsibilities"
 status: active
 last-verified: 2026-12-29
-covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quiz, radicals, readers, release-flags, retrieval, review, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
+covers: activity, ai, assistant, audio, audit, auth, bridge, carryover-weight, characters, chengyu, curriculum-hsk-admin, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics, observability, phonetic-clusters, pivot, preferences, progress, progression, quick-test, quiz, radicals, readers, release-flags, retrieval, review, session-run, speaking-guardrail, speech-scoring, study, telemetry, tone-gate, words
 type: architecture
 ---
 
@@ -48,6 +48,7 @@ src/
 │   ├── goal-router/              ← Goal-based track decision: validate + recompute + write via LearnerTrackService (30-3); public read-only GET /v1/goal-router/preview + deterministic standard_hsk LoopPreview provider (35-13)
 │   ├── grammar/                  ← Read-only grammar pattern reference: search + detail (Prisma)
 │   ├── health/                   ← Simple (health check)
+│   ├── hsk-goal/                 ← Signed-in learner's HSK goal (level 1 or 2): GET and PUT /v1/hsk/goal, one HskGoal row per learner (55-2)
 │   ├── mnemonics/                ← AI mnemonic generation (Gemini)
 │   ├── observability/            ← Metrics snapshot (/v1/metrics), alert evaluator, client-error capture (/v1/client-errors) (33-4..33-8)
 │   ├── phonetic-clusters/        ← DB-driven phonetic cluster browser
@@ -55,12 +56,14 @@ src/
 │   ├── pivot/                    ← Pivot module barrel: the neutral cross-module surface for pivot status (Epic 40, Story 40-5)
 │   ├── progress/                 ← Study activity: the one reader of what the learner studied (events, mock exams, reading), read by Today and the speaking guardrail (53-1)
 │   ├── progression/              ← Clean Architecture (learner progression)
+│   ├── quick-test/               ← Epic 55 quick test: GET /v1/quick-test/questions (public), POST submit and undo (signed-in), marks in SrsCardState (55-6)
 │   ├── quiz/                     ← Clean Architecture (strategies/, services/, repositories/)
 │   ├── radicals/                 ← Simple CRUD (radical data)
 │   ├── readers/                  ← Graded readers: passages, sessions, bookmarks, audio
 │   ├── release-flags/            ← FeatureFlag store and API/router evaluation; PUT /v1/admin/flags/:flagKey audited (48-4)
 │   ├── retrieval/                ← Retriever seam, its types and the v1 deterministic implementation (Epic 42, Story 42-1); service code only, no Nest module
 │   ├── review/                   ← Clean Architecture (SRS review)
+│   ├── session-run/              ← The learner's saved daily run: GET, PUT and DELETE /v1/session/run, one SessionRun row per learner (55)
 │   ├── speaking-guardrail/       ← Speaking guardrail: weekly speaking target + study budget, GET /v1/speaking/status, POST /v1/speaking/log, GET/PUT /v1/speaking/target, nudge evaluation + speaking activity events (37)
 │   ├── speech-scoring/           ← Scoring seam + fixture scorer (M1), idempotent ToneGateAttempt store, guest attempt budget, POST /v1/speaking/attempts (31-2..31-5)
 │   ├── study/                    ← Standard HSK study queue: guarded GET /v1/study/queue, band allocator + AC5 rebalancer, candidate pools (recognition reachability, writing subset, grammar order), PS-02 suppression, confusable interleaving, chunk frames (35-5..35-7)

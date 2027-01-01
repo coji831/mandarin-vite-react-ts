@@ -1,16 +1,21 @@
 /**
  * @file features/exam-prep/components/ExamMockView.tsx
- * @description Presentational timed-mock body (Epic 46 / Story 46-7; `detail` archetype, Focus). One item at a time:
- * the prompt (reading text, or a Play button for listening), a RadioGroup of choices, ghost Back and a primary
- * Next/Submit. Props only: the clock, answers and submit live in `useExamMock`.
+ * @description Presentational whole-mock question body (Epic 46 / Story 46-7; Epic 55 / Story 55-12; `detail`
+ * archetype, Focus). One of 40 items at a time: a Progress bar with "Question n of 40", the countdown, the prompt
+ * (reading text, or a Play button for listening, or its text fallback), the choices as picks, "Can't listen now"
+ * on listening items, and a primary Next, or "See results" on the last step. "Close" opens the leave confirm, a
+ * spine Modal with "Keep going" (initial focus) and "Leave".
  *
- * Accessibility: the choices are native radios (arrow keys, Space); a polite live region announces progress, the
- * explicit time-up state and the autosubmit (WCAG 4.1.3); the countdown carries a state word, not only colour.
- * Offline: Submit is disabled, answers are kept and the reason is stated in text.
+ * The countdown sits in the Focus region of this body. That placement is temporary: AppTopBar has no timer slot, and a
+ * spine issue tracks moving it there. Accessibility: the choices are native radios; a polite live region announces
+ * the time-up state and the submit (WCAG 4.1.3); the countdown carries a state word, not only colour; focus returns
+ * to Close when the confirm closes.
  */
-import { Alert, Box, Button, RadioGroup, Stack } from "@coji831/spine-react";
+import { useEffect, useRef } from "react";
+import { Alert, Button, Modal, Progress, Stack } from "@coji831/spine-react";
+import { CountdownTimer, PageHeader, PickRow } from "shared/components";
 import { useHanzi } from "shared/hooks";
-import { EXAM_OFFLINE_MESSAGE } from "../constants";
+import { EXAM_LEAVE_COPY, EXAM_LEAVE_TITLE, EXAM_OFFLINE_MESSAGE } from "../constants";
 import type { ExamSubmitStatus } from "../hooks";
 import { examAnnouncement } from "./examLogic";
 import type { ExamItem } from "../types";
@@ -19,46 +24,66 @@ export interface ExamMockViewProps {
   item: ExamItem;
   index: number;
   total: number;
-  answeredCount: number;
+  secondsLeft: number;
   selectedOptionId: string | null;
   timeUp: boolean;
+  /** True when the listening item shows its text prompt instead of audio. */
+  textOnly: boolean;
   online: boolean;
   isLast: boolean;
   submitStatus: ExamSubmitStatus;
   submitDisabled: boolean;
+  leaveOpen: boolean;
   onSelect: (optionId: string) => void;
   onNext: () => void;
-  onBack: () => void;
   onSubmit: () => void;
   /** Plays a listening prompt (the page wires `POST /v1/tts`). */
   onPlayAudio: (text: string) => void;
+  onSwitchToText: () => void;
+  onOpenLeave: () => void;
+  onKeepGoing: () => void;
+  onLeave: () => void;
 }
 
 export function ExamMockView({
   item,
   index,
   total,
-  answeredCount,
+  secondsLeft,
   selectedOptionId,
   timeUp,
+  textOnly,
   online,
   isLast,
   submitStatus,
   submitDisabled,
+  leaveOpen,
   onSelect,
   onNext,
-  onBack,
   onSubmit,
   onPlayAudio,
+  onSwitchToText,
+  onOpenLeave,
+  onKeepGoing,
+  onLeave,
 }: ExamMockViewProps) {
   const { text, lang } = useHanzi();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const keepGoingRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  // Focus returns to the Close trigger once the confirm closes (Keep going or Escape).
+  useEffect(() => {
+    if (wasOpen.current && !leaveOpen) closeRef.current?.focus();
+    wasOpen.current = leaveOpen;
+  }, [leaveOpen]);
+
   const locked = timeUp || submitStatus === "submitting" || submitStatus === "done";
-  const options = item.options.map((option) => ({
-    value: option.id,
-    label: text(option.text),
-    disabled: locked,
-  }));
+  const options = item.options.map((option) => ({ value: option.id, label: text(option.text) }));
   const showSubmit = isLast || timeUp;
+  const isListening = item.prompt.kind === "audio";
+  const showAudio = isListening && !textOnly;
+  const heading = isListening ? "Listen and choose the meaning" : "Choose the meaning";
 
   return (
     <Stack gap="md">
@@ -74,55 +99,85 @@ export function ExamMockView({
         />
       ) : null}
 
-      <Box as="section" variant="card" padding="md" radius="lg" aria-label="Question">
-        <Stack gap="md">
-          <p className="font-sm text-secondary">
-            Question {index + 1} of {total}. {answeredCount} answered.
-          </p>
-          {item.prompt.kind === "audio" ? (
-            <Button
-              variant="secondary"
-              disabled={locked}
-              onClick={() => onPlayAudio(item.prompt.text)}
-            >
-              Play audio
+      <div className="flex-between gap-sm">
+        <div className="flex-align-center gap-sm">
+          <Button ref={closeRef} variant="secondary" onClick={onOpenLeave}>
+            Close
+          </Button>
+          <span className="font-sm text-secondary">
+            Question {index + 1} of {total}
+          </span>
+        </div>
+        <CountdownTimer seconds={secondsLeft} />
+      </div>
+
+      <Progress
+        value={Math.round(((index + 1) / total) * 100)}
+        label={`${index + 1} of ${total}`}
+        aria-label="Mock progress"
+      />
+
+      <PageHeader title={heading} />
+
+      {showAudio ? (
+        <Button variant="secondary" disabled={locked} onClick={() => onPlayAudio(item.prompt.text)}>
+          Play
+        </Button>
+      ) : (
+        <p lang={lang ?? "zh"} className="font-3xl text-center m-0">
+          {text(item.prompt.text)}
+        </p>
+      )}
+
+      <PickRow
+        name={`exam-item-${item.itemId}`}
+        label={heading}
+        columns={2}
+        disabled={locked}
+        options={options}
+        value={selectedOptionId}
+        onChange={onSelect}
+      />
+
+      {showAudio ? (
+        <Button variant="secondary" disabled={locked} onClick={onSwitchToText}>
+          Can&apos;t listen now
+        </Button>
+      ) : null}
+      {showSubmit ? (
+        <Button
+          variant="primary"
+          onClick={onSubmit}
+          disabled={submitDisabled}
+          loading={submitStatus === "submitting"}
+        >
+          See results
+        </Button>
+      ) : (
+        <Button variant="primary" onClick={onNext}>
+          Next
+        </Button>
+      )}
+
+      <Modal
+        isOpen={leaveOpen}
+        onClose={onKeepGoing}
+        title={EXAM_LEAVE_TITLE}
+        size="sm"
+        initialFocusRef={keepGoingRef}
+        footer={
+          <Stack direction="col" gap="sm" className="w-full">
+            <Button ref={keepGoingRef} variant="primary" onClick={onKeepGoing}>
+              Keep going
             </Button>
-          ) : (
-            <p lang={lang ?? "zh"} className="font-3xl">
-              {text(item.prompt.text)}
-            </p>
-          )}
-          <RadioGroup
-            name={`exam-item-${item.itemId}`}
-            label={
-              item.prompt.kind === "audio" ? "Choose the pinyin you heard" : "Choose the meaning"
-            }
-            layout="vertical"
-            options={options}
-            value={selectedOptionId}
-            onChange={onSelect}
-          />
-          <Stack direction="row" gap="sm" justify="between" wrap>
-            <Button variant="ghost" onClick={onBack} disabled={index === 0 || locked}>
-              Back
+            <Button variant="secondary" onClick={onLeave}>
+              Leave
             </Button>
-            {showSubmit ? (
-              <Button
-                variant="primary"
-                onClick={onSubmit}
-                disabled={submitDisabled}
-                loading={submitStatus === "submitting"}
-              >
-                Submit
-              </Button>
-            ) : (
-              <Button variant="primary" onClick={onNext}>
-                Next
-              </Button>
-            )}
           </Stack>
-        </Stack>
-      </Box>
+        }
+      >
+        <p className="m-0">{EXAM_LEAVE_COPY}</p>
+      </Modal>
     </Stack>
   );
 }

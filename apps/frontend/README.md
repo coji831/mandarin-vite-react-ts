@@ -88,7 +88,7 @@ Word detail panel — pinyin, definitions, HSK badge, constituent character chip
 
 ### Exam Prep
 
-HSK mock exams by part under `/hsk` (`ExamPrepPage` picker, `ExamMockPage` timed mock, `ExamResultsPage` score, per-part prediction and history). Data goes through `examPrepService` to `/v1/exam-prep/*`; a guest's score is session-local (`examSessionStore`), a signed-in learner's attempt is persisted. The timer is the shared `CountdownTimer`.
+HSK mock exam: one 40-question mock (20 listening, 20 reading) on one 20-minute clock. The intro at `/test/mock` (`ExamMockIntroPage`) starts it, the question screens at `/test/mock/question` (`ExamMockQuestionPage`) run it, and `/test/results` (`ExamResultsPage`) shows the score, prediction and history. Data goes through `examPrepService` to `/v1/exam-prep/*`; a guest's score is session-local (`examSessionStore`), a signed-in learner's attempt is persisted. The timer is the shared `CountdownTimer`.
 
 ### Script Preference
 

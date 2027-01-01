@@ -9,6 +9,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { ToneJudgmentQuestion } from "../ToneJudgmentQuestion";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
@@ -50,7 +51,11 @@ describe("ToneJudgmentQuestion", () => {
   });
 
   it("renders the written phrase with no audio player — the format is not audio-to-tone", () => {
-    render(<ToneJudgmentQuestion />);
+    render(
+      <MemoryRouter>
+        <ToneJudgmentQuestion />
+      </MemoryRouter>,
+    );
 
     expect(
       screen.getByRole("heading", { name: "What tone does 你 surface as here?" }),
@@ -71,7 +76,11 @@ describe("ToneJudgmentQuestion", () => {
     const submitSpy = vi
       .spyOn(useQuizSessionStore.getState(), "submitAnswer")
       .mockResolvedValue(undefined);
-    render(<ToneJudgmentQuestion />);
+    render(
+      <MemoryRouter>
+        <ToneJudgmentQuestion />
+      </MemoryRouter>,
+    );
 
     await user.click(screen.getByRole("radio", { name: "Second tone (2)" }));
     // Selecting must NOT grade: a keyboard learner arrowing through the group

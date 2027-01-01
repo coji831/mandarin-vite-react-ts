@@ -20,8 +20,10 @@
  *  - the heading is the focus target after a swap; no live region lives here.
  */
 import { type KeyboardEvent, type Ref, useId } from "react";
+import { useNavigate } from "react-router-dom";
 import { Box, Empty, Input } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { test_quiz } from "shared/constants";
 import { useHanzi } from "shared/hooks";
 import { isComposingKey } from "./keyGuard";
 import "../Quiz.css";
@@ -56,7 +58,6 @@ export type DictationQuestionViewProps = {
   empty?: boolean;
   error?: string | null;
   onRetry?: () => void;
-  onExit?: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
 };
@@ -80,10 +81,10 @@ export function DictationQuestionView({
   empty = false,
   error = null,
   onRetry,
-  onExit,
   headingRef,
   className,
 }: DictationQuestionViewProps) {
+  const navigate = useNavigate();
   const fieldId = useId();
   const { text } = useHanzi();
   const isLocked = locked || submitting;
@@ -108,7 +109,7 @@ export function DictationQuestionView({
           title="No dictation questions yet"
           description="This phase has no audio items available right now."
           action={
-            <Button variant="secondary" onClick={onExit ?? NOOP}>
+            <Button variant="secondary" onClick={() => navigate(test_quiz)}>
               Back to quizzes
             </Button>
           }

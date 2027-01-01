@@ -1,7 +1,7 @@
 /**
  * @file apps/backend/src/prompts/exam-prep-summary/v1.ts
  * @description Exam-prep summary prompt v1 (Epic 46 / Story 46-8). Asks the generator for one short English line about a
- *   scored mock. The prompt receives only the level, the part and the score numbers, never a content id, so the model
+ *   scored mock. The prompt receives only the level, the per-part split and the score numbers, never a content id, so the model
  *   has no vocabulary to invent from. The summary Guardian checks the reply's text and its numbers.
  */
 
@@ -13,9 +13,12 @@ export const EXAM_PREP_SUMMARY_PROMPT_MAX_CHARS = 200;
 
 export interface ExamPrepSummaryPromptInput {
   level: number;
-  part: "listening" | "reading";
+  /** Correct answers across the whole mock. */
   correct: number;
+  /** Items across the whole mock (both parts). */
   total: number;
+  /** The per-part split, listening and reading. */
+  parts: ReadonlyArray<{ part: "listening" | "reading"; correct: number; total: number }>;
   /** `round(correct / total * 100)`. */
   scaledScore: number;
   /** The percent at or above which a part counts as a pass. */
@@ -44,10 +47,16 @@ export const examPrepSummaryV1 = definePrompt<
     timeoutMs: 10000,
   },
   build(input: ExamPrepSummaryPromptInput): string {
-    return `You write the one-line result summary for a Mandarin learner's HSK mock exam.
+    const split = input.parts
+      .map(
+        (part) =>
+          `${part.part === "listening" ? "Listening" : "Reading"}: ${part.correct} of ${part.total}`,
+      )
+      .join("\n    ");
+    return `You write the one-line result summary for a Mandarin learner's HSK mock exam (both parts, one exam).
     HSK level: ${input.level}
-    Exam part: ${input.part}
     Correct answers: ${input.correct} of ${input.total}
+    ${split}
     Score: ${input.scaledScore} percent
     Pass line: ${input.passThreshold} percent
 

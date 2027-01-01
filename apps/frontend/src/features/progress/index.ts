@@ -4,7 +4,11 @@
  */
 export { useProgressSummary } from "./hooks/useProgressSummary";
 export type { ProgressSummaryStatus, UseProgressSummaryResult } from "./hooks/useProgressSummary";
-export { fetchProgressSummary, localTzOffsetMinutes } from "./services/progressSummaryService";
+export {
+  fetchLevelTotals,
+  fetchProgressSummary,
+  localTzOffsetMinutes,
+} from "./services/progressSummaryService";
 export {
   ProgressEmptyView,
   ProgressErrorView,
@@ -16,7 +20,7 @@ export {
 export { useStudyHistory, HISTORY_LIMIT } from "./hooks/useStudyHistory";
 export type { StudyHistoryStatus, UseStudyHistoryResult } from "./hooks/useStudyHistory";
 export { fetchExamAttempts, fetchQuizAttempts } from "./services/studyHistoryService";
-export type { ExamAttemptRow, QuizAttemptRow } from "./types/studyHistory";
+export type { ExamSitting, QuizAttemptRow } from "./types/studyHistory";
 export {
   ExamsEmptyView,
   ExamsErrorView,

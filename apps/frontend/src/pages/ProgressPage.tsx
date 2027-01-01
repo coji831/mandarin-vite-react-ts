@@ -17,6 +17,7 @@ import {
   ProgressSummaryView,
   useProgressSummary,
 } from "features/progress";
+import { QuickTestUndoNotice, useQuickTestUndo } from "features/quick-test";
 
 export { ProgressPage };
 
@@ -24,6 +25,8 @@ function ProgressPage() {
   const { isAuthenticated, isLoading: authLoading, sessionExpired } = useAuth();
   const online = useOnlineStatus();
   const summary = useProgressSummary(isAuthenticated && !authLoading && online);
+
+  const quickTest = useQuickTestUndo(isAuthenticated && !authLoading && online, summary.reload);
 
   let body: React.ReactNode;
   if (authLoading) {
@@ -49,6 +52,13 @@ function ProgressPage() {
       <PageStack size="default">
         <PageHeader title="Progress" />
         {body}
+        {isAuthenticated && !sessionExpired && (
+          <QuickTestUndoNotice
+            count={quickTest.count}
+            status={quickTest.status}
+            onUndo={() => void quickTest.undo()}
+          />
+        )}
       </PageStack>
     </PageShell>
   );

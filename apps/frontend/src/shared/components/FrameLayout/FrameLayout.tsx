@@ -9,9 +9,12 @@ import "./FrameLayout.css";
 export function TitleWithBack({
   onBack,
   children,
+  backLabel = "Back",
   className = "",
 }: {
   onBack: () => void;
+  /** The frames of a test say "Close" in the same place. */
+  backLabel?: "Back" | "Close";
   /** The screen's heading. */
   children: React.ReactNode;
   className?: string;
@@ -19,7 +22,7 @@ export function TitleWithBack({
   return (
     <div className={`flex-align-center gap-sm ${className}`.trim()}>
       <Button variant="secondary" size="md" className="shrink-0" onClick={onBack}>
-        Back
+        {backLabel}
       </Button>
       {children}
     </div>
@@ -43,5 +46,56 @@ export function CentredWords({
     <p className={`text-center text-primary m-0 ${className}`.trim()} lang={lang}>
       {children}
     </p>
+  );
+}
+
+export interface PickOption {
+  value: string;
+  label: string;
+  /** The language of the label, when it is not the page's. */
+  lang?: string;
+}
+
+/** One choice out of a few, drawn as equal buttons with a tick on the chosen one (`label.btn.pick`). Native radios. */
+export function PickRow({
+  name,
+  label,
+  options,
+  value,
+  columns,
+  disabled = false,
+  onChange,
+}: {
+  name: string;
+  /** The group's accessible name; not drawn. */
+  label: string;
+  options: readonly PickOption[];
+  value: string | null;
+  columns: 1 | 2 | 4;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={`frame-pick-row frame-pick-row--${columns}`}
+    >
+      {options.map((option) => (
+        <label key={option.value} className="frame-pick">
+          <input
+            type="radio"
+            className="sr-only"
+            name={name}
+            value={option.value}
+            checked={option.value === value}
+            disabled={disabled}
+            onChange={() => onChange(option.value)}
+          />
+          {option.value === value && <span aria-hidden="true">✓ </span>}
+          <span lang={option.lang}>{option.label}</span>
+        </label>
+      ))}
+    </div>
   );
 }

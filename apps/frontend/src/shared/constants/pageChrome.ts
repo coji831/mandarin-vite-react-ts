@@ -92,8 +92,10 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   // and the ledger records the same value for bare /session.
   { path: "/session", exact: true, archetype: "detail" }, // SessionPage (daily run, 51-6)
   { path: "/test/quiz", exact: true, archetype: "empty" }, // QuizPage (no ?type=)
-  { path: "/test/mock", exact: true, archetype: "detail" }, // ExamMockPage (Epic 46 46-7)
+  { path: "/test/mock", exact: true, archetype: "detail" }, // ExamMockIntroPage (Epic 46 46-7; Epic 55 55-12)
+  { path: "/test/mock/question", exact: true, archetype: "detail" }, // ExamMockQuestionPage (Epic 55 55-12)
   { path: "/test/results", exact: true, archetype: "reports" }, // ExamResultsPage (Epic 46 46-7)
+  { path: "/test/results/", archetype: "reports" }, // ExamResultsPage, a past sitting (Epic 55 55-13)
   { path: "/start", exact: true, archetype: "wizard" }, // StartPage (Epic 52 / 52-2)
   { path: "/start/tone", exact: true, archetype: "wizard" }, // ToneGatePage: listening practice (Epic 52 52-3)
   { path: "/read", exact: true, archetype: "overview" }, // ReadersPage (the list)
@@ -102,7 +104,10 @@ const ROUTE_ARCHETYPES: RouteArchetypeEntry[] = [
   { path: "/speak/prompt", exact: true, archetype: "detail" }, // SpeakingPromptPage (Epic 37 37-6)
   { path: "/hsk", exact: true, archetype: "list" }, // ExamPrepPage (Epic 46 46-7)
   { path: "/hsk/bridge", exact: true, archetype: "wizard" }, // BridgeTransitionPage (Epic 41 41-8)
-  { path: "/write", exact: true, archetype: "wizard" }, // WritingPracticePage (Epic 36 36-3)
+  { path: "/hsk/quick-test", exact: true, archetype: "detail" }, // QuickTestIntroPage (Epic 55 55-14)
+  { path: "/hsk/quick-test/question", exact: true, archetype: "detail" }, // QuickTestQuestionPage (Epic 55 55-14)
+  { path: "/hsk/quick-test/result", exact: true, archetype: "detail" }, // QuickTestResultPage (Epic 55 55-14)
+  { path: "/write", exact: true, archetype: "detail" }, // WritingPracticePage (Epic 36 36-3; Epic 55 55-11 Focus detail)
   { path: "/library", archetype: "list" }, // LibraryPage
   { path: "/library/radicals", exact: true, archetype: "overview" }, // RadicalsPage
   { path: "/library/grammar", exact: true, archetype: "overview" }, // GrammarPage

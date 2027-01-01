@@ -5,7 +5,7 @@
  *   hook calls the service; it never touches `apiClient`.
  */
 import { useCallback, useEffect, useState } from "react";
-import type { ProgressSummary } from "@mandarin/shared-types";
+import type { HskGoalLevel, ProgressSummary } from "@mandarin/shared-types";
 import { fetchProgressSummary, localTzOffsetMinutes } from "../services/progressSummaryService";
 
 export type ProgressSummaryStatus = "loading" | "ready" | "failed";
@@ -16,7 +16,10 @@ export interface UseProgressSummaryResult {
   reload: () => void;
 }
 
-export function useProgressSummary(enabled: boolean): UseProgressSummaryResult {
+export function useProgressSummary(
+  enabled: boolean,
+  level: HskGoalLevel = 1,
+): UseProgressSummaryResult {
   const [state, setState] = useState<{
     status: ProgressSummaryStatus;
     summary: ProgressSummary | null;
@@ -26,8 +29,11 @@ export function useProgressSummary(enabled: boolean): UseProgressSummaryResult {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    setState({ status: "loading", summary: null });
-    fetchProgressSummary(localTzOffsetMinutes())
+    // Counts already on screen stay until the new ones arrive, so the level picker keeps focus.
+    setState((current) =>
+      current.status === "ready" ? current : { status: "loading", summary: null },
+    );
+    fetchProgressSummary(localTzOffsetMinutes(), level)
       .then((summary) => {
         if (active) setState({ status: "ready", summary });
       })
@@ -37,7 +43,7 @@ export function useProgressSummary(enabled: boolean): UseProgressSummaryResult {
     return () => {
       active = false;
     };
-  }, [enabled, attempt]);
+  }, [enabled, level, attempt]);
 
   const reload = useCallback(() => setAttempt((value) => value + 1), []);
   return { status: state.status, summary: state.summary, reload };

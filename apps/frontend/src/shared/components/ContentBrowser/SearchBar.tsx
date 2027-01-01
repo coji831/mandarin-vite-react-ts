@@ -1,25 +1,12 @@
 /**
- * SearchBar Component
- *
- * Debounced search input with 300ms delay for content filtering.
- * Story 17.7: Content Browser Infrastructure.
- *
- * Features:
- * - Immediate local input feedback for responsive typing
- * - Debounced onChange callback to reduce filter re-computation
- * - Loading spinner while debounce timer is active
- * - Search icon indicator
- * - Accessible with aria-label
- *
- * Usage:
- * ```tsx
- * <SearchBar value={query} onChange={setQuery} placeholder="Search..." />
- * ```
+ * @file components/ContentBrowser/SearchBar.tsx
+ * @description Debounced search field for the content browser. The input value and the
+ * 300 ms debounce live in `useDebouncedSearchInput`.
  */
 
-import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@coji831/spine-react";
 import { Icon } from "shared/components";
+import { useDebouncedSearchInput } from "shared/hooks";
 
 export { SearchBar };
 
@@ -32,46 +19,10 @@ function SearchBar({
   onChange: (value: string) => void;
   placeholder?: string;
 }) {
-  const [localValue, setLocalValue] = useState(value);
-  const [isDebouncing, setIsDebouncing] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Sync external value changes
-  useEffect(() => {
-    setLocalValue(value);
-  }, [value]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newValue = e.target.value;
-    setLocalValue(newValue);
-    setIsDebouncing(true);
-
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      onChange(newValue);
-      setIsDebouncing(false);
-    }, 300);
-  };
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-    };
-  }, []);
-
-  const handleClear = () => {
-    setLocalValue("");
-    onChange("");
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-  };
+  const { localValue, isDebouncing, handleChange, handleClear } = useDebouncedSearchInput(
+    value,
+    onChange,
+  );
 
   return (
     <div className="search-bar__row">

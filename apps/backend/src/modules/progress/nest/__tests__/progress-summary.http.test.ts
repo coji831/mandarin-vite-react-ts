@@ -67,7 +67,7 @@ describe("GET /v1/progress/summary HTTP contract (hermetic)", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, data: SUMMARY });
-    expect(summary).toHaveBeenCalledWith("user-1", 420);
+    expect(summary).toHaveBeenCalledWith("user-1", 420, expect.any(Date), 1);
   });
 
   it("accepts the widest offsets on both sides", async () => {

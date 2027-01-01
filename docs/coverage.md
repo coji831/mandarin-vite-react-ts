@@ -1,7 +1,7 @@
 
 
 <!-- coverage:generated -->
-<!-- generated 2026-12-30 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2027-01-01 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 # Coverage Ledger (generated)
 
@@ -11,10 +11,10 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 | Area | Documented | Partial | Undocumented | Active | Total |
 | --- | --- | --- | --- | --- | --- |
-| A1 Frontend Features | 8 | 4 | 21 | 33 | 33 |
-| A2 Frontend Pages | 32 | 0 | 0 | 32 | 32 |
+| A1 Frontend Features | 8 | 4 | 23 | 35 | 35 |
+| A2 Frontend Pages | 37 | 0 | 0 | 37 | 37 |
 | A3 Frontend Shared | 1 | 1 | 11 | 13 | 13 |
-| A4 Backend Modules | 24 | 11 | 1 | 36 | 36 |
+| A4 Backend Modules | 25 | 13 | 0 | 38 | 38 |
 | A5 Backend Shared / Infra | 8 | 0 | 0 | 8 | 8 |
 | A6 Packages | 0 | 0 | 4 | 4 | 4 |
 | A7 Content / Data | 0 | 9 | 0 | 9 | 9 |
@@ -25,7 +25,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a1"></a>
 
-## A1 — Frontend Features (33)  ·  score 8/33 documented · 4 partial · 21 undocumented
+## A1 — Frontend Features (35)  ·  score 8/35 documented · 4 partial · 23 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -44,11 +44,13 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | foundations | ✅ | apps/frontend/src/features/foundations/docs/design.md | **partial** ⚠️ review (last-verified 2026-10-30 > 6 weeks) | — | module-boundaries |
 | goal-router | ✅ | apps/frontend/src/features/goal-router/docs/design.md | documented | — | module-boundaries |
 | grammar | ✅ | — | **undocumented** | **write features/grammar/docs/design.md** | module-boundaries |
+| hsk | ✅ | — | **undocumented** | **write features/hsk/docs/design.md** | module-boundaries |
 | lexical-hub | ✅ | — | **undocumented** | **write features/lexical-hub/docs/design.md** | module-boundaries |
 | library | ✅ | — | **undocumented** | **write features/library/docs/design.md** | module-boundaries |
 | made-for-you | ✅ | — | **undocumented** | **write features/made-for-you/docs/design.md** | module-boundaries |
 | phonetic-clusters | ✅ | — | **undocumented** | **write features/phonetic-clusters/docs/design.md** | module-boundaries |
 | progress | ✅ | — | **undocumented** | **write features/progress/docs/design.md** | module-boundaries |
+| quick-test | ✅ | — | **undocumented** | **write features/quick-test/docs/design.md** | module-boundaries |
 | quiz | ✅ | apps/frontend/src/features/quiz/docs/design.md | documented | — | module-boundaries |
 | radicals | ✅ | apps/frontend/src/features/radicals/docs/design.md | **partial** ⚠️ review (last-verified 2026-07-08 > 6 weeks) | — | module-boundaries |
 | readers | ✅ | apps/frontend/src/features/readers/docs/design.md | documented | — | module-boundaries |
@@ -65,7 +67,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a2"></a>
 
-## A2 — Frontend Pages (32)  ·  score 32/32 documented · 0 partial · 0 undocumented
+## A2 — Frontend Pages (37)  ·  score 37/37 documented · 0 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -93,8 +95,13 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | /start/tone | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /assistant | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /hsk | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /hsk/grammar | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /test/mock | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /test/mock/question | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /test/results | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /hsk/quick-test | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /hsk/quick-test/question | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
+| /hsk/quick-test/result | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /admin/telemetry | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /speak | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
 | /speak/prompt | ✅ | docs/guides/design/page-archetypes.md | documented | — | page-inventory |
@@ -124,7 +131,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 
 <a id="a4"></a>
 
-## A4 — Backend Modules (36)  ·  score 24/36 documented · 11 partial · 1 undocumented
+## A4 — Backend Modules (38)  ·  score 25/38 documented · 13 partial · 0 undocumented
 
 | Unit | Code | Doc | Status | Debt | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -144,6 +151,7 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | goal-router | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | grammar | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | health | ✅ | apps/backend/docs/api/health.md | documented | — | module-boundaries |
+| hsk-goal | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | mnemonics | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | observability | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | phonetic-clusters | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
@@ -151,13 +159,14 @@ Answers *“is everything documented?”* across the whole system. Rows are deri
 | preferences | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | progress | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | progression | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
+| quick-test | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | quiz | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | radicals | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | readers | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
 | release-flags | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | retrieval | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | review | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
-| session-run | ✅ | — | **undocumented** | **write design.md row + api spec for session-run** | module-boundaries |
+| session-run | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | speaking-guardrail | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | speech-scoring | ✅ | apps/backend/docs/design.md | **partial** ⚠️ design.md line + epic docs; no API spec (per-domain or shared openapi.yaml) | — | module-boundaries |
 | study | ✅ | apps/backend/src/shared/docs/openapi.yaml | documented | — | module-boundaries |
@@ -292,72 +301,74 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 | 7 | explain | A1 | — | **write features/explain/docs/design.md** | — |
 | 8 | focus | A1 | — | **write features/focus/docs/design.md** | — |
 | 9 | grammar | A1 | — | **write features/grammar/docs/design.md** | — |
-| 10 | lexical-hub | A1 | — | **write features/lexical-hub/docs/design.md** | — |
-| 11 | library | A1 | — | **write features/library/docs/design.md** | — |
-| 12 | made-for-you | A1 | — | **write features/made-for-you/docs/design.md** | — |
-| 13 | phonetic-clusters | A1 | — | **write features/phonetic-clusters/docs/design.md** | — |
-| 14 | progress | A1 | — | **write features/progress/docs/design.md** | — |
-| 15 | session | A1 | — | **write features/session/docs/design.md** | — |
-| 16 | speaking | A1 | — | **write features/speaking/docs/design.md** | — |
-| 17 | speaking-guardrail | A1 | — | **write features/speaking-guardrail/docs/design.md** | — |
-| 18 | today | A1 | — | **write features/today/docs/design.md** | — |
-| 19 | tone-gate | A1 | — | **write features/tone-gate/docs/design.md** | — |
-| 20 | word-hub | A1 | — | **write features/word-hub/docs/design.md** | — |
-| 21 | writing-practice | A1 | — | **write features/writing-practice/docs/design.md** | — |
-| 22 | api | A3 | — | **write doc for api** | — |
-| 23 | audio | A3 | — | **write doc for audio** | — |
-| 24 | config | A3 | — | **write doc for config** | — |
-| 25 | constants | A3 | — | **write doc for constants** | — |
-| 26 | errors | A3 | — | **write doc for errors** | — |
-| 27 | hooks | A3 | — | **write doc for hooks** | — |
-| 28 | hub-entry | A3 | — | **write doc for hub-entry** | — |
-| 29 | layouts | A3 | — | **write doc for layouts** | — |
-| 30 | services | A3 | — | **write doc for services** | — |
-| 31 | store | A3 | — | **write doc for store** | — |
-| 32 | types | A3 | — | **write doc for types** | — |
-| 33 | session-run | A4 | — | **write design.md row + api spec for session-run** | — |
-| 34 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
-| 35 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
-| 36 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
-| 37 | srs-core | A6 | — | **write packages/srs-core/README.md** | — |
-| 38 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
-| 39 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
-| 40 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
-| 41 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
-| 42 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
-| 43 | activity | A4 | apps/backend/docs/design.md | — | — |
-| 44 | audit | A4 | apps/backend/docs/design.md | — | — |
-| 45 | bridge | A4 | apps/backend/docs/design.md | — | — |
-| 46 | carryover-weight | A4 | apps/backend/docs/design.md | — | — |
-| 47 | curriculum-hsk-admin | A4 | apps/backend/docs/design.md | — | — |
-| 48 | pivot | A4 | apps/backend/docs/design.md | — | — |
-| 49 | release-flags | A4 | apps/backend/docs/design.md | — | — |
-| 50 | retrieval | A4 | apps/backend/docs/design.md | — | — |
-| 51 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
-| 52 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
-| 53 | telemetry | A4 | apps/backend/docs/design.md | — | — |
-| 54 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 55 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 56 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 57 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 58 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 59 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 60 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 61 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 62 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
-| 63 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
-| 64 | tools/ | A9 | — | — | — |
-| 65 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
-| 66 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
-| 67 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
-| 68 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
-| 69 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
-| 70 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
-| 71 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
+| 10 | hsk | A1 | — | **write features/hsk/docs/design.md** | — |
+| 11 | lexical-hub | A1 | — | **write features/lexical-hub/docs/design.md** | — |
+| 12 | library | A1 | — | **write features/library/docs/design.md** | — |
+| 13 | made-for-you | A1 | — | **write features/made-for-you/docs/design.md** | — |
+| 14 | phonetic-clusters | A1 | — | **write features/phonetic-clusters/docs/design.md** | — |
+| 15 | progress | A1 | — | **write features/progress/docs/design.md** | — |
+| 16 | quick-test | A1 | — | **write features/quick-test/docs/design.md** | — |
+| 17 | session | A1 | — | **write features/session/docs/design.md** | — |
+| 18 | speaking | A1 | — | **write features/speaking/docs/design.md** | — |
+| 19 | speaking-guardrail | A1 | — | **write features/speaking-guardrail/docs/design.md** | — |
+| 20 | today | A1 | — | **write features/today/docs/design.md** | — |
+| 21 | tone-gate | A1 | — | **write features/tone-gate/docs/design.md** | — |
+| 22 | word-hub | A1 | — | **write features/word-hub/docs/design.md** | — |
+| 23 | writing-practice | A1 | — | **write features/writing-practice/docs/design.md** | — |
+| 24 | api | A3 | — | **write doc for api** | — |
+| 25 | audio | A3 | — | **write doc for audio** | — |
+| 26 | config | A3 | — | **write doc for config** | — |
+| 27 | constants | A3 | — | **write doc for constants** | — |
+| 28 | errors | A3 | — | **write doc for errors** | — |
+| 29 | hooks | A3 | — | **write doc for hooks** | — |
+| 30 | hub-entry | A3 | — | **write doc for hub-entry** | — |
+| 31 | layouts | A3 | — | **write doc for layouts** | — |
+| 32 | services | A3 | — | **write doc for services** | — |
+| 33 | store | A3 | — | **write doc for store** | — |
+| 34 | types | A3 | — | **write doc for types** | — |
+| 35 | shared-constants | A6 | — | **write packages/shared-constants/README.md** | — |
+| 36 | shared-types | A6 | — | **write packages/shared-types/README.md** | — |
+| 37 | shared-utils | A6 | — | **write packages/shared-utils/README.md** | — |
+| 38 | srs-core | A6 | — | **write packages/srs-core/README.md** | — |
+| 39 | auth | A1 | apps/frontend/src/features/auth/docs/design.md | — | — |
+| 40 | character-hub | A1 | apps/frontend/src/features/character-hub/docs/design.md | — | — |
+| 41 | foundations | A1 | apps/frontend/src/features/foundations/docs/design.md | — | — |
+| 42 | radicals | A1 | apps/frontend/src/features/radicals/docs/design.md | — | — |
+| 43 | components | A3 | apps/frontend/src/shared/components/README.md | — | — |
+| 44 | activity | A4 | apps/backend/docs/design.md | — | — |
+| 45 | audit | A4 | apps/backend/docs/design.md | — | — |
+| 46 | bridge | A4 | apps/backend/docs/design.md | — | — |
+| 47 | carryover-weight | A4 | apps/backend/docs/design.md | — | — |
+| 48 | curriculum-hsk-admin | A4 | apps/backend/docs/design.md | — | — |
+| 49 | hsk-goal | A4 | apps/backend/docs/design.md | — | — |
+| 50 | pivot | A4 | apps/backend/docs/design.md | — | — |
+| 51 | release-flags | A4 | apps/backend/docs/design.md | — | — |
+| 52 | retrieval | A4 | apps/backend/docs/design.md | — | — |
+| 53 | session-run | A4 | apps/backend/docs/design.md | — | — |
+| 54 | speaking-guardrail | A4 | apps/backend/docs/design.md | — | — |
+| 55 | speech-scoring | A4 | apps/backend/docs/design.md | — | — |
+| 56 | telemetry | A4 | apps/backend/docs/design.md | — | — |
+| 57 | characters | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 58 | pinyin | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 59 | radicals | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 60 | references | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 61 | seed | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 62 | strokes | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 63 | tones | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 64 | words | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 65 | manifest.json | A7 | docs/guides/data/seed-pipeline.md | — | — |
+| 66 | scripts/ | A9 | gate tables (quality-gates skills) | — | — |
+| 67 | tools/ | A9 | — | — | — |
+| 68 | conventions/api-client | A10 | docs/guides/conventions/api-client.md | — | — |
+| 69 | conventions/backend | A10 | docs/guides/conventions/backend.md | — | — |
+| 70 | conventions/data-import-scripts | A10 | docs/guides/conventions/data-import-scripts.md | — | — |
+| 71 | conventions/naming-standards | A10 | docs/guides/conventions/naming-standards.md | — | — |
+| 72 | conventions/security | A10 | docs/guides/conventions/security.md | — | — |
+| 73 | conventions/state-management | A10 | docs/guides/conventions/state-management.md | — | — |
+| 74 | dev-flow-visualization.html | A10 | docs/guides/dev-flow-visualization.html | — | — |
 
 ## Flags
 
-- ⚠️ backend/docs/design.md count-truth: declares 35/36 modules (missing: session-run)
 - ⚠️ shared/components/README.md lists 7 of 45 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
@@ -371,5 +382,5 @@ Priority: (1) shipped + `undocumented` → (2) `partial` with declared gaps → 
 - ⚠️ A10 conventions/security: review (2026-06-07 > 6 weeks)
 - ⚠️ A10 conventions/state-management: review (2026-06-03 > 6 weeks)
 - ⚠️ A10 dev-flow-visualization.html: review (2026-08-18 > 6 weeks)
-- ⚠️ features/README.md declares a docs/ per-feature convention; 21 feature(s) lack docs/design.md (assistant, audio-first, bridge, chengyu, content-plan, exam-prep, explain, focus, grammar, lexical-hub, library, made-for-you, phonetic-clusters, progress, session, speaking, speaking-guardrail, today, tone-gate, word-hub, writing-practice)
+- ⚠️ features/README.md declares a docs/ per-feature convention; 23 feature(s) lack docs/design.md (assistant, audio-first, bridge, chengyu, content-plan, exam-prep, explain, focus, grammar, hsk, lexical-hub, library, made-for-you, phonetic-clusters, progress, quick-test, session, speaking, speaking-guardrail, today, tone-gate, word-hub, writing-practice)
 <!-- /coverage:generated -->

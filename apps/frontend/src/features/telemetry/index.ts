@@ -4,8 +4,12 @@
  */
 export { TelemetryReportView } from "./components";
 export type { TelemetryReportViewProps } from "./components";
-export { useTelemetryKpis } from "./hooks";
-export type { TelemetryLoadStatus, UseTelemetryKpisResult } from "./hooks";
+export { useTelemetryKpis, useTelemetryExport } from "./hooks";
+export type {
+  TelemetryLoadStatus,
+  UseTelemetryKpisResult,
+  UseTelemetryExportResult,
+} from "./hooks";
 export {
   formatComplianceRatio,
   formatMetricValue,

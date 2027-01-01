@@ -3,16 +3,14 @@
  * @description Search input for hanzi character lookup
  * Story 18.4: Stroke Order Reference & Animations
  *
- * Controlled component pattern — manages its own input state,
- * emits character selection via onCharacterSelect callback.
- * The parent page owns the selected character state.
+ * Controlled component pattern — the input state lives in `useCharacterSearchBar`,
+ * which emits character selection via onCharacterSelect. The parent page owns the
+ * selected character state.
  */
 
-import { useState } from "react";
-import { isValidHanzi } from "features/foundations";
 import { Box, Input } from "@coji831/spine-react";
 import { Button } from "shared/components";
-import { useHanzi } from "shared/hooks";
+import { useCharacterSearchBar } from "../../hooks/useCharacterSearchBar";
 
 export interface CharacterSearchBarProps {
   onCharacterSelect: (character: string) => void;
@@ -23,20 +21,9 @@ export function CharacterSearchBar({
   onCharacterSelect,
   compact = false,
 }: CharacterSearchBarProps) {
-  const [searchInput, setSearchInput] = useState("");
-  const { canonical } = useHanzi();
-
-  const handleSearch = () => {
-    const trimmed = searchInput.trim();
-    if (trimmed && isValidHanzi(trimmed)) {
-      // Traditional input is accepted; stroke data is keyed by the simplified form.
-      onCharacterSelect(canonical(trimmed));
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") handleSearch();
-  };
+  const { searchInput, setSearchInput, handleSearch, handleKeyDown } = useCharacterSearchBar({
+    onCharacterSelect,
+  });
 
   const containerClassName = compact
     ? "flex-center gap-xs grow-1"

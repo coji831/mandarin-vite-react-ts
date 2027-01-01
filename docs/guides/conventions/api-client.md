@@ -68,15 +68,15 @@ try {
 
 **Error types handled by interceptor:**
 
-| Error Type       | Status | Message                  | Code             | Handling                 |
-| ---------------- | ------ | ------------------------ | ---------------- | ------------------------ |
-| Network Error    | -      | Network error            | ECONNABORTED     | Retry or offline state   |
-| Timeout          | -      | Request timeout          | ECONNABORTED     | Show timeout message     |
-| 400 Bad Request  | 400    | Invalid request          | ERR_BAD_REQUEST  | Validate input and retry |
-| 401 Unauthorized | 401    | Authentication required  | ERR_UNAUTHORIZED | Redirect to login        |
-| 403 Forbidden    | 403    | Insufficient permissions | ERR_FORBIDDEN    | Show permission error    |
-| 404 Not Found    | 404    | Resource not found       | ERR_NOT_FOUND    | Show 404 page            |
-| 500 Server Error | 500    | Internal server error    | ERR_SERVER       | Show error and retry     |
+| Error Type       | Status | Message                        | Code             | Handling                 |
+| ---------------- | ------ | ------------------------------ | ---------------- | ------------------------ |
+| Network Error    | -      | Network error                  | ECONNABORTED     | Retry or offline state   |
+| Timeout          | -      | Request timeout                | ECONNABORTED     | Show timeout message     |
+| 400 Bad Request  | 400    | Invalid request                | ERR_BAD_REQUEST  | Validate input and retry |
+| 401 Unauthorized | 401    | Failed to authenticate request | ERR_UNAUTHORIZED | Redirect to login        |
+| 403 Forbidden    | 403    | Insufficient permissions       | ERR_FORBIDDEN    | Show permission error    |
+| 404 Not Found    | 404    | Resource not found             | ERR_NOT_FOUND    | Show 404 page            |
+| 500 Server Error | 500    | Internal server error          | ERR_SERVER       | Show error and retry     |
 
 ### Direct Response Pattern
 

@@ -1,0 +1,12 @@
+/* The writing canvas of the `write` frame. The size is the one `useStrokeQuiz` draws at, so it is a layout value. */
+.write-canvas {
+  width: 240px;
+  min-height: 240px;
+  margin-inline: auto;
+  border: 1px dashed var(--ink-2);
+  border-radius: var(--radius-sm);
+  touch-action: none;
+}
+.write-canvas[hidden] {
+  display: none;
+}

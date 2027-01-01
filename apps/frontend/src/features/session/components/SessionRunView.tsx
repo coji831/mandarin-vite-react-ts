@@ -8,8 +8,9 @@
 import { Alert, Skeleton } from "@coji831/spine-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button, PageShell, PageStack } from "shared/components";
-import { dashboard_page } from "shared/constants";
+import { dashboard_page, hsk_page } from "shared/constants";
 import { RUN_COPY } from "../constants/runCopy";
+import { useHasSavedRun } from "../hooks/useHasSavedRun";
 import { useSessionRun } from "../hooks/useSessionRun";
 import { useAuth } from "../../auth";
 import { RunFrame, type RunFrameProps } from "./RunFrame";
@@ -33,6 +34,7 @@ export function SessionRunView() {
   const [params] = useSearchParams();
   const run = useSessionRun(params.get("size") === "small");
   const { isAuthenticated } = useAuth();
+  const hasSavedRun = useHasSavedRun(isAuthenticated);
   const navigate = useNavigate();
   const close = (
     <Button variant="secondary" onClick={() => navigate(dashboard_page)}>
@@ -86,7 +88,7 @@ export function SessionRunView() {
     );
   }
 
-  const frame = frameFor(run);
+  const frame = frameFor(run, hasSavedRun);
   return (
     <RunFrame shape={run.shape} {...frame.props}>
       {frame.body}
@@ -96,7 +98,10 @@ export function SessionRunView() {
 
 type Run = ReturnType<typeof useSessionRun>;
 
-function frameFor(run: Run): {
+function frameFor(
+  run: Run,
+  hasSavedRun: boolean,
+): {
   props: Omit<RunFrameProps, "children">;
   body: React.ReactNode;
 } {
@@ -110,8 +115,9 @@ function frameFor(run: Run): {
     case "front":
       return { props: { step, ...review }, body: <FrontBody item={item} /> };
     case "newWord":
+      // Close goes to the HSK resume state when a run is saved (55-16), otherwise to Today.
       return {
-        props: { step, ...review },
+        props: { step, ...review, closeTo: hasSavedRun ? hsk_page : dashboard_page },
         body: item ? <NewWordBody item={item} left={run.newWordsLeft} /> : null,
       };
     case "newAnswer":

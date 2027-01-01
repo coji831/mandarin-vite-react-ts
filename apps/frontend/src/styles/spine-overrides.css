@@ -9,3 +9,12 @@
 .sp-chip__glyph {
   font-family: var(--sp-font-hanzi);
 }
+
+/* The 44px touch floor for spine controls that render smaller: an alert's action and dismiss, and a
+ * modal's close. Temporary until spine sizes them. */
+.sp-alert__action,
+.sp-alert__dismiss,
+[aria-label="Close dialog"] {
+  min-width: 44px;
+  min-height: 44px;
+}

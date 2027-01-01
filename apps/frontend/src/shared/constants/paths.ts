@@ -21,7 +21,11 @@ const start_tone = "/start/tone";
 const session_page = "/session";
 const test_quiz = "/test/quiz";
 const test_mock = "/test/mock";
+// The timed mock's question screens (Epic 55 / Story 55-12): one 40-item mock, reached from the intro.
+const test_mock_question = "/test/mock/question";
 const test_results = "/test/results";
+// A past mock read as a whole (Epic 55 / Story 55-13): the same results view, from the stored sitting.
+const test_results_sitting = "/test/results/:sittingId";
 
 // Read tab
 const read_page = "/read";
@@ -34,6 +38,12 @@ const speak_prompt = "/speak/prompt";
 // HSK tab
 const hsk_page = "/hsk";
 const hsk_bridge = "/hsk/bridge";
+// Grammar patterns by HSK level (Epic 55 / Story 55-10): levels 1 and 2 only, not the library grammar filter.
+const hsk_grammar = "/hsk/grammar";
+// Quick test (Epic 55 / Story 55-14): the intro, the ten questions, and the result. Guests reach the first two only.
+const quick_test_intro = "/hsk/quick-test";
+const quick_test_question = "/hsk/quick-test/question";
+const quick_test_result = "/hsk/quick-test/result";
 const write_page = "/write";
 
 // Library
@@ -75,13 +85,19 @@ export {
   session_page,
   test_quiz,
   test_mock,
+  test_mock_question,
   test_results,
+  test_results_sitting,
   read_page,
   read_typing,
   speak_page,
   speak_prompt,
   hsk_page,
   hsk_bridge,
+  hsk_grammar,
+  quick_test_intro,
+  quick_test_question,
+  quick_test_result,
   write_page,
   library_page,
   library_radicals,

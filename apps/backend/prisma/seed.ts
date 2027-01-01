@@ -81,6 +81,7 @@ import {
   mapWordHskLevels,
   mapWordRows,
   wordCfg,
+  quickTestQuestionCfg,
   characterRadicalCfg,
   componentCfg,
   derivedConfigs,
@@ -252,6 +253,7 @@ async function main() {
     tonePairs: loadJson<any>("tone-pairs.json"),
     toneRules: loadJson<any>("tone-rules.json"),
     toneGateDrills: loadJson<any>("tone-gate-drills.json"),
+    quickTestQuestions: loadJson<any>("quick-test-questions.json"),
     pinyinSyllables: loadJson<any>("pinyin-syllables.json"),
     measureWords: loadJson<any>("measure-words.json"),
     componentEntries: loadJson<any>("component-entries.json"),
@@ -409,6 +411,13 @@ async function main() {
   console.log("📝 Step 11/29: Syncing Word (hash-gated delta sync)...");
   const wordData = mapWordRows(phase2.words);
   await syncTable(prisma, wordCfg, wordData);
+  console.log("");
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 11b. QuickTestQuestion (10) — FK → Word. Epic 55 / Story 55-6 authored quick test.
+  // ──────────────────────────────────────────────────────────────────────────
+  console.log("📝 Step 11b: Syncing QuickTestQuestion...");
+  await syncTable(prisma, quickTestQuestionCfg, phase2.quickTestQuestions);
   console.log("");
 
   // ──────────────────────────────────────────────────────────────────────────

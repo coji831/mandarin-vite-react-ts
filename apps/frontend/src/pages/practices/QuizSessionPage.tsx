@@ -16,10 +16,10 @@
  * use the audio-first state surface on that track only.
  */
 
-import { useState } from "react";
 import {
   useQuizSessionStore,
   useQuizEngine,
+  useQuizWindowExpiry,
   QuizRouter,
   Timer,
   QuizProgressBar,
@@ -64,7 +64,7 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
   const { isFastCasual, isLoading: trackLoading } = useAudioFirstTrack();
   // Index of the question whose window expired; the host's persistent live region
   // speaks it, because the cue unmounts on the FEEDBACK phase.
-  const [expiredIndex, setExpiredIndex] = useState<number | null>(null);
+  const { expiredIndex, markExpired } = useQuizWindowExpiry();
 
   // Loading state: while the track is unknown, show the audio-first skeleton
   // rather than flashing the generic loader first.
@@ -143,7 +143,7 @@ export function QuizSessionPage({ strategyType, passageId = null }: QuizSessionP
             replayAllowed={windowConfig.replayAllowed}
             enabled
             onExpire={() => {
-              setExpiredIndex(currentIndex);
+              markExpired(currentIndex);
               void submitAnswer("", 0);
             }}
           />

@@ -10,7 +10,8 @@
  *   card, on the plan view only: the focus note after the start question was skipped (no focus toggle), or the
  *   listening note after the tone step was skipped (Epic 52 / Story 52-7).
  *
- * The HSK shortcuts link to the existing pages until epic 55 rebuilds them (question 10).
+ * The HSK shortcuts go to the epic 55 pages: writing (`write_page`), the mock intro (`test_mock`), the HSK page
+ *   (`hsk_page`) and HSK grammar (`hsk_grammar`), not the retired exam-prep page (Epic 55 / Story 55-16).
  */
 import { useAuth } from "features/auth";
 import { useGuestSampleCarry } from "features/first-visit";
@@ -20,6 +21,7 @@ import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStepList, Focus } from "@mandarin/shared-types";
 import { Button, PageHeader, PageStack } from "shared/components";
 import {
+  hsk_grammar,
   hsk_page,
   session_page,
   speak_page,
@@ -215,6 +217,13 @@ function TodayPlanView({
               onClick={() => navigate(hsk_page)}
             >
               Words left
+            </Button>
+            <Button
+              variant="secondary"
+              className="flex-1 min-w-0"
+              onClick={() => navigate(hsk_grammar)}
+            >
+              Grammar
             </Button>
           </div>
         </Box>

@@ -4,15 +4,13 @@
  * Story 19.2: Radical Detail Card
  * VisFix W6a: Long lists are paginated — the first PAGE_SIZE rows render with a
  * "Show more" button that reveals the rest. The custom-scrollbar inner scroll is kept.
+ * Pagination state lives in `useExampleCharGrid`.
  */
 
-import { useEffect, useRef, useState } from "react";
 import { Button } from "shared/components";
 import { ExampleCharCell } from "./ExampleCharCell";
+import { useExampleCharGrid } from "../hooks/useExampleCharGrid";
 import "./ExampleCharGrid.css";
-
-/** Number of example characters shown before the "Show more" reveal. */
-const PAGE_SIZE = 24;
 
 interface ExampleCharGridProps {
   characters: Array<{
@@ -25,21 +23,7 @@ interface ExampleCharGridProps {
 }
 
 export function ExampleCharGrid({ characters }: ExampleCharGridProps) {
-  const [showAll, setShowAll] = useState(false);
-  const hasMore = characters.length > PAGE_SIZE;
-
-  // Reset pagination only when the radical actually changes (tracked by its first
-  // glyph) — not on every re-render, which would undo a "Show more" click.
-  const firstGlyphRef = useRef(characters[0]?.glyph);
-  useEffect(() => {
-    if (characters[0]?.glyph !== firstGlyphRef.current) {
-      firstGlyphRef.current = characters[0]?.glyph;
-      setShowAll(false);
-    }
-  }, [characters]);
-
-  const visibleCharacters = showAll ? characters : characters.slice(0, PAGE_SIZE);
-  const hiddenCount = characters.length - visibleCharacters.length;
+  const { visibleCharacters, hiddenCount, canShowMore, showMore } = useExampleCharGrid(characters);
 
   return (
     <div className="example-char-section flex flex-col">
@@ -65,9 +49,9 @@ export function ExampleCharGrid({ characters }: ExampleCharGridProps) {
         ))}
       </div>
 
-      {hasMore && !showAll && (
+      {canShowMore && (
         <div className="example-char-section__more flex justify-center p-sm">
-          <Button variant="secondary" size="sm" onClick={() => setShowAll(true)}>
+          <Button variant="secondary" size="sm" onClick={showMore}>
             Show more ({hiddenCount} more)
           </Button>
         </div>

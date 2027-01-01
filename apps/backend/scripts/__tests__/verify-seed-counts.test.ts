@@ -26,7 +26,7 @@ function passingSnapshot(): SeedCountsSnapshot {
       phonemeTotal: 59,
       phonemeInitials: 21,
       phonemeFinals: 38,
-      handwritingSubset: 100,
+      handwritingSubset: 102,
       casualSpokenRank: 200,
       hskCoverageWords: 1244,
       hskCoverageUnlinked: 0,
@@ -56,7 +56,8 @@ describe("evaluateSeedCounts", () => {
     expect(result.lines.every((line) => line.includes("✅"))).toBe(true);
     expect(EXPECTED_TABLE_COUNTS.PinyinPhoneme).toBe(59);
     expect(EXPECTED_TABLE_COUNTS.ToneGateDrill).toBe(20);
-    expect(Object.keys(EXPECTED_TABLE_COUNTS)).toHaveLength(27);
+    expect(Object.keys(EXPECTED_TABLE_COUNTS)).toHaveLength(28);
+    expect(EXPECTED_TABLE_COUNTS.QuickTestQuestion).toBe(10);
     expect(EXPECTED_DATASET_COUNTS.hskCoverageFloor).toBe(500);
     expect(EXPECTED_DATASET_COUNTS.grammarHsk1To2).toBe(148);
     expect(EXPECTED_MANIFEST_ENTRIES["grammar-patterns.json"]).toBe(153);
@@ -70,13 +71,13 @@ describe("evaluateSeedCounts", () => {
     expect(result.failures.join("\n")).toContain("ToneGateDrill 19 (expected 20, diff -1)");
   });
 
-  it("fails when handwritingSubset is reduced to 99", () => {
+  it("fails when handwritingSubset is reduced to 101", () => {
     const snapshot = passingSnapshot();
-    snapshot.dataset.handwritingSubset = 99;
+    snapshot.dataset.handwritingSubset = 101;
     const result = evaluateSeedCounts(snapshot, passingManifest());
     expect(result.ok).toBe(false);
     expect(result.failures.join("\n")).toContain(
-      "Character isHskHandwritingSubset 99 (expected 100, diff -1)",
+      "Character isHskHandwritingSubset 101 (expected 102, diff -1)",
     );
   });
 
@@ -173,7 +174,7 @@ describe("evaluateSeedCounts", () => {
     const result = evaluateSeedCounts(snapshot, manifest);
     expect(result.ok).toBe(false);
     expect(result.failures.join("\n")).toContain(
-      "Character isHskHandwritingSubset 99 (expected 100, diff -1)",
+      "Character isHskHandwritingSubset 99 (expected 102, diff -3)",
     );
   });
 });

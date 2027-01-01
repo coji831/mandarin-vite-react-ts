@@ -77,9 +77,13 @@ export class ExamSummaryService {
 
       const prompt = resolvePrompt("exam_prep_summary", {
         level: score.level,
-        part: score.part,
         correct: score.correct,
         total: score.total,
+        parts: score.parts.map((part) => ({
+          part: part.part,
+          correct: part.correct,
+          total: part.total,
+        })),
         scaledScore: score.scaledScore,
         passThreshold: PREDICTION_PASS_THRESHOLD,
       });
@@ -99,9 +103,14 @@ export class ExamSummaryService {
       }
 
       const allowedNumbers = new Set(
-        [score.level, score.correct, score.total, score.scaledScore, PREDICTION_PASS_THRESHOLD].map(
-          String,
-        ),
+        [
+          score.level,
+          score.correct,
+          score.total,
+          score.scaledScore,
+          PREDICTION_PASS_THRESHOLD,
+          ...score.parts.flatMap((part) => [part.correct, part.total]),
+        ].map(String),
       );
       const text = checkSummaryText(result.data.summary, allowedNumbers);
       if (text === null) {

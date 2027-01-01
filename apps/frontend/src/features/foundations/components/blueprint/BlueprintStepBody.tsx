@@ -8,17 +8,18 @@
  * both are built from real API data (radical list; the pinyin→Hanzi map, in
  * syllable order, for the first 20 characters).
  */
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Box, Skeleton } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
 import { openHub } from "shared/hub-entry";
 import { applyToneMark, resolveHanzi } from "@mandarin/shared-utils";
-import { useAudioItemPlayback, usePinyinCharacterMap, useHanzi } from "shared/hooks";
+import { usePinyinCharacterMap, useHanzi } from "shared/hooks";
 import { PinyinCell } from "../pinyin/PinyinCell";
 import { ToneContourCard } from "../tones/ToneContourCard";
 import { TonePairDrills } from "../tones/TonePairDrills";
 import { StrokeReferenceContent } from "../strokes/StrokeReferenceContent";
 import { useBlueprintContent } from "../../hooks/useBlueprintContent";
+import { usePlaySyllable } from "../../hooks/usePlaySyllable";
 import type { BlueprintStepId } from "./blueprintSteps";
 import "./BlueprintStepBody.css";
 
@@ -54,8 +55,7 @@ export function BlueprintStepBody({ stepId }: BlueprintStepBodyProps) {
   const { pool, radicals, isLoading, hasError, retry } = useBlueprintContent();
   const { charMap } = usePinyinCharacterMap();
   const { text, radical: shownRadical, lang } = useHanzi();
-  const { play } = useAudioItemPlayback();
-  const [playing, setPlaying] = useState<string | null>(null);
+  const { playing, playSyllable } = usePlaySyllable(charMap);
 
   const characters = useMemo(
     () => (pool ? firstCharacters(pool.combinations, charMap) : []),
@@ -81,14 +81,6 @@ export function BlueprintStepBody({ stepId }: BlueprintStepBodyProps) {
       </div>
     );
   }
-
-  /** Play the Hanzi a syllable resolves to — pinyin is never sent to TTS. */
-  const playSyllable = (syllable: string) => {
-    const audioText = resolveHanzi(syllable, charMap);
-    if (!audioText) return;
-    setPlaying(syllable);
-    play(audioText);
-  };
 
   switch (stepId) {
     case "initials":

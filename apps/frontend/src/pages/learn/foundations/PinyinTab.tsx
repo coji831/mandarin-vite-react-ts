@@ -8,11 +8,9 @@
  * Loads pinyin.json data on mount and caches it in a module-level variable.
  */
 
-import { useEffect, useRef, useState } from "react";
-
 import type { PinyinTonesPool } from "features/foundations";
 import {
-  foundationsService,
+  usePinyinTonesPool,
   SlidingPinyinGrid,
   TONE_LABELS,
   TONE_SYMBOLS,
@@ -32,42 +30,13 @@ function countValidCombinations(combinations: PinyinTonesPool["combinations"]): 
 }
 
 export function PinyinTab() {
-  const [data, setData] = useState<PinyinTonesPool | null>(null);
-  const [hasError, setHasError] = useState(false);
-  const fetchAttempted = useRef(false);
+  const { data, hasError, retry } = usePinyinTonesPool();
   // Shared pinyin → Hanzi map (cross-feature, one deduped fetch). Non-fatal: a
   // failed map load leaves charMap null and the grid simply skips pinyin TTS.
   const { charMap } = usePinyinCharacterMap();
 
-  // Fetch pinyin reference data on mount (once)
-  useEffect(() => {
-    if (fetchAttempted.current) return;
-    fetchAttempted.current = true;
-
-    const loadData = async () => {
-      try {
-        const pool = await foundationsService.getPinyinTonesPool();
-        setData(pool);
-      } catch {
-        // Failed to load pinyin data — error state shown
-        fetchAttempted.current = false; // Allow retry
-        setHasError(true);
-      }
-    };
-    loadData();
-  }, []);
-
   if (hasError) {
-    return (
-      <ErrorScreen
-        error="Failed to load pinyin data"
-        onRetry={() => {
-          fetchAttempted.current = false;
-          setHasError(false);
-          setData(null);
-        }}
-      />
-    );
+    return <ErrorScreen error="Failed to load pinyin data" onRetry={retry} />;
   }
 
   if (!data) {

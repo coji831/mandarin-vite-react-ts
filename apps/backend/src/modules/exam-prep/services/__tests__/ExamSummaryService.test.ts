@@ -25,12 +25,15 @@ const RESET_AT = "2026-12-23T00:00:00.000Z";
 const score: MockScore = {
   mockId: "m1",
   level: 2,
-  part: "listening",
   seed: 7,
-  total: 20,
-  correct: 14,
+  total: 40,
+  correct: 27,
   unanswered: 0,
-  scaledScore: 70,
+  scaledScore: 68,
+  parts: [
+    { part: "listening", correct: 15, total: 20 },
+    { part: "reading", correct: 12, total: 20 },
+  ],
   results: [],
 };
 
@@ -59,7 +62,7 @@ function gatewayResult(
 ): AIGenerateResult<{ summary: string }> {
   return {
     ok: true,
-    data: { summary: "You scored 14 of 20 on HSK 2 listening; revise the missed words." },
+    data: { summary: "You scored 27 of 40 on HSK 2; revise the missed words." },
     fallbackText: null,
     fallback: false,
     provider: "test",
@@ -116,7 +119,7 @@ describe("ExamSummaryService (Story 46-8)", () => {
     const { service, generate, consume } = build();
     const result = await service.summarizeForUser(score, "user-1");
     expect(result.source).toBe("llm");
-    expect(result.text).toContain("14 of 20");
+    expect(result.text).toContain("27 of 40");
     expect(generate).toHaveBeenCalledOnce();
     expect(generate.mock.calls[0]?.[0]).toMatchObject({
       task: "exam_prep_summary",
@@ -152,7 +155,7 @@ describe("ExamSummaryService (Story 46-8)", () => {
 
   it.each([
     ["Chinese characters", "你好 you did well"],
-    ["a number outside the score", "You scored 15 of 20, well done."],
+    ["a number outside the score", "You scored 16 of 40, well done."],
     ["an identifier token", "See item w_00012 for review."],
     ["an empty text", "   "],
   ])("falls back to the deterministic summary and charges nothing for %s", async (_l, summary) => {

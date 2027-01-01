@@ -112,6 +112,95 @@ export interface FocusEnvelope {
   data: FocusData;
 }
 
+/** The HSK goal levels a learner can set (epic 55 / story 55-2). HSK 3 to 6 are not goals in this epic. */
+export type HskGoalLevel = 1 | 2;
+
+/** A signed-in learner's HSK goal. `level` is null when no goal is set. */
+export interface HskGoalData {
+  level: HskGoalLevel | null;
+}
+
+/** Request body of `PUT /v1/hsk/goal`. */
+export interface HskGoalUpdate {
+  level: HskGoalLevel;
+}
+
+/** Wire envelope for `GET` and `PUT /v1/hsk/goal` (`{ success, data }`). */
+export interface HskGoalEnvelope {
+  success: true;
+  data: HskGoalData;
+}
+
+/** One answer option of a quick test question. The answer key is never sent to a client. */
+export interface QuickTestOption {
+  id: string;
+  meaning: string;
+}
+
+/** One quick test question as a client sees it (epic 55 / story 55-6). */
+export interface QuickTestQuestion {
+  id: string;
+  position: number;
+  /** The HSK 1 word as Chinese characters and tone-marked pinyin. */
+  chinese: string;
+  pinyin: string;
+  options: QuickTestOption[];
+}
+
+/** Data of `GET /v1/quick-test/questions`: the ten questions in order. */
+export interface QuickTestQuestionsData {
+  questions: QuickTestQuestion[];
+}
+
+/** One answer in a quick test submit: the chosen option for one question. */
+export interface QuickTestAnswer {
+  questionId: string;
+  optionId: string;
+}
+
+/** Request body of `POST /v1/quick-test/submit`: exactly one answer per question. */
+export interface QuickTestSubmitBody {
+  answers: QuickTestAnswer[];
+}
+
+/** Data of `POST /v1/quick-test/submit`. `markedWordIds` are the words answered correctly and now marked known. */
+export interface QuickTestSubmitData {
+  submitId: string;
+  total: number;
+  markedWordIds: string[];
+}
+
+/** Data of `POST /v1/quick-test/undo`. `unmarkedWordIds` are the words whose marks the undo reversed. */
+export interface QuickTestUndoData {
+  submitId: string;
+  unmarkedWordIds: string[];
+}
+
+export interface QuickTestLastData {
+  /** Words the learner's last submit marked and has not undone; 0 when there is nothing to undo. */
+  markedCount: number;
+}
+
+export interface QuickTestLastEnvelope {
+  success: true;
+  data: QuickTestLastData;
+}
+
+export interface QuickTestQuestionsEnvelope {
+  success: true;
+  data: QuickTestQuestionsData;
+}
+
+export interface QuickTestSubmitEnvelope {
+  success: true;
+  data: QuickTestSubmitData;
+}
+
+export interface QuickTestUndoEnvelope {
+  success: true;
+  data: QuickTestUndoData;
+}
+
 /** The two skippable first-visit steps (epic 52 / story 52-2). */
 export type FirstRunStep = "start" | "toneCheck";
 

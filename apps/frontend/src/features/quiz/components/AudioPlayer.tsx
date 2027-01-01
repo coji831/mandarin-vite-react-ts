@@ -6,14 +6,12 @@
  * Routes through useAudioItemPlayback → the shared AudioManager with the
  * default word contract (guest + user POST /v1/tts; network/5xx → browser-TTS
  * candidate; auth/rate-limit → empty candidates silent skip; blocked autoplay
- * → "Tap to play" affordance).
+ * → "Tap to play" affordance). Play state lives in `useAudioPlayer`.
  */
 
-import { useState, useCallback } from "react";
-import { resolveHanzi } from "@mandarin/shared-utils";
-import { useAudioItemPlayback, usePinyinCharacterMap } from "shared/hooks";
 import { Button, Icon } from "shared/components";
 import type { ButtonVariant } from "shared/components";
+import { useAudioPlayer } from "../hooks/useAudioPlayer";
 
 type AudioPlayerProps = {
   /** Pinyin audio key (e.g., "bā") */
@@ -37,22 +35,8 @@ export function AudioPlayer({
   label = "Play Audio",
   variant = "primary",
 }: AudioPlayerProps) {
-  const [hasPlayed, setHasPlayed] = useState(false);
-  const { play, isPlaying, isLoading, error, status } = useAudioItemPlayback();
-  const { charMap } = usePinyinCharacterMap();
-
-  const handlePlay = useCallback(() => {
-    // Phase 1b universalization: use the Hanzi character directly when provided
-    // (never depends on the charMap being loaded); otherwise resolve the pinyin
-    // audio key → Hanzi before TTS. Silently skip when no glyph is available.
-    const chineseText = character || resolveHanzi(audioKey, charMap);
-    if (!chineseText) return;
-    play(chineseText);
-    setHasPlayed(true);
-  }, [audioKey, character, charMap, play]);
-
-  const isBlocked = status === "blocked";
-  const buttonDisabled = isPlaying || isLoading;
+  const { hasPlayed, isBlocked, buttonDisabled, isPlaying, isLoading, error, handlePlay } =
+    useAudioPlayer({ audioKey, character });
 
   return (
     <div className="flex-center">

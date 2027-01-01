@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const mocks = vi.hoisted(() => ({
   fetchRunQueue: vi.fn(),
@@ -92,5 +92,50 @@ describe("SessionRunView", () => {
     // No text is left in this run, so the read part is not shown and the count is of the two parts that are (Story 54-6).
     expect(screen.getByText("Step 1 of 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+
+  describe("Close on the new-word frame (Story 55-16)", () => {
+    const newWord = { ...word, isNew: true };
+    const renderAt = () =>
+      render(
+        <MemoryRouter initialEntries={["/session"]}>
+          <Routes>
+            <Route path="/session" element={<SessionRunView />} />
+            <Route path="/hsk" element={<p>HSK resume page</p>} />
+            <Route path="/" element={<p>Today page</p>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+
+    beforeEach(() => {
+      mocks.fetchRunQueue.mockResolvedValue({ items: [newWord], newWordsLeft: 1 });
+    });
+
+    it("goes to the HSK resume state when a run is saved", async () => {
+      mocks.fetchSavedRun.mockResolvedValue({
+        itemIndex: 0,
+        step: "newWord",
+        updatedAt: new Date().toISOString(),
+        state: {
+          items: [newWord],
+          reviewed: 0,
+          movedUp: 0,
+          storiesRead: 0,
+          writeIndex: 0,
+          newWordsLeft: 1,
+        },
+      });
+      renderAt();
+      await screen.findByText("What does it mean, and how is it said?");
+      await userEvent.click(screen.getByRole("button", { name: "Close" }));
+      expect(await screen.findByText("HSK resume page")).toBeInTheDocument();
+    });
+
+    it("goes to Today when no run is saved", async () => {
+      renderAt();
+      await screen.findByText("What does it mean, and how is it said?");
+      await userEvent.click(screen.getByRole("button", { name: "Close" }));
+      expect(await screen.findByText("Today page")).toBeInTheDocument();
+    });
   });
 });

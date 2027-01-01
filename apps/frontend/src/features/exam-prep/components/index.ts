@@ -1,5 +1,5 @@
-export { ExamPartPicker } from "./ExamPartPicker";
-export type { ExamPartPickerProps } from "./ExamPartPicker";
+export { ExamIntroView } from "./ExamIntroView";
+export type { ExamIntroViewProps } from "./ExamIntroView";
 export { ExamMockView } from "./ExamMockView";
 export type { ExamMockViewProps } from "./ExamMockView";
 export { ExamResultsView } from "./ExamResultsView";

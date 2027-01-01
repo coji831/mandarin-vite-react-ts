@@ -59,7 +59,7 @@ export class GrammarService {
    *
    * @param query - Raw (uncoerced) list query; `page`/`pageSize` defaulted here
    * @returns `{ items, total, page, pageSize }`
-   * @throws GrammarValidationError on invalid phase/hskLevel/page/pageSize
+   * @throws GrammarValidationError on invalid phase, hskLevel (integer 1 to 6), page or pageSize
    */
   async listPatterns(query: GrammarListQuery): Promise<GrammarListResponse> {
     const params = this.validateListQuery(query);

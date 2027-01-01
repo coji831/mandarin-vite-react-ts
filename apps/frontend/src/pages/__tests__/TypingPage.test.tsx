@@ -19,6 +19,10 @@ import {
   type PassageSummary,
 } from "features/readers";
 
+vi.mock("features/hsk/services/hskGoalService", () => ({
+  fetchHskGoal: vi.fn(async () => null),
+  putHskGoal: vi.fn(),
+}));
 vi.mock("features/readers/services/passageService", () => ({
   fetchPassages: vi.fn(),
   fetchPassageDetail: vi.fn(),

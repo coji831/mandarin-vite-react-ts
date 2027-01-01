@@ -5,13 +5,12 @@
  * `onClose` is required: the panel traps focus and the scrim is not a close
  * affordance you can leave undefined.
  */
-import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Modal } from "@coji831/spine-react";
 import { Button } from "shared/components";
+import { useModalSizeDemo, type ModalSize } from "shared/hooks";
 
-type Size = "sm" | "md" | "lg";
-const SIZES: Size[] = ["sm", "md", "lg"];
+const SIZES: ModalSize[] = ["sm", "md", "lg"];
 
 const meta: Meta<typeof Modal> = {
   title: "Shared/Modal",
@@ -24,7 +23,7 @@ export default meta;
 type Story = StoryObj<typeof Modal>;
 
 function SizeCatalog() {
-  const [open, setOpen] = useState<Size | null>(null);
+  const { open, setOpen } = useModalSizeDemo();
   return (
     <div style={{ display: "flex", gap: 8 }}>
       {SIZES.map((size) => (

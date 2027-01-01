@@ -76,12 +76,12 @@ function parseUpdateBody(body: unknown): SessionRunUpdate {
   return { itemIndex, step, state: parsed };
 }
 
-function requireUserId(req: Request): string {
+function requireUserId(req: Request, message: string): string {
   const userId = req.userId as string | undefined;
   if (!userId) {
     throw new UnauthorizedException({
       code: "AUTH_REQUIRED",
-      message: "Please sign in to access this feature",
+      message,
     });
   }
   return userId;
@@ -95,7 +95,7 @@ export class SessionRunNestController {
   @Get("run")
   @UseGuards(RequireAuthGuard)
   async get(@Req() req: Request): Promise<SessionRunEnvelope> {
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to load session run");
     try {
       return { success: true, data: await this.service.get(userId) };
     } catch (err) {
@@ -113,7 +113,7 @@ export class SessionRunNestController {
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async put(@Body() body: unknown, @Req() req: Request): Promise<SessionRunEnvelope> {
     const update = parseUpdateBody(body);
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to save session run");
     try {
       return { success: true, data: await this.service.save(userId, update) };
     } catch (err) {
@@ -130,7 +130,7 @@ export class SessionRunNestController {
   @HttpCode(200)
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async clear(@Req() req: Request): Promise<SessionRunEnvelope> {
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to clear session run");
     try {
       return { success: true, data: await this.service.clear(userId) };
     } catch (err) {

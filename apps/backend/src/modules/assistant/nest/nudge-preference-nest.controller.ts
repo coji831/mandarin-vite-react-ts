@@ -72,12 +72,12 @@ function parseUpdateBody(body: unknown): NudgePreferenceUpdate {
   return { optedIn, timeZone };
 }
 
-function requireUserId(req: Request): string {
+function requireUserId(req: Request, message: string): string {
   const userId = req.userId as string | undefined;
   if (!userId) {
     throw new UnauthorizedException({
       code: "AUTH_REQUIRED",
-      message: "Please sign in to access this feature",
+      message,
     });
   }
   return userId;
@@ -91,7 +91,7 @@ export class NudgePreferenceNestController {
   @Get("nudge-preference")
   @UseGuards(RequireAuthGuard)
   async get(@Req() req: Request): Promise<NudgePreferenceEnvelope> {
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to load nudge preference");
     try {
       return { success: true, data: await this.service.get(userId) };
     } catch (err) {
@@ -109,7 +109,7 @@ export class NudgePreferenceNestController {
   @UseGuards(RequireAuthGuard, DenyAdminStudyWriteGuard)
   async put(@Body() body: unknown, @Req() req: Request): Promise<NudgePreferenceEnvelope> {
     const update = parseUpdateBody(body);
-    const userId = requireUserId(req);
+    const userId = requireUserId(req, "Failed to save nudge preference");
     try {
       return { success: true, data: await this.service.set(userId, update) };
     } catch (err) {

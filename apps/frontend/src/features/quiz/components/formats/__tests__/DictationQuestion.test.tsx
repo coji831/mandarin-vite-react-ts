@@ -10,6 +10,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { DictationQuestion } from "../DictationQuestion";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
@@ -73,7 +74,11 @@ describe("DictationQuestion", () => {
   });
 
   it("never shows the answer glyph — the prompt is the audio alone", () => {
-    render(<DictationQuestion />);
+    render(
+      <MemoryRouter>
+        <DictationQuestion />
+      </MemoryRouter>,
+    );
 
     // `promptGlyph: "hide"` is the contract: the glyph is the answer, so it must
     // not be on screen before the learner types it.
@@ -83,7 +88,11 @@ describe("DictationQuestion", () => {
 
   it("keeps the replay control focusable while playing (aria-disabled, never disabled)", () => {
     audioState.isPlaying = true;
-    render(<DictationQuestion />);
+    render(
+      <MemoryRouter>
+        <DictationQuestion />
+      </MemoryRouter>,
+    );
 
     const replay = screen.getByRole("button", { name: /playing/i });
     expect(replay).toHaveAttribute("aria-disabled", "true");
@@ -96,7 +105,11 @@ describe("DictationQuestion", () => {
 
   it("plays the glyph on demand and counts the replays", async () => {
     const user = userEvent.setup();
-    render(<DictationQuestion />);
+    render(
+      <MemoryRouter>
+        <DictationQuestion />
+      </MemoryRouter>,
+    );
 
     await user.click(screen.getByRole("button", { name: "Play" }));
 
@@ -108,7 +121,11 @@ describe("DictationQuestion", () => {
     const submitSpy = vi
       .spyOn(useQuizSessionStore.getState(), "submitAnswer")
       .mockResolvedValue(undefined);
-    render(<DictationQuestion />);
+    render(
+      <MemoryRouter>
+        <DictationQuestion />
+      </MemoryRouter>,
+    );
 
     const field = screen.getByLabelText("Your transcription");
     fireEvent.change(field, { target: { value: "ni hao" } });

@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { fetchExamAttempts, fetchQuizAttempts } from "../services/studyHistoryService";
-import type { ExamAttemptRow, QuizAttemptRow } from "../types/studyHistory";
+import type { ExamSitting, QuizAttemptRow } from "../types/studyHistory";
 
 export const HISTORY_LIMIT = 20;
 
@@ -14,7 +14,7 @@ export type StudyHistoryStatus = "loading" | "ready" | "failed";
 
 export interface UseStudyHistoryResult {
   status: StudyHistoryStatus;
-  exams: ExamAttemptRow[];
+  exams: ExamSitting[];
   quizzes: QuizAttemptRow[];
   reload: () => void;
 }
@@ -22,7 +22,7 @@ export interface UseStudyHistoryResult {
 export function useStudyHistory(enabled: boolean): UseStudyHistoryResult {
   const [state, setState] = useState<{
     status: StudyHistoryStatus;
-    exams: ExamAttemptRow[];
+    exams: ExamSitting[];
     quizzes: QuizAttemptRow[];
   }>({ status: "loading", exams: [], quizzes: [] });
   const [attempt, setAttempt] = useState(0);

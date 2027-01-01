@@ -39,7 +39,7 @@ branch is removed and the pre-auto-start frame shows the existing
   `features/review/constants/writingSubset.ts` (exported via
   `features/review/constants/index.ts` and the feature barrel) — single source,
   exact string:
-  `"Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)"`
+  `"Official HSK 1–2 Writing Subset: 102 chars (80% of study focuses on recognition)"`
   (en dash U+2013 in `1–2`, colon after "Subset", parentheses around the
   80 % clause; never reword).
 - **Render 1:** `/session` overview entry — a static text line inside

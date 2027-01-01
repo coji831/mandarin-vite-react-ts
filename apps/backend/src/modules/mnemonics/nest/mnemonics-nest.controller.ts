@@ -130,7 +130,7 @@ export class MnemonicsNestController {
     if (!userId) {
       throw new UnauthorizedException({
         code: "AUTH_ERROR",
-        message: "Authentication required",
+        message: "Failed to generate mnemonic story",
       });
     }
 
@@ -190,7 +190,7 @@ export class MnemonicsNestController {
     if (!userId) {
       throw new UnauthorizedException({
         code: "AUTH_ERROR",
-        message: "Authentication required",
+        message: "Failed to update mnemonic story",
       });
     }
 
@@ -262,7 +262,7 @@ export class MnemonicsNestController {
     if (!userId) {
       throw new UnauthorizedException({
         code: "AUTH_ERROR",
-        message: "Authentication required",
+        message: "Failed to reset mnemonic story",
       });
     }
 

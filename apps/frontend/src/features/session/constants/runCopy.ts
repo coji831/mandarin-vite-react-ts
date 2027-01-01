@@ -63,7 +63,7 @@ export const RUN_COPY = {
   notQuite: "Not quite",
   gotIt: "Got it",
   strokesWritten: (written: number, needed: number) =>
-    `${written} strokes written, ${needed} needed.`,
+    `${written} ${written === 1 ? "stroke" : "strokes"} written, ${needed} needed.`,
   savedWrite: "Saved; it comes back tomorrow.",
   keptWrite: "Kept on this device; it will send again.",
 } as const;

@@ -5,17 +5,17 @@
  *
  * Shows radical glyph, meaning, pinyin. Expandable to show character branches
  * with smooth expand/collapse animation using CSS transitions.
- * Footer contains Collapse and "Generate stories" buttons.
+ * Footer contains Collapse and "Generate stories" buttons. Expand state lives in
+ * `useTreeRootNode`.
  */
 
-import { useState, useCallback } from "react";
 import { Box, Chip } from "@coji831/spine-react";
 import { Button, Icon } from "shared/components";
-import { openHub } from "shared/store";
+import { useHanzi } from "shared/hooks";
 import type { RadicalData } from "../types";
 import { BranchNode } from "./BranchNode";
+import { useTreeRootNode } from "../hooks/useTreeRootNode";
 import "./TreeRootNode.css";
-import { useHanzi } from "shared/hooks";
 
 interface TreeRootNodeProps {
   radical: RadicalData;
@@ -23,20 +23,8 @@ interface TreeRootNodeProps {
 }
 
 export function TreeRootNode({ radical, characters }: TreeRootNodeProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const { isExpanded, toggleExpand, handleCollapse, handleRadicalClick } = useTreeRootNode(radical);
   const { radical: shownRadical, lang } = useHanzi();
-
-  const toggleExpand = useCallback(() => {
-    setIsExpanded((prev) => !prev);
-  }, []);
-
-  const handleCollapse = useCallback(() => {
-    setIsExpanded(false);
-  }, []);
-
-  const handleRadicalClick = useCallback(() => {
-    openHub({ entityType: "character", entityId: radical.glyph, label: radical.name_pinyin });
-  }, [radical]);
 
   return (
     <Box

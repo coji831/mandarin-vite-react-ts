@@ -30,7 +30,11 @@ import { Route } from "react-router-dom";
 import {
   assistant_page,
   hsk_bridge,
+  hsk_grammar,
   hsk_page,
+  quick_test_intro,
+  quick_test_question,
+  quick_test_result,
   library_foundations,
   library_foundations_reference,
   library_grammar,
@@ -44,7 +48,9 @@ import {
   start_page,
   start_tone,
   test_mock,
+  test_mock_question,
   test_results,
+  test_results_sitting,
   write_page,
 } from "shared/constants";
 import { LearnLayout } from "../shared/layouts/LearnLayout";
@@ -67,9 +73,14 @@ import { BridgeTransitionPage } from "../pages/learn/bridge/transition/BridgeTra
 import { AssistantPage } from "../pages/learn/assistant/AssistantPage";
 import { ReadListPage } from "../pages/learn/readers/ReadListPage";
 import { TypingPage } from "../pages/learn/readers/TypingPage";
-import { ExamPrepPage } from "../pages/learn/exam-prep/ExamPrepPage";
-import { ExamMockPage } from "../pages/learn/exam-prep/ExamMockPage";
+import { HskPage } from "../pages/learn/hsk/HskPage";
+import { HskGrammarPage } from "../pages/learn/hsk-grammar/HskGrammarPage";
+import { ExamMockIntroPage } from "../pages/learn/exam-prep/ExamMockIntroPage";
+import { ExamMockQuestionPage } from "../pages/learn/exam-prep/ExamMockQuestionPage";
 import { ExamResultsPage } from "../pages/learn/exam-prep/ExamResultsPage";
+import { QuickTestIntroPage } from "../pages/learn/quick-test/QuickTestIntroPage";
+import { QuickTestQuestionPage } from "../pages/learn/quick-test/QuickTestQuestionPage";
+import { QuickTestResultPage } from "../pages/learn/quick-test/QuickTestResultPage";
 
 export const learnRoutes = (
   <Route element={<LearnLayout />}>
@@ -112,9 +123,19 @@ export const learnRoutes = (
     <Route path={hsk_bridge} element={<BridgeTransitionPage />} />
     {/* Assistant conversation panel (Epic 43 Story 43-08) — unguarded; guests are quota-capped server-side. */}
     <Route path={assistant_page} element={<AssistantPage />} />
-    {/* HSK exam prep (Epic 46 Story 46-7): picker, timed mock, results; unguarded, guests score session-locally. */}
-    <Route path={hsk_page} element={<ExamPrepPage />} />
-    <Route path={test_mock} element={<ExamMockPage />} />
+    {/* HSK page (Epic 55 Story 55-8): level, counts and resume; unguarded, a guest reads the goal from the device. */}
+    <Route path={hsk_page} element={<HskPage />} />
+    {/* Grammar patterns by HSK level (Epic 55 / Story 55-10): levels 1 and 2; each row opens the grammar hub. */}
+    <Route path={hsk_grammar} element={<HskGrammarPage />} />
+    {/* Timed mock (Epic 55 / Story 55-12): the intro, then the 40-question flow; both unguarded, nothing is locked. */}
+    <Route path={test_mock} element={<ExamMockIntroPage />} />
+    <Route path={test_mock_question} element={<ExamMockQuestionPage />} />
     <Route path={test_results} element={<ExamResultsPage />} />
+    {/* A past mock as a whole (Epic 55 / Story 55-13): the same results view, read from the stored sitting. */}
+    <Route path={test_results_sitting} element={<ExamResultsPage />} />
+    {/* Quick test (Epic 55 / Story 55-14): intro and questions are open to guests; the result needs sign-in. */}
+    <Route path={quick_test_intro} element={<QuickTestIntroPage />} />
+    <Route path={quick_test_question} element={<QuickTestQuestionPage />} />
+    <Route path={quick_test_result} element={<QuickTestResultPage />} />
   </Route>
 );

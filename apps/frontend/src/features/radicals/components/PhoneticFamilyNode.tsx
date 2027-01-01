@@ -9,64 +9,26 @@
  * - Expanded: Shows header + member list with ClassificationBadge
  * - Empty members: Shows "(no members)" fallback if family has no members
  *
- * Clicking a character opens CharacterHub via openHub.
+ * Clicking a character opens CharacterHub via openHub. Expand state and enrichment
+ * live in `usePhoneticFamilyNode`.
  */
 
-import { useState, useCallback, useEffect, useRef } from "react";
 import { Box } from "@coji831/spine-react";
 import { Button, ClassificationBadge } from "shared/components";
-import { openHub } from "shared/store";
-import {
-  enrichFamilyMembers,
-  type PhoneticFamily,
-  type PhoneticFamilyMember,
-} from "../services/phoneticTreeService";
-import "./PhoneticFamilyNode.css";
 import { useHanzi } from "shared/hooks";
+import type { PhoneticFamily } from "../services/phoneticTreeService";
+import { usePhoneticFamilyNode } from "../hooks/usePhoneticFamilyNode";
+import "./PhoneticFamilyNode.css";
 
 interface PhoneticFamilyNodeProps {
   family: PhoneticFamily;
 }
 
 export function PhoneticFamilyNode({ family }: PhoneticFamilyNodeProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const [enrichedFamily, setEnrichedFamily] = useState<PhoneticFamily | null>(null);
-  const enrichmentRef = useRef(false);
+  const { isExpanded, displayFamily, toggleExpanded, handleKeyDown, handleMemberClick } =
+    usePhoneticFamilyNode(family);
   const { text, radical, lang } = useHanzi();
   const shownPattern = radical(family.phoneticPattern);
-
-  const toggleExpanded = useCallback(() => {
-    setIsExpanded((prev) => !prev);
-  }, []);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        toggleExpanded();
-      }
-    },
-    [toggleExpanded],
-  );
-
-  const handleMemberClick = useCallback((member: PhoneticFamilyMember) => {
-    openHub({ entityType: "character", entityId: member.glyph, label: member.pinyin });
-  }, []);
-
-  // Enrich members with classification data when expanded for the first time
-  useEffect(() => {
-    if (isExpanded && !enrichmentRef.current) {
-      enrichmentRef.current = true;
-      enrichFamilyMembers(family)
-        .then(setEnrichedFamily)
-        .catch(() => {
-          // Silently fail — classification badges simply won't show
-          setEnrichedFamily(family);
-        });
-    }
-  }, [isExpanded, family]);
-
-  const displayFamily = enrichedFamily ?? family;
 
   const arrowClass = [
     "phonetic-family-node__arrow",

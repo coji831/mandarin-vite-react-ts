@@ -179,9 +179,9 @@ describe("OpenAPI study queue route (Epic 35 / Story 35-5)", () => {
 
   it("keeps the header route/module counts truthful", () => {
     const description = spec.info?.description ?? "";
-    expect(Object.keys(spec.paths ?? {})).toHaveLength(90);
-    expect(description).toContain("90 route paths");
-    expect(description).toContain("28 backend modules");
+    expect(Object.keys(spec.paths ?? {})).toHaveLength(97);
+    expect(description).toContain("97 route paths");
+    expect(description).toContain("30 backend modules");
     expect(description).toContain("study");
   });
 });

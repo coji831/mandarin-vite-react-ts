@@ -57,6 +57,7 @@ function renderToday(path = "/") {
         <Route path="/write" element={<h1>Write</h1>} />
         <Route path="/test/mock" element={<h1>Mock exam</h1>} />
         <Route path="/hsk" element={<h1>HSK words</h1>} />
+        <Route path="/hsk/grammar" element={<h1>Grammar by level</h1>} />
         <Route path="/read" element={<h1>Read</h1>} />
         <Route path="/start" element={<h1>Learning goal</h1>} />
         <Route path="/start/tone" element={<h1>Listening practice page</h1>} />
@@ -128,7 +129,7 @@ describe("TodayView", () => {
     expect(screen.queryByRole("button", { name: "Practise speaking" })).toBeNull();
   });
 
-  it("links the HSK shortcuts to the existing pages", async () => {
+  it("links the HSK shortcuts to the epic 55 pages", async () => {
     const user = userEvent.setup();
     server.use(
       http.get(DAILY_STEPS_URL, () => HttpResponse.json(STEP_LIST)),
@@ -140,6 +141,20 @@ describe("TodayView", () => {
 
     await user.click(screen.getByRole("button", { name: "Mock exam" }));
     expect(await screen.findByRole("heading", { name: "Mock exam" })).toBeInTheDocument();
+  });
+
+  it("sends the Grammar shortcut to the HSK grammar page", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(DAILY_STEPS_URL, () => HttpResponse.json(STEP_LIST)),
+      http.get(FOCUS_URL, () => HttpResponse.json({ success: true, data: { focus: "hsk" } })),
+    );
+
+    renderToday();
+    await screen.findByRole("heading", { name: "HSK shortcuts" });
+
+    await user.click(screen.getByRole("button", { name: "Grammar" }));
+    expect(await screen.findByRole("heading", { name: "Grammar by level" })).toBeInTheDocument();
   });
 
   it("starts the run at /session from the full-width Start", async () => {

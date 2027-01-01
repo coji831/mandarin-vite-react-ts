@@ -19,8 +19,10 @@
  *  - the heading is the focus target after a swap; no live region here.
  */
 import { type KeyboardEvent, type Ref, useId } from "react";
+import { useNavigate } from "react-router-dom";
 import { Badge, Box, Empty, RadioGroup } from "@coji831/spine-react";
 import { Button, ErrorScreen, Icon } from "shared/components";
+import { test_quiz } from "shared/constants";
 import { useHanzi } from "shared/hooks";
 import { isComposingKey, optionIndexFromKey } from "./keyGuard";
 import type { SelectOption } from "./ClozeQuestionView";
@@ -69,7 +71,6 @@ export type ToneJudgmentViewProps = {
   empty?: boolean;
   error?: string | null;
   onRetry?: () => void;
-  onExit?: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
   className?: string;
 };
@@ -98,10 +99,10 @@ export function ToneJudgmentView({
   empty = false,
   error = null,
   onRetry,
-  onExit,
   headingRef,
   className,
 }: ToneJudgmentViewProps) {
+  const navigate = useNavigate();
   const groupName = useId();
   const { text } = useHanzi();
   const isLocked = locked || submitting;
@@ -136,7 +137,7 @@ export function ToneJudgmentView({
           title="No tone-judgment questions yet"
           description="This phase has no rule-anchored items available right now."
           action={
-            <Button variant="secondary" onClick={onExit ?? NOOP}>
+            <Button variant="secondary" onClick={() => navigate(test_quiz)}>
               Back to quizzes
             </Button>
           }

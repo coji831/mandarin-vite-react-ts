@@ -13,3 +13,5 @@ export { GrammarList } from "./GrammarList";
 export type { GrammarListProps } from "./GrammarList";
 export { GrammarHub } from "./GrammarHub";
 export type { GrammarHubProps } from "./GrammarHub";
+export { HskGrammarView, HSK_GRAMMAR_LEVELS } from "./HskGrammarView";
+export type { HskGrammarViewProps } from "./HskGrammarView";

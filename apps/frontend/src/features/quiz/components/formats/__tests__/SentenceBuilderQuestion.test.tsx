@@ -10,6 +10,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { SentenceBuilderQuestion } from "../SentenceBuilderQuestion";
 import { useQuizSessionStore } from "../../../stores/quizSessionStore";
@@ -48,7 +49,11 @@ describe("SentenceBuilderQuestion", () => {
 
   it("announces each added token with its position", async () => {
     const user = userEvent.setup();
-    render(<SentenceBuilderQuestion />);
+    render(
+      <MemoryRouter>
+        <SentenceBuilderQuestion />
+      </MemoryRouter>,
+    );
 
     await user.click(screen.getByRole("button", { name: "我" }));
     expect(useQuizSessionStore.getState().announcement).toBe("Added 我, position 1 of 3.");
@@ -62,7 +67,11 @@ describe("SentenceBuilderQuestion", () => {
     const submitSpy = vi
       .spyOn(useQuizSessionStore.getState(), "submitAnswer")
       .mockResolvedValue(undefined);
-    render(<SentenceBuilderQuestion />);
+    render(
+      <MemoryRouter>
+        <SentenceBuilderQuestion />
+      </MemoryRouter>,
+    );
 
     await user.click(screen.getByRole("button", { name: "我" }));
     await user.click(screen.getByRole("button", { name: "打" }));
@@ -74,7 +83,11 @@ describe("SentenceBuilderQuestion", () => {
 
   it("toggles a placed chip out of the answer and says so", async () => {
     const user = userEvent.setup();
-    render(<SentenceBuilderQuestion />);
+    render(
+      <MemoryRouter>
+        <SentenceBuilderQuestion />
+      </MemoryRouter>,
+    );
 
     await user.click(screen.getByRole("button", { name: "我" }));
     await user.click(screen.getByRole("button", { name: "我 (placed in your answer)" }));

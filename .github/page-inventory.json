@@ -411,7 +411,24 @@
     },
     {
       "route": "/hsk",
-      "component": "ExamPrepPage",
+      "component": "HskPage",
+      "archetype": "list",
+      "mode": "browse",
+      "chrome": {
+        "rail": "expanded",
+        "topbar": "standard"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "list",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/hsk/grammar",
+      "component": "HskGrammarPage",
       "archetype": "list",
       "mode": "browse",
       "chrome": {
@@ -428,7 +445,24 @@
     },
     {
       "route": "/test/mock",
-      "component": "ExamMockPage",
+      "component": "ExamMockIntroPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/test/mock/question",
+      "component": "ExamMockQuestionPage",
       "archetype": "detail",
       "mode": "focus",
       "chrome": {
@@ -455,6 +489,57 @@
       "anatomy": {
         "shell": "PageShell",
         "measure": "reports",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/hsk/quick-test",
+      "component": "QuickTestIntroPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/hsk/quick-test/question",
+      "component": "QuickTestQuestionPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
+        "gutter": "default",
+        "header": "PageHeader"
+      },
+      "status": "conforms"
+    },
+    {
+      "route": "/hsk/quick-test/result",
+      "component": "QuickTestResultPage",
+      "archetype": "detail",
+      "mode": "focus",
+      "chrome": {
+        "rail": "collapsed",
+        "topbar": "recessed"
+      },
+      "anatomy": {
+        "shell": "PageShell",
+        "measure": "detail",
         "gutter": "default",
         "header": "PageHeader"
       },
@@ -514,7 +599,7 @@
     {
       "route": "/write",
       "component": "WritingPracticePage",
-      "archetype": "wizard",
+      "archetype": "detail",
       "mode": "focus",
       "chrome": {
         "rail": "collapsed",
@@ -522,7 +607,7 @@
       },
       "anatomy": {
         "shell": "PageShell",
-        "measure": "wizard",
+        "measure": "detail",
         "gutter": "default",
         "header": "PageHeader"
       },

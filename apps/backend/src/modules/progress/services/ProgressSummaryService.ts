@@ -3,9 +3,9 @@
  * @description The Progress summary (Epic 53 / Story 53-2): HSK 1 word and writing-list counts, and this week's study
  *   days and card ratings, in the learner's local time. A failed source throws; no count is ever zeroed by a failure.
  */
-import type { ProgressSummary } from "@mandarin/shared-types";
-import type { ActivityStudyReads } from "../../activity/services/ActivityStudyReads.js";
+import type { HskGoalLevel, HskLevelTotals, ProgressSummary } from "@mandarin/shared-types";
 import type { ProgressSummaryRepository } from "../repositories/ProgressSummaryRepository.js";
+import type { StudyActivityEventReads } from "../types/study-activity.js";
 import type { StudyActivityReader } from "./StudyActivityReader.js";
 
 const DAY_MS = 86_400_000;
@@ -16,10 +16,10 @@ export const TZ_OFFSET_LIMIT_MINUTES = 840;
 export interface ProgressSummaryDeps {
   repository: Pick<
     ProgressSummaryRepository,
-    "levelOneWordIds" | "writingListCharacterIds" | "countReadWords" | "countWrittenCharacters"
+    "wordIds" | "writingListCharacterIds" | "countReadWords" | "countWrittenCharacters"
   >;
   study: Pick<StudyActivityReader, "latest" | "between">;
-  events: Pick<ActivityStudyReads, "studyTimesBetween">;
+  events: Pick<StudyActivityEventReads, "studyTimesBetween">;
 }
 
 /** Thrown when `tzOffsetMinutes` is not a whole number of minutes in -840..840. */
@@ -54,11 +54,21 @@ export function localDayNumber(at: Date, tzOffsetMinutes: number): number {
 export class ProgressSummaryService {
   constructor(private readonly deps: ProgressSummaryDeps) {}
 
+  /** The size of a level, the same numbers the summary counts against. Public: it names no learner. */
+  async levelTotals(level: HskGoalLevel): Promise<HskLevelTotals> {
+    const [words, characters] = await Promise.all([
+      this.deps.repository.wordIds(level),
+      this.deps.repository.writingListCharacterIds(level),
+    ]);
+    return { level, words: words.length, characters: characters.length };
+  }
+
   /** The summary for a signed-in learner. The caller has already checked that `userId` is a registered learner. */
   async summary(
     userId: string,
     tzOffsetMinutes: number,
     now: Date = new Date(),
+    level: HskGoalLevel = 1,
   ): Promise<ProgressSummary> {
     if (!isValidTzOffset(tzOffsetMinutes)) throw new InvalidTzOffsetError();
 
@@ -68,8 +78,8 @@ export class ProgressSummaryService {
     const { repository, study, events } = this.deps;
 
     const [wordIds, writingIds, latest, weekStudy, weekRatings] = await Promise.all([
-      repository.levelOneWordIds(),
-      repository.writingListCharacterIds(),
+      repository.wordIds(level),
+      repository.writingListCharacterIds(level),
       study.latest(userId),
       study.between(userId, weekStart, to),
       events.studyTimesBetween(userId, ["review_rating"], weekStart, to),
@@ -82,7 +92,7 @@ export class ProgressSummaryService {
     const days = new Set(weekStudy.map((at) => localDayNumber(at, tzOffsetMinutes))).size;
     const reviews = weekRatings.length;
     return {
-      level: 1,
+      level,
       words: { total: wordIds.length, read, hear: null, say: null },
       characters: { total: writingIds.length, write: written },
       week: { days, reviews },

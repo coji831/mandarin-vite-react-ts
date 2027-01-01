@@ -5,20 +5,20 @@
  * assistant feature. Guests may chat (the server caps guest turns); the guest turn counter is a spine
  * Chip in the header, and it counts turns sent in this session.
  */
-import { useState } from "react";
 import { Chip } from "@coji831/spine-react";
 import { useAuth } from "features/auth";
 import {
   AssistantChatView,
   GUEST_TURN_LIMIT,
   useAssistantConversation,
+  useAssistantSessionId,
   useTranscriptScroll,
 } from "features/assistant";
 import { PageHeader, PageShell, PageStack } from "shared/components";
 
 export function AssistantPage() {
   const { isAuthenticated } = useAuth();
-  const [sessionId] = useState(() => crypto.randomUUID());
+  const sessionId = useAssistantSessionId();
   const conversation = useAssistantConversation({ sessionId });
   const scroll = useTranscriptScroll(conversation.turns);
 

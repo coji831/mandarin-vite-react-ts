@@ -1,14 +1,19 @@
 /**
  * @file features/progress/components/ExamsViews.tsx
  * @description The past-exams page's frames (Epic 53 / Story 53-4): the list, and the empty, loading, error, offline and
- *   ended-sign-in states. A Back row is on every frame; no "See results" control is drawn, because only level, part and
- *   score are stored.
+ *   ended-sign-in states. A Back row is on every frame; each past mock has "See results", which opens its stored sitting.
  */
 import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
 import { Button, PageHeader, TitleWithBack } from "shared/components";
-import { hsk_page, login_page, progress_page, test_quiz } from "shared/constants";
-import type { ExamAttemptRow, QuizAttemptRow } from "../types/studyHistory";
+import {
+  hsk_page,
+  login_page,
+  progress_page,
+  test_quiz,
+  test_results_sitting,
+} from "shared/constants";
+import type { ExamSitting, QuizAttemptRow } from "../types/studyHistory";
 import { examPartName, formatHistoryDate, quizName } from "../utils/studyHistoryFormat";
 
 export function ExamsTitleRow() {
@@ -40,20 +45,29 @@ export function ExamsListView({
   quizzes,
   now,
 }: {
-  exams: ExamAttemptRow[];
+  exams: ExamSitting[];
   quizzes: QuizAttemptRow[];
   now: Date;
 }) {
+  const navigate = useNavigate();
   return (
     <>
       {exams.map((exam) => (
-        <Box key={exam.id} variant="card-elevated" className="flex-col gap-xs w-full">
+        <Box key={exam.sittingId} variant="card-elevated" className="flex-col gap-xs w-full">
           <p className="font-sm text-primary m-0">
-            HSK {exam.level} mock · {exam.score} of {exam.total}
+            HSK {exam.level} mock · {exam.correct} of {exam.total}
           </p>
           <p className="font-sm text-secondary m-0">
-            {examPartName(exam.part)} · {formatHistoryDate(exam.completedAt, now)}
+            {exam.parts.map((part) => examPartName(part.part)).join(" and ")} ·{" "}
+            {formatHistoryDate(exam.completedAt, now)}
           </p>
+          <Button
+            variant="secondary"
+            aria-label={`See results: HSK ${exam.level} mock, ${formatHistoryDate(exam.completedAt, now)}`}
+            onClick={() => navigate(test_results_sitting.replace(":sittingId", exam.sittingId))}
+          >
+            See results
+          </Button>
         </Box>
       ))}
       {quizzes.map((quiz) => (

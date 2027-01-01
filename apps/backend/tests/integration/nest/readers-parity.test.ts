@@ -523,7 +523,7 @@ describe.skipIf(!db.available)("Nest readers regression (integration, DB)", () =
   describe("readers — guest rejected 401 (calibrated requireAuth)", () => {
     it("POST /api/v1/readers/generate — guest → 401 AUTH_REQUIRED (no passage written)", async () => {
       const res = await postBoth("/api/v1/readers/generate", { topic: "我的爱好" }, undefined);
-      expectParity4xx(res, 401, "AUTH_REQUIRED", "Please sign in to access this feature");
+      expectParity4xx(res, 401, "AUTH_REQUIRED", "Failed to authenticate request");
     });
 
     it("GET /api/v1/readers/sessions/:passageId — guest → 401 AUTH_REQUIRED", async () => {

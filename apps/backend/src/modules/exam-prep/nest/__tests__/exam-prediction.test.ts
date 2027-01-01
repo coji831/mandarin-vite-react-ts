@@ -29,6 +29,8 @@ const stored: ExamAttemptView[] = [
     total: 20,
     scaledScore: 90,
     completedAt: "2026-12-20T00:00:00.000Z",
+    sittingId: null,
+    misses: null,
   },
   {
     id: "a2",
@@ -38,11 +40,14 @@ const stored: ExamAttemptView[] = [
     total: 20,
     scaledScore: 10,
     completedAt: "2026-12-21T00:00:00.000Z",
+    sittingId: null,
+    misses: null,
   },
 ];
 const store: ExamAttemptStore = {
   create: async () => undefined,
   listByUser: async (userId) => (userId === "user-1" ? stored : []),
+  listBySitting: async () => [],
 };
 
 let app: INestApplication;

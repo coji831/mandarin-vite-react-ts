@@ -56,22 +56,25 @@ function byFrequency<T extends { frequencyRank: number | null }>(rows: T[]): T[]
 }
 
 describe("study tags (Story 27-7)", () => {
-  it("flags exactly 100 HSK 1-2 characters with a stated derivation", () => {
+  it("flags exactly 102 HSK 1-2 characters with a stated derivation", () => {
     const flagged = characterTags.isHskHandwritingSubset;
     const levelById = new Map(characters.map((row) => [row.id, row.hskLevel]));
 
-    expect(flagged).toHaveLength(100);
-    expect(new Set(flagged).size).toBe(100);
+    expect(flagged).toHaveLength(102);
+    expect(new Set(flagged).size).toBe(102);
     expect(flagged.every((id) => levelById.get(id) === 1 || levelById.get(id) === 2)).toBe(true);
     expect(characterTags.derivedFrom).toMatch(/DERIVED/);
   });
 
   it("derives the subset from frequencyRank within L1-2, not by arbitrary ids", () => {
-    const expected = byFrequency(
-      characters.filter((row) => row.hskLevel === 1 || row.hskLevel === 2),
-    )
-      .slice(0, 100)
-      .map((row) => row.id);
+    // Epic 55 / Story 55-1 appends 茶 (ch_33590) and 喝 (ch_21917) to the frequency-derived first 100.
+    const expected = [
+      ...byFrequency(characters.filter((row) => row.hskLevel === 1 || row.hskLevel === 2))
+        .slice(0, 100)
+        .map((row) => row.id),
+      "ch_33590",
+      "ch_21917",
+    ];
 
     expect(characterTags.isHskHandwritingSubset).toEqual(expected);
   });

@@ -455,7 +455,7 @@ export class QuizNestController {
     if (!userId) {
       throw new UnauthorizedException({
         code: "AUTH_ERROR",
-        message: "Authentication required",
+        message: "Failed to generate quiz feedback",
       });
     }
 

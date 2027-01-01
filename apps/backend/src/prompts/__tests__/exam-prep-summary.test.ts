@@ -14,10 +14,13 @@ import { resolvePrompt } from "../index.js";
 describe("exam_prep_summary v1 (Story 46-8)", () => {
   const prompt = resolvePrompt("exam_prep_summary", {
     level: 2,
-    part: "listening",
-    correct: 14,
-    total: 20,
-    scaledScore: 70,
+    correct: 26,
+    total: 40,
+    parts: [
+      { part: "listening", correct: 14, total: 20 },
+      { part: "reading", correct: 12, total: 20 },
+    ],
+    scaledScore: 65,
     passThreshold: 60,
   });
 
@@ -28,11 +31,12 @@ describe("exam_prep_summary v1 (Story 46-8)", () => {
     expect(prompt.schemaName).toBe("exam_prep_summary.v1");
   });
 
-  it("carries only the level, part and score numbers", () => {
+  it("carries only the level, the per-part split and score numbers", () => {
     expect(prompt.text).toContain("HSK level: 2");
-    expect(prompt.text).toContain("Exam part: listening");
-    expect(prompt.text).toContain("Correct answers: 14 of 20");
-    expect(prompt.text).toContain("Score: 70 percent");
+    expect(prompt.text).toContain("Correct answers: 26 of 40");
+    expect(prompt.text).toContain("Listening: 14 of 20");
+    expect(prompt.text).toContain("Reading: 12 of 20");
+    expect(prompt.text).toContain("Score: 65 percent");
     expect(prompt.text).toContain("Pass line: 60 percent");
   });
 

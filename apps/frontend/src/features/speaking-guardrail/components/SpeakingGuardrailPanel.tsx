@@ -3,14 +3,14 @@
  * @description Container mounted by the dashboard (Epic 37 Story 37-5). Reads
  * `useSpeakingStatus`, derives the gauge and the nudges, and navigates to the
  * guided prompt. Guests get the same gauge from session-local minutes and NO
- * nudges (guest parity); nothing here gates a route.
+ * nudges (guest parity); nothing here gates a route. The below-pace nudge is shown
+ * once per week via `useBelowPaceNudge`.
  */
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { SPEAKING_TARGET_FLOOR_MINUTES } from "@mandarin/shared-constants";
 import { speak_prompt } from "shared/constants";
 import { useSpeakingStatus } from "../hooks";
-import { hasSeenBelowPaceNudge, markBelowPaceNudgeSeen } from "../stores/nudgeSeenStore";
+import { useBelowPaceNudge } from "../hooks/useBelowPaceNudge";
 import { SpeakingGauge } from "./SpeakingGauge";
 import { SpeakingNudgeBanner } from "./SpeakingNudgeBanner";
 
@@ -23,15 +23,9 @@ export function SpeakingGuardrailPanel({ isGuest }: SpeakingGuardrailPanelProps)
   const { status, isLoading, hasError, guestWeekMinutes, refresh } = useSpeakingStatus({
     isGuest,
   });
-  const [shownWeek, setShownWeek] = useState<string | null>(null);
 
   const belowPaceWeek = !isGuest && status?.belowPace ? status.isoWeekKey : null;
-  useEffect(() => {
-    if (belowPaceWeek && !hasSeenBelowPaceNudge(belowPaceWeek)) {
-      markBelowPaceNudgeSeen(belowPaceWeek);
-      setShownWeek(belowPaceWeek);
-    }
-  }, [belowPaceWeek]);
+  const shownWeek = useBelowPaceNudge(belowPaceWeek);
 
   const openPrompt = () => navigate(speak_prompt);
   const weekMinutes = isGuest ? guestWeekMinutes : (status?.weekMinutes ?? 0);

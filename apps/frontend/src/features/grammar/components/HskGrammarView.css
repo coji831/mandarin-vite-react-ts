@@ -1,0 +1,9 @@
+/* The `hsk-grammar` frame's rows: full-width buttons whose words may take two lines. */
+.hsk-grammar-list {
+  list-style: none;
+}
+.hsk-grammar-list__row {
+  height: auto;
+  padding-block: var(--sp-space-xs);
+  white-space: normal;
+}

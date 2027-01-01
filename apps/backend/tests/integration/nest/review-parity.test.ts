@@ -201,12 +201,12 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
   describe("review — guest rejected 401 (calibrated requireAuth)", () => {
     it("GET /api/v1/review/items — guest → 401 AUTH_REQUIRED", async () => {
       const res = await getBoth("/api/v1/review/items?source=due&type=radical&limit=5");
-      expectParity4xx(res, 401, "AUTH_REQUIRED", "Please sign in to access this feature");
+      expectParity4xx(res, 401, "AUTH_REQUIRED", "Failed to authenticate request");
     });
 
     it("GET /api/v1/review/due-count — guest → 401 AUTH_REQUIRED", async () => {
       const res = await getBoth("/api/v1/review/due-count?type=radical");
-      expectParity4xx(res, 401, "AUTH_REQUIRED", "Please sign in to access this feature");
+      expectParity4xx(res, 401, "AUTH_REQUIRED", "Failed to authenticate request");
     });
 
     it("POST /api/v1/review/result — guest → 401 AUTH_REQUIRED (no SRS row written)", async () => {
@@ -215,7 +215,7 @@ describe.skipIf(!db.available)("Nest review regression (integration, DB)", () =>
         { itemType: "tone-syllable", itemId: "1", rating: "good" },
         undefined,
       );
-      expectParity4xx(res, 401, "AUTH_REQUIRED", "Please sign in to access this feature");
+      expectParity4xx(res, 401, "AUTH_REQUIRED", "Failed to authenticate request");
     });
   });
 

@@ -4,11 +4,11 @@
  *   until epic 56 records listening and speaking per word; no screen shows a number for them.
  */
 
-/** The counts the Progress page draws. `level` is fixed at HSK 1 until epic 55 adds the HSK goal. */
+/** The counts the Progress page draws. `level` is the HSK level asked for, 1 when none is. */
 export interface ProgressSummary {
-  level: 1;
+  level: 1 | 2;
   words: {
-    /** HSK 1 words, each counted once even when tagged at several levels. */
+    /** The level's words, each counted once even when tagged at several levels. */
     total: number;
     /** HSK 1 words with a correct recognition answer. */
     read: number;
@@ -32,6 +32,18 @@ export interface ProgressSummary {
 }
 
 /** Wire envelope for `GET /v1/progress/summary`. */
+/** The size of an HSK level, readable without signing in. */
+export interface HskLevelTotals {
+  level: number;
+  words: number;
+  characters: number;
+}
+
+export interface HskLevelTotalsEnvelope {
+  success: true;
+  data: HskLevelTotals;
+}
+
 export interface ProgressSummaryEnvelope {
   success: true;
   data: ProgressSummary;

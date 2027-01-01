@@ -12,11 +12,11 @@
  * Section is conditionally rendered — words with no measure words show nothing.
  */
 
-import { useState } from "react";
 import { Box, Chip, Skeleton } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import type { MeasureWord } from "../services";
 import { useMeasureWords } from "../hooks";
+import { useMeasureWordSelection } from "../hooks/useMeasureWordSelection";
 import "./WordHub.css";
 import { useHanzi } from "shared/hooks";
 
@@ -38,11 +38,7 @@ export function MeasureWordSection({
   const { text, lang } = useHanzi();
 
   // Selected detail; defaults to the canonical measure word (isDefault) or the first.
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected =
-    (selectedId != null && measureWords.find((mw) => mw.id === selectedId)) ||
-    measureWords.find((mw) => mw.isDefault) ||
-    measureWords[0];
+  const { selected, handleSelect } = useMeasureWordSelection(measureWords);
 
   // Nothing to fetch and nothing to show.
   if (!wordId && !measureWordsProp) return null;
@@ -82,8 +78,6 @@ export function MeasureWordSection({
 
   // Non-noun words (or words without curated pairs) — section hidden.
   if (measureWords.length === 0) return null;
-
-  const handleSelect = (id: string) => setSelectedId((current) => (current === id ? null : id));
 
   return (
     <div className="flex-col gap-sm">

@@ -56,7 +56,7 @@ export const AUTH_GUARD_ERRORS = {
   expired: { code: "TOKEN_EXPIRED", message: "Access token has expired" },
   invalid: { code: "INVALID_TOKEN", message: "Invalid access token" },
   /** `requireAuth` semantics (`RequireAuthGuard`). */
-  requireMissing: { code: "AUTH_REQUIRED", message: "Please sign in to access this feature" },
+  requireMissing: { code: "AUTH_REQUIRED", message: "Failed to authenticate request" },
   requireExpired: {
     code: "TOKEN_EXPIRED",
     message: "Your session has expired. Please sign in again.",

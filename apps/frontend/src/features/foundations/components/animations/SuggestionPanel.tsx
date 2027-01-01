@@ -3,18 +3,16 @@
  * @description Suggested characters quick-select panel
  * Story 18.4: Stroke Order Reference & Animations
  *
- * Controlled component pattern — loads its own data,
+ * Controlled component pattern — the suggestion list is loaded by `useSuggestionPanel`,
  * emits character selection via onSelect callback.
  * Highlights the currently active character.
  */
 
-import { useEffect, useState, useRef } from "react";
-import type { StrokeData } from "features/foundations/types";
-import { loadStrokeData, getCachedStrokeData } from "features/foundations";
 import { Box } from "@coji831/spine-react";
 import { Button } from "shared/components";
 import "./SuggestedCharacters.css";
 import { useHanzi } from "shared/hooks";
+import { useSuggestionPanel } from "../../hooks/useSuggestionPanel";
 
 export interface SuggestionPanelProps {
   onSelect: (character: string) => void;
@@ -27,31 +25,13 @@ export function SuggestionPanel({
   currentCharacter,
   compact = false,
 }: SuggestionPanelProps) {
-  const [strokeData, setStrokeData] = useState<StrokeData | null>(getCachedStrokeData());
-  const fetchAttempted = useRef(false);
+  const suggestions = useSuggestionPanel();
   const { text, lang } = useHanzi();
-
-  useEffect(() => {
-    if (strokeData) return;
-    if (fetchAttempted.current) return;
-    fetchAttempted.current = true;
-
-    const loadData = async () => {
-      try {
-        const json = await loadStrokeData();
-        setStrokeData(json);
-      } catch {
-        // [Foundations] Failed to load strokes data for suggestion panel
-        // Error is silently handled — component shows empty state
-      }
-    };
-    loadData();
-  }, [strokeData]);
 
   if (compact) {
     return (
       <div className="flex-center flex-wrap gap-xs">
-        {(strokeData?.suggestedCharacters ?? []).map((char) => (
+        {suggestions.map((char) => (
           <Button
             key={char}
             variant="ghost-primary"
@@ -75,7 +55,7 @@ export function SuggestionPanel({
       <Box variant="dark-alt" padding="xs" className="stroke-anim-suggested flex-center flex-wrap">
         <span className="stroke-anim-suggested-label font-xs text-muted shrink-0">Suggested:</span>
         <div className="flex gap-xs flex-wrap">
-          {(strokeData?.suggestedCharacters ?? []).map((char) => (
+          {suggestions.map((char) => (
             <Button
               key={char}
               variant="ghost-primary"

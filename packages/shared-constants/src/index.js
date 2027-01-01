@@ -53,6 +53,7 @@ export const ROUTE_PATTERNS = {
   examPrepMockStart: "/v1/exam-prep/mocks/start",
   examPrepMockSubmit: "/v1/exam-prep/mocks/submit",
   examPrepAttempts: "/v1/exam-prep/attempts",
+  examPrepAttempt: "/v1/exam-prep/attempts/:sittingId",
   examPrepPredictions: "/v1/exam-prep/predictions",
   examPrepSummaries: "/v1/exam-prep/summaries",
   adminTelemetryKpis: "/v1/admin/telemetry/kpis",
@@ -110,6 +111,12 @@ export const ROUTE_PATTERNS = {
   preferencesScript: "/v1/preferences/script",
   preferencesFocus: "/v1/preferences/focus",
   preferencesFirstRun: "/v1/preferences/first-run",
+  hskGoal: "/v1/hsk/goal",
+  quickTestQuestions: "/v1/quick-test/questions",
+  quickTestSubmit: "/v1/quick-test/submit",
+  quickTestUndo: "/v1/quick-test/undo",
+  quickTestLast: "/v1/quick-test/last",
+  progressLevelTotals: "/v1/progress/level-totals",
   sessionRun: "/v1/session/run",
 };
 

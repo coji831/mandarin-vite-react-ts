@@ -1,9 +1,11 @@
 /**
- * ExamResultsView stories — the results states (Epic 46 / Story 46-7).
- * States: user, guest (no history, sign-in prompt), not yet, loading, error, empty history, offline.
+ * ExamResultsView stories — the results states (Epic 46 / Story 46-7; Epic 55 / Story 55-13).
+ * States: passed, not passed, perfect score (no misses block), part-only sitting, misses not recorded, guest,
+ * unsaved, loading, error, offline.
  */
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { HISTORY, PREDICTION, SCORE } from "../__fixtures__/examFixtures";
+import { SCORE, SITTING } from "../__fixtures__/examFixtures";
+import { resultsFromScore, resultsFromSitting } from "./examLogic";
 import { ExamResultsView } from "./ExamResultsView";
 
 const meta: Meta<typeof ExamResultsView> = {
@@ -12,14 +14,13 @@ const meta: Meta<typeof ExamResultsView> = {
   tags: ["autodocs"],
   parameters: { layout: "padded" },
   args: {
-    score: { ...SCORE, scaledScore: 75, correct: 3, total: 4 },
+    results: resultsFromSitting(SITTING),
+    status: "ready",
     isGuest: false,
     offline: false,
-    history: HISTORY,
-    historyStatus: "ready",
-    prediction: PREDICTION,
-    predictionStatus: "ready",
     onRetry: () => undefined,
+    onStudy: () => undefined,
+    onBackToHsk: () => undefined,
     onSignIn: () => undefined,
   },
 };
@@ -27,16 +28,29 @@ const meta: Meta<typeof ExamResultsView> = {
 export default meta;
 type Story = StoryObj<typeof ExamResultsView>;
 
-export const User: Story = {};
-export const Guest: Story = { args: { isGuest: true, history: [] } };
-export const NotYet: Story = { args: { score: { ...SCORE, scaledScore: 40 } } };
-export const Loading: Story = {
-  args: { historyStatus: "loading", predictionStatus: "loading", prediction: null, history: [] },
+export const Passed: Story = {};
+export const NotPassed: Story = {
+  args: { results: resultsFromScore({ ...SCORE, scaledScore: 40 }) },
 };
-export const ErrorState: Story = {
-  args: { historyStatus: "error", predictionStatus: "error", prediction: null, history: [] },
+export const PerfectScore: Story = {
+  args: {
+    results: { ...resultsFromSitting(SITTING), correct: 40, scaledScore: 100, misses: [] },
+  },
 };
-export const EmptyHistory: Story = { args: { history: [] } };
+export const PartOnly: Story = {
+  args: { results: { ...resultsFromSitting(SITTING), passed: null } },
+};
+export const MissesNotRecorded: Story = {
+  args: { results: { ...resultsFromSitting(SITTING), misses: [], missesRecorded: false } },
+};
+export const Guest: Story = {
+  args: { isGuest: true, results: resultsFromScore(SCORE) },
+};
+export const Unsaved: Story = {
+  args: { results: { ...resultsFromSitting(SITTING), saved: false } },
+};
+export const Loading: Story = { args: { results: null, status: "loading" } };
+export const ErrorState: Story = { args: { results: null, status: "error" } };
 export const Offline: Story = {
-  args: { offline: true, historyStatus: "loading", predictionStatus: "loading", prediction: null },
+  args: { offline: true, results: null, status: "loading" },
 };

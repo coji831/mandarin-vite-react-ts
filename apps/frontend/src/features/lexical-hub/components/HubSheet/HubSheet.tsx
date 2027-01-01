@@ -25,7 +25,8 @@
  * self-fetch and render exactly as they did on the routed page; only the shell
  * around them is new.
  */
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId } from "react";
+import { useHubRetryAttempt } from "../../hooks/useHubRetryAttempt";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { Button } from "shared/components";
@@ -79,7 +80,7 @@ export function HubSheet({ forceModal }: HubSheetProps = {}) {
   const { text, radical } = useHanzi();
   const shownName = (ref: EntityRef) =>
     (ref.entityType === "radical" ? radical : text)(entityName(ref));
-  const [attempt, setAttempt] = useState(0);
+  const { attempt, retry } = useHubRetryAttempt();
   const panelRef = useFocusTrap<HTMLDivElement>({
     active: isOpen && isModal,
     onEscape: () => closeHub(),
@@ -225,7 +226,7 @@ export function HubSheet({ forceModal }: HubSheetProps = {}) {
         <div className="hub-sheet__body flex-1 min-h-0 overflow-y-auto">
           <HubErrorBoundary
             key={`${entityKey(current, peek.stack.length)}:${attempt}`}
-            onRetry={() => setAttempt((current) => current + 1)}
+            onRetry={retry}
           >
             <LexicalHubRouter entity={current} />
           </HubErrorBoundary>

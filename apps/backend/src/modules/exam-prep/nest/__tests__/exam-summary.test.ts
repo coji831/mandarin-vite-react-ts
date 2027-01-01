@@ -82,7 +82,7 @@ beforeEach(() => {
 });
 
 const SUMMARIES = ROUTE_PATTERNS.examPrepSummaries;
-const body = { level: 1, part: "reading", seed: 4, answers: [] };
+const body = { level: 1, seed: 4, answers: [] };
 
 describe("POST /v1/exam-prep/summaries (Story 46-8)", () => {
   it("gives a guest the deterministic summary and makes no model call", async () => {
@@ -93,7 +93,7 @@ describe("POST /v1/exam-prep/summaries (Story 46-8)", () => {
       quotaExhausted: false,
       resetAt: null,
     });
-    expect(res.body.data.text).toContain("HSK 1 reading");
+    expect(res.body.data.text).toContain("HSK 1 mock: 0 of 40 correct");
     expect(generate).not.toHaveBeenCalled();
     expect(consume).not.toHaveBeenCalled();
   });
@@ -126,7 +126,7 @@ describe("POST /v1/exam-prep/summaries (Story 46-8)", () => {
 
   it.each([
     ["a missing level", { ...body, level: undefined }],
-    ["an unknown part", { ...body, part: "writing" }],
+    ["a non-numeric seed", { ...body, seed: "x" }],
     ["a missing seed", { ...body, seed: undefined }],
     ["malformed answers", { ...body, answers: [{ itemId: "x" }] }],
   ])("fails fast with 400 for %s", async (_label, payload) => {

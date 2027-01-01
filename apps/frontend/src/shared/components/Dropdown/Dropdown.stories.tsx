@@ -3,9 +3,9 @@
  * ("All levels") that spine's own select does not model. `onChange` receives
  * the value, not the event.
  */
-import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Dropdown } from "shared/components";
+import { useDropdownDemo } from "shared/hooks";
 
 type Level = "hsk1" | "hsk2" | "hsk3";
 
@@ -26,7 +26,7 @@ export default meta;
 type Story = StoryObj<typeof Dropdown<Level>>;
 
 function Controlled() {
-  const [value, setValue] = useState<Level | null>("hsk1");
+  const { value, setValue } = useDropdownDemo<Level>("hsk1");
   return (
     <div style={{ width: 260 }}>
       <Dropdown

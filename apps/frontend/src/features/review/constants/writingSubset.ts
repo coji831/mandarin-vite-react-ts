@@ -12,4 +12,4 @@
 
 /** AC9 — exact writing-subset copy; do not reword. */
 export const WRITING_SUBSET_COPY =
-  "Official HSK 1–2 Writing Subset: 100 chars (80% of study focuses on recognition)";
+  "Official HSK 1–2 Writing Subset: 102 chars (80% of study focuses on recognition)";

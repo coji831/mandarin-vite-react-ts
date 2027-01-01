@@ -6,12 +6,12 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 90 route paths
-    across the 28 backend modules (activity, ai, assistant, audio, auth, characters,
-    chengyu, exam-prep, foundations, goal-router, grammar, health, mnemonics,
-    observability, phonetic-clusters, preferences, progress, progression, quiz, radicals, readers,
-    review, session-run, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin lives under
-    foundations).
+    This reference documents the full NestJS 11 route surface: 97 route paths
+    across the 30 backend modules (activity, ai, assistant, audio, auth, characters,
+    chengyu, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics,
+    observability, phonetic-clusters, preferences, progress, progression, quick-test, quiz, radicals,
+    readers, review, session-run, speaking-guardrail, speech-scoring, study, tone-gate, words — pinyin
+    lives under foundations).
 
     Authentication model (per route):
       - Public — no auth required (static reference data, health, client-error
@@ -658,6 +658,163 @@ components:
           allOf:
             - $ref: "#/components/schemas/SessionRunSnapshot"
 
+    HskGoalData:
+      type: object
+      required:
+        - level
+      properties:
+        level:
+          type:
+            - integer
+            - "null"
+          enum:
+            - 1
+            - 2
+            - null
+          description: The goal level, or null when no goal is set.
+    HskGoalEnvelope:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          $ref: "#/components/schemas/HskGoalData"
+    HskGoalUpdate:
+      type: object
+      additionalProperties: false
+      required:
+        - level
+      properties:
+        level:
+          type: integer
+          enum:
+            - 1
+            - 2
+    QuickTestOption:
+      type: object
+      required:
+        - id
+        - meaning
+      properties:
+        id:
+          type: string
+        meaning:
+          type: string
+    QuickTestQuestion:
+      type: object
+      required:
+        - id
+        - position
+        - chinese
+        - pinyin
+        - options
+      properties:
+        id:
+          type: string
+        position:
+          type: integer
+        chinese:
+          type: string
+          description: The HSK 1 word as Chinese characters.
+        pinyin:
+          type: string
+          description: The word in tone-marked pinyin.
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuickTestOption"
+    QuickTestQuestionsEnvelope:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: object
+          required:
+            - questions
+          properties:
+            questions:
+              type: array
+              items:
+                $ref: "#/components/schemas/QuickTestQuestion"
+    QuickTestAnswer:
+      type: object
+      additionalProperties: false
+      required:
+        - questionId
+        - optionId
+      properties:
+        questionId:
+          type: string
+        optionId:
+          type: string
+    QuickTestSubmitBody:
+      type: object
+      additionalProperties: false
+      required:
+        - answers
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuickTestAnswer"
+    QuickTestSubmitEnvelope:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: object
+          required:
+            - submitId
+            - total
+            - markedWordIds
+          properties:
+            submitId:
+              type: string
+            total:
+              type: integer
+            markedWordIds:
+              type: array
+              items:
+                type: string
+    QuickTestUndoEnvelope:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: object
+          required:
+            - submitId
+            - unmarkedWordIds
+          properties:
+            submitId:
+              type: string
+            unmarkedWordIds:
+              type: array
+              items:
+                type: string
     SessionRunEnvelope:
       type: object
       description: Success envelope for `GET`, `PUT` and `DELETE /v1/session/run`.
@@ -934,16 +1091,13 @@ components:
 
     MockExamStartRequest:
       type: object
+      description: The whole mock (both parts). There is no `part`; a request that sends one has it ignored.
       required:
         - level
-        - part
       properties:
         level:
           type: integer
           enum: [1, 2, 3, 4, 5, 6]
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
           minimum: 0
@@ -954,16 +1108,12 @@ components:
       type: object
       required:
         - level
-        - part
         - seed
         - answers
       properties:
         level:
           type: integer
           enum: [1, 2, 3, 4, 5, 6]
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
           minimum: 0
@@ -1011,11 +1161,16 @@ components:
       type: object
       required:
         - itemId
+        - part
         - prompt
         - options
       properties:
         itemId:
           type: string
+          description: Part-qualified, `listening:<word id>` or `reading:<word id>`; unique within the mock.
+        part:
+          type: string
+          enum: [listening, reading]
         prompt:
           type: object
           required:
@@ -1043,10 +1198,10 @@ components:
 
     MockExam:
       type: object
+      description: One whole mock, 40 items (20 listening then 20 reading) on one `timeLimitSeconds` clock.
       required:
         - mockId
         - level
-        - part
         - seed
         - levelLabel
         - timeLimitSeconds
@@ -1057,9 +1212,6 @@ components:
           type: string
         level:
           type: integer
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
         levelLabel:
@@ -1068,7 +1220,7 @@ components:
           type: integer
         timeLimitSource:
           type: string
-          enum: [per_item_default]
+          enum: [mock_contract]
         items:
           type: array
           items:
@@ -1091,45 +1243,65 @@ components:
       required:
         - mockId
         - level
-        - part
         - seed
         - total
         - correct
         - unanswered
         - scaledScore
+        - parts
         - results
       properties:
         mockId:
           type: string
         level:
           type: integer
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
         total:
           type: integer
+          description: Items in the whole mock (40).
         correct:
           type: integer
+          description: Correct across both parts.
         unanswered:
           type: integer
         scaledScore:
           type: integer
           minimum: 0
           maximum: 100
+        parts:
+          type: array
+          description: The per-part split, listening then reading, each out of 20.
+          items:
+            type: object
+            required:
+              - part
+              - correct
+              - total
+            properties:
+              part:
+                type: string
+                enum: [listening, reading]
+              correct:
+                type: integer
+              total:
+                type: integer
         results:
           type: array
           items:
             type: object
             required:
               - itemId
+              - part
               - correct
               - selectedOptionId
               - correctOptionId
             properties:
               itemId:
                 type: string
+              part:
+                type: string
+                enum: [listening, reading]
               correct:
                 type: boolean
               selectedOptionId:
@@ -1198,8 +1370,108 @@ components:
         completedAt:
           type: string
           format: date-time
+        sittingId:
+          type: string
+          nullable: true
+          description: The sitting this part belongs to; null on a row written before Story 55-5.
+        misses:
+          type: array
+          nullable: true
+          description: The part's misses; null on a row written before Story 55-5.
+          items:
+            $ref: "#/components/schemas/ExamMiss"
 
-    ExamAttemptHistoryResponse:
+    ExamMiss:
+      type: object
+      required:
+        - itemId
+        - topic
+        - selectedOptionId
+        - correctOptionId
+      properties:
+        itemId:
+          type: string
+        topic:
+          type: string
+          nullable: true
+          description: The authored topic of the item; null renders as "Unsorted".
+        selectedOptionId:
+          type: string
+          nullable: true
+          description: The learner's option, or null when the item was left unanswered.
+        correctOptionId:
+          type: string
+
+    ExamSittingPart:
+      type: object
+      required:
+        - part
+        - score
+        - total
+        - scaledScore
+        - misses
+      properties:
+        part:
+          type: string
+          enum: [listening, reading]
+        score:
+          type: integer
+        total:
+          type: integer
+        scaledScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        misses:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/ExamMiss"
+
+    ExamSitting:
+      type: object
+      description: One past exam shown as a whole mock. `passed` is null for a legacy sitting holding one part.
+      required:
+        - sittingId
+        - level
+        - completedAt
+        - complete
+        - total
+        - correct
+        - scaledScore
+        - passThreshold
+        - passed
+        - parts
+      properties:
+        sittingId:
+          type: string
+        level:
+          type: integer
+        completedAt:
+          type: string
+          format: date-time
+        complete:
+          type: boolean
+        total:
+          type: integer
+        correct:
+          type: integer
+        scaledScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        passThreshold:
+          type: integer
+          enum: [60]
+        passed:
+          type: boolean
+          nullable: true
+        parts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExamSittingPart"
+
+    ExamSittingResponse:
       type: object
       required:
         - success
@@ -1209,9 +1481,33 @@ components:
           type: boolean
           enum: [true]
         data:
+          $ref: "#/components/schemas/ExamSitting"
+
+    ExamAttemptHistoryResponse:
+      type: object
+      required:
+        - success
+        - data
+        - sittings
+        - nextCursor
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        data:
           type: array
+          description: The page's sittings as flat part rows, newest first.
           items:
             $ref: "#/components/schemas/ExamAttempt"
+        sittings:
+          type: array
+          description: The page's whole mocks, newest first.
+          items:
+            $ref: "#/components/schemas/ExamSitting"
+        nextCursor:
+          type: string
+          format: date-time
+          nullable: true
 
     ExamPredictionRequest:
       type: object
@@ -1307,16 +1603,12 @@ components:
       type: object
       required:
         - level
-        - part
         - seed
         - answers
       properties:
         level:
           type: integer
           enum: [1, 2, 3, 4, 5, 6]
-        part:
-          type: string
-          enum: [listening, reading]
         seed:
           type: integer
           minimum: 0
@@ -6795,16 +7087,16 @@ paths:
 
   /v1/exam-prep/mocks/start:
     post:
-      summary: Assemble a mock exam for one HSK level and exam part
+      summary: Assemble a whole mock exam (40 items, both parts) for one HSK level
       tags:
         - Exam Prep
       description: |
-        Public: guests and signed-in learners get the same mock, nothing is persisted. Assembles a mock from
-        authored HSK words only (no LLM, no vendor call). The same `{level, part, seed}` always
+        Public: guests and signed-in learners get the same mock, nothing is persisted. Assembles one mock from
+        authored HSK words only (no LLM, no vendor call): 20 listening items then 20 reading items, one
+        `timeLimitSeconds: 1200` clock (20 minutes) for both parts. The same `{level, seed}` always
         yields the same items and option order; a missing `seed` is drawn server-side and echoed
-        back so the mock can be re-scored. The answer key is never returned. `timeLimitSeconds`
-        is 1 minute per item until a per-part published time is authored. A part with no authored
-        items answers 404 (the empty state).
+        back so the mock can be re-scored. The answer key is never returned. A level whose pool holds
+        fewer than 20 authored items for either part answers 404 (the empty state); the mock is never shortened.
       requestBody:
         required: true
         content:
@@ -6819,7 +7111,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/MockExamStartResponse"
         "400":
-          description: Invalid level, part or seed (VALIDATION_ERROR)
+          description: Invalid level or seed (VALIDATION_ERROR)
           content:
             application/json:
               schema:
@@ -6844,9 +7136,10 @@ paths:
         - Exam Prep
       description: |
         Optional auth (`OptionalAuthGuard`): guests and signed-in learners are scored the same way. The
-        mock is re-assembled from `{level, part, seed}` and scored as a pure function of the answers:
-        `scaledScore = round(correct / total * 100)`, unanswered items count as wrong. A signed-in
-        learner's attempt is persisted; a guest's score is session-local and nothing is written
+        whole mock (40 items) is re-assembled from `{level, seed}` and all answers are scored together as a
+        pure function of the answers: `scaledScore = round(correct / total * 100)`, unanswered items count as
+        wrong, and `parts` gives the per-part split (listening x of 20, reading y of 20). A signed-in
+        learner's attempt is persisted as one attempt per part; a guest's score is session-local and nothing is written
         (`persistence.saved: false, retryable: false`). If the write fails the score is still returned
         with `persistence: { saved: false, retryable: true }`, never a 500.
       requestBody:
@@ -6863,7 +7156,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/MockExamSubmitResponse"
         "400":
-          description: Invalid level, part, seed or answers (VALIDATION_ERROR)
+          description: Invalid level, seed or answers (VALIDATION_ERROR)
           content:
             application/json:
               schema:
@@ -6881,6 +7174,272 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /v1/hsk/goal:
+    get:
+      summary: Read the signed-in learner's HSK goal
+      tags:
+        - HSK
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401 and keeps the goal in device storage. `level` is null when no
+        goal is set.
+      responses:
+        "200":
+          description: The stored goal, or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HskGoalEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load HSK goal (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    put:
+      summary: Save the signed-in learner's HSK goal
+      tags:
+        - HSK
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`: a guest gets 401, an admin gets 403, and neither
+        writes. One row per learner: a save replaces the goal.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HskGoalUpdate"
+      responses:
+        "200":
+          description: The goal as stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HskGoalEnvelope"
+        "400":
+          description: "Body is not exactly { level: 1 | 2 } (VALIDATION_ERROR)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to save HSK goal (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/quick-test/questions:
+    get:
+      summary: Read the ten quick test questions
+      tags:
+        - Quick test
+      description: |
+        Public: guests get the questions too. The answer key is never sent to a client.
+      responses:
+        "200":
+          description: The ten questions in order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuickTestQuestionsEnvelope"
+        "500":
+          description: Failed to load quick test questions (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/quick-test/submit:
+    post:
+      summary: Grade a quick test and mark the correct words known
+      tags:
+        - Quick test
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`: a guest gets 401 and keeps marks on the device.
+        Body must hold exactly one answer per authored question.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuickTestSubmitBody"
+      responses:
+        "200":
+          description: The score and the words marked known
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuickTestSubmitEnvelope"
+        "400":
+          description: Body or answer set does not match the questions (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to submit quick test (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/quick-test/undo:
+    post:
+      summary: Reverse the learner's last quick test submit
+      tags:
+        - Quick test
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard` and `DenyAdminStudyWriteGuard`. Reverses the last submit only.
+      responses:
+        "200":
+          description: The submit that was undone and the words unmarked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuickTestUndoEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Admin token (FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: No submit to undo (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to undo quick test (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/quick-test/last:
+    get:
+      summary: How many words the learner can still undo
+      tags:
+        - Quick test
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`. 0 when nothing was submitted or the last submit is undone.
+      responses:
+        "200":
+          description: The count an undo would unmark
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    enum: [true]
+                  data:
+                    type: object
+                    required: [markedCount]
+                    properties:
+                      markedCount: { type: integer }
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load quick test submit (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /v1/progress/level-totals:
+    get:
+      summary: The size of an HSK level
+      tags:
+        - Progress
+      description: |
+        Public. The same word and writing-list counts the summary reads against.
+      parameters:
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [1, 2]
+            default: 1
+      responses:
+        "200":
+          description: Level totals
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    enum: [true]
+                  data:
+                    type: object
+                    required: [level, words, characters]
+                    properties:
+                      level: { type: integer }
+                      words: { type: integer }
+                      characters: { type: integer }
+        "400":
+          description: level is not 1 or 2 (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load level totals (LOAD_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
   /v1/progress/summary:
     get:
       summary: The signed-in learner's Progress counts
@@ -6900,6 +7459,13 @@ paths:
             type: integer
             minimum: -840
             maximum: 840
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [1, 2]
+            default: 1
       responses:
         "200":
           description: Progress summary
@@ -6918,7 +7484,7 @@ paths:
                     properties:
                       level:
                         type: integer
-                        enum: [1]
+                        enum: [1, 2]
                       words:
                         type: object
                         required: [total, read, hear, say]
@@ -6968,15 +7534,42 @@ paths:
       security:
         - cookieAuth: []
       description: |
-        Guarded by `RequireAuthGuard`: a guest gets 401. Returns the learner's most recent attempts
-        (newest first, at most 50) with `scaledScore = round(score / total * 100)`.
+        Guarded by `RequireAuthGuard`: a guest gets 401 (AUTH_REQUIRED); the server keeps no guest history, so the
+        guest path is the client's own session-local result. Returns one page of the learner's history, newest
+        sitting first. `sittings` are whole mocks (both parts, one sitting per submit) with `passed` at
+        `passThreshold` (60) over the whole mock; `data` is the same page as flat part rows. A legacy row
+        (written before Story 55-5) is a sitting with `complete: false` and `passed: null`. `nextCursor` is the
+        `before` value of the next page, or null on the last page.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Sittings per page, 1 to 20 (default 10). Any other value is a 400 VALIDATION_ERROR.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 10
+        - name: before
+          in: query
+          required: false
+          description: The `nextCursor` of an earlier page (ISO-8601). Omit for the newest page.
+          schema:
+            type: string
+            format: date-time
       responses:
         "200":
-          description: Attempt history
+          description: Attempt history page
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ExamAttemptHistoryResponse"
+        "400":
+          description: Invalid limit or before (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
         "401":
           description: Guest or missing token (AUTH_REQUIRED)
           content:
@@ -6985,6 +7578,57 @@ paths:
                 $ref: "#/components/schemas/ErrorEnvelope"
         "500":
           description: Failed to load exam history (INTERNAL_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /v1/exam-prep/attempts/{sittingId}:
+    get:
+      summary: One past mock exam as a whole mock, with its misses per part
+      tags:
+        - Exam Prep
+      security:
+        - cookieAuth: []
+      description: |
+        Guarded by `RequireAuthGuard`: a guest gets 401. Returns the sitting owned by the signed-in learner, whole
+        mock (`total`, the per-part split, `passed` at 60), and each part's misses for the "See results" screen.
+        An id that is not the learner's own sitting is a 404 (NOT_FOUND); the other learners' rows are never read.
+      parameters:
+        - name: sittingId
+          in: path
+          required: true
+          description: A sitting id from `GET /v1/exam-prep/attempts`, or the row id of a legacy single-part row.
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        "200":
+          description: One past exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSittingResponse"
+        "400":
+          description: Empty or over-long sitting id (VALIDATION_ERROR)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Guest or missing token (AUTH_REQUIRED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: No sitting with that id for this learner (NOT_FOUND)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "500":
+          description: Failed to load exam attempt (INTERNAL_ERROR)
           content:
             application/json:
               schema:
@@ -7033,7 +7677,7 @@ paths:
       tags:
         - Exam Prep
       description: |
-        Optional auth (`OptionalAuthGuard`). The mock is re-assembled from `{level, part, seed}` and scored from
+        Optional auth (`OptionalAuthGuard`). The whole mock is re-assembled from `{level, seed}` and scored from
         `answers`; nothing is persisted. A signed-in learner gets a short model summary under the per-user daily
         AI budget (`IAIQuota` feature `exam_prep_summary`, the AI-generation bucket), validated by the summary
         Guardian. A guest, an exhausted budget, a model error or a Guardian rejection returns the deterministic
@@ -7053,7 +7697,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExamSummaryResponse"
         "400":
-          description: Invalid level, part, seed or answers (VALIDATION_ERROR)
+          description: Invalid level, seed or answers (VALIDATION_ERROR)
           content:
             application/json:
               schema:

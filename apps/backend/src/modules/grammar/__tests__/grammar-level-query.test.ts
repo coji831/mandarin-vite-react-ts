@@ -5,7 +5,7 @@
  * Drives the real Nest controller → service chain against an in-memory
  * repository mock backed by the authored content fixture
  * (`content/seed/phase2/grammar-patterns.json`). Proves that
- * `GET /v1/grammar/patterns?hskLevel=1|2` passes the numeric `hskLevel` filter
+ * `GET /v1/grammar/patterns?hskLevel=1..6` passes the numeric `hskLevel` filter
  * through and that the two levels together expose >= 148 patterns.
  *
  * The repository is mocked (no DB) — the real Prisma filter is covered by
@@ -13,6 +13,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { BadRequestException } from "@nestjs/common";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,6 +114,22 @@ describe("GET /v1/grammar/patterns?hskLevel=1|2 (Story 35-10 / AC11)", () => {
     expect(level1.total + level2.total).toBeGreaterThanOrEqual(148);
     expect(level1.total + level2.total).toBe(148);
   });
+
+  it.each(["3", "4", "5", "6"])(
+    "accepts hskLevel %j (HSK 1 to 6) and passes it through to the repository",
+    async (hskLevel) => {
+      await expect(controller.list({ hskLevel, pageSize: "100" })).resolves.toBeDefined();
+      expect(lastParams?.hskLevel).toBe(Number(hskLevel));
+    },
+  );
+
+  it.each(["7", "0", "", "abc", "1.5"])(
+    "rejects hskLevel %j (not an integer 1 to 6) with 400 before the repository is queried",
+    async (hskLevel) => {
+      await expect(controller.list({ hskLevel })).rejects.toBeInstanceOf(BadRequestException);
+      expect(findPatterns).not.toHaveBeenCalled();
+    },
+  );
 
   it("unfiltered browse exposes all 153 patterns (L1 60 · L2 88 · L3 2 · L4 3)", async () => {
     const result = (await controller.list({ pageSize: "100" })) as { total: number };
