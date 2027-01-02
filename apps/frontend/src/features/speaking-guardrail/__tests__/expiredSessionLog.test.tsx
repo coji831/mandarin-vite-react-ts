@@ -5,7 +5,7 @@
  */
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
 import { AuthProvider, useAuth } from "features/auth";
 import { requestAccessToken } from "services";
@@ -18,6 +18,14 @@ const BASE = "http://localhost:3001/api";
 const USER = { id: "user-a", email: "a@example.com", displayName: "A" };
 const sent: string[] = [];
 const token = `x.${btoa(JSON.stringify({ exp: 4102444800 }))}.x`;
+const staleToken = `x.${btoa(JSON.stringify({ exp: 0 }))}.x`;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const ownerSeenDaysAgo = (days: number) => {
+  const value = JSON.stringify({ id: USER.id, at: Date.now() - days * DAY_MS });
+  localStorage.setItem("auth.sessionOwner", value);
+  return value;
+};
 
 /** The app's wiring: the caller derives guest and user id from the auth state. */
 function useScreen() {
@@ -122,10 +130,51 @@ describe("logging after the session ends", () => {
   it("forgets the learner once the refresh token would have lapsed", async () => {
     const { result } = await signedIn();
     await expire();
-    const eightDaysAgo = Date.now() - 8 * 24 * 60 * 60 * 1000;
-    localStorage.setItem("auth.sessionOwner", JSON.stringify({ id: USER.id, at: eightDaysAgo }));
+    ownerSeenDaysAgo(8);
 
     expect(await logFive(result.current.speaking.log)).toBe("guest");
+  });
+
+  it.each([
+    ["no stored token", null],
+    ["a stale stored token", staleToken],
+  ])("does not revive a lapsed learner on a visit with %s", async (_name, stored) => {
+    server.use(
+      http.get(`${BASE}${ROUTE_PATTERNS.authMe}`, () => HttpResponse.json({}, { status: 401 })),
+    );
+    ownerSeenDaysAgo(8);
+    if (stored) localStorage.setItem("accessToken", stored);
+
+    const { result } = renderHook(useScreen, { wrapper: AuthProvider });
+    await waitFor(() => expect(result.current.auth.isLoading).toBe(false));
+
+    expect(await logFive(result.current.speaking.log)).toBe("guest");
+    expect(listPendingLogs(USER.id)).toEqual([]);
+  });
+
+  it("does not restart the learner's 7 days on a signed-out visit", async () => {
+    const seeded = ownerSeenDaysAgo(6);
+
+    const { result } = renderHook(useScreen, { wrapper: AuthProvider });
+    await waitFor(() => expect(result.current.auth.isLoading).toBe(false));
+
+    expect(localStorage.getItem("auth.sessionOwner")).toBe(seeded);
+  });
+
+  it("keeps the learner of a tab left open for more than 7 days", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { result } = await signedIn();
+      for (let week = 0; week < 2; week += 1) {
+        vi.setSystemTime(Date.now() + 6 * DAY_MS);
+        await act(() => vi.advanceTimersByTimeAsync(5 * 60 * 1000));
+      }
+      await expire();
+
+      expect(await logFive(result.current.speaking.log)).toBe("queued");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each([

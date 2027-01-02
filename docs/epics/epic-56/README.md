@@ -129,12 +129,23 @@ local Monday; a mark replayed after being offline carries the replay time; audio
 The two limitations the code review carried to epic 57 are fixed, with one related sign-out fault:
 
 - Minutes logged after the session expired, including after a reload, are queued under that learner and sent after they
-  sign in. The signed-in user's id is kept in `localStorage` (`auth.sessionOwner`), removed on sign-out and ignored after
-  7 days. On a shared device, a later guest's minutes wait for the previous learner within that time.
+  sign in. The signed-in user's id is kept in `localStorage` (`auth.sessionOwner`), removed on sign-out and ignored 7 days
+  after the session was last live (sign-in, the 5-minute background check, or the moment it ended). On a shared device,
+  a later guest's minutes wait for the previous learner within that time.
 - An open log sheet closes with "Saved N minutes" once its queued entry is sent.
 - A token refresh signs out only when the server refuses it (400, 401, 403), not on a network or server failure.
 
 `npm run verify:pr` passed with these changes. Not checked: a real microphone, a phone, Safari, a screen reader.
+
+The review of that fix (`91ca60ad`) rejected it: every signed-out page load renewed the stored id, so the 7 days never
+ran out. Now only a live session renews it, and a lapsed id stays lapsed until the next sign-in.
+
+Limitations accepted from that review (not planned work):
+
+- A database failure during a token refresh still answers 401, so it signs the learner out. This predates the epic.
+- Queued minutes are sent only once the Speak hub is visited.
+- Heard and said marks made on an already expired session are still lost.
+- A start with no network keeps the stored token but shows the signed-out screens until the page is reloaded.
 
 ## Launch preconditions
 
@@ -181,6 +192,7 @@ words are added to a commit body.
 | First  | REJECTED: the audit seed failed (high); a browser-voice error was silent and some docs still described the old `/speak` (medium); 6 low |
 | Second | REJECTED: a Save with an expired session dropped the minutes                                                                            |
 | Third  | APPROVED at `81229014`                                                                                                                  |
+| Fourth | REJECTED at `91ca60ad` (post-close fix): a signed-out page load renewed the stored session owner                                        |
 
 ### Real-app frame check (local database)
 

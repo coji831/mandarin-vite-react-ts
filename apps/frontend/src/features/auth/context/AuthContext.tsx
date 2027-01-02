@@ -24,7 +24,6 @@ import {
 
 import { API_CONFIG } from "config";
 import { clearLogoutCallback, requestAccessToken, setLogoutCallback } from "services";
-import { isSessionRejected } from "shared/api";
 import { clearPhaseGateCache, purgeLegacyPhaseGateResidue } from "shared/services";
 import type { AuthContextValue, LoginCredentials, RegisterData, User } from "../types";
 import { authService } from "../services";
@@ -132,11 +131,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(user);
           hadSessionRef.current = true;
         }
-      } catch (error) {
+      } catch {
         // A refused session was already cleared by the shared refresh (via the
-        // logout callback); make sure of it here. A network or server failure
-        // says nothing about the session, so the token stays for the next try.
-        if (isSessionRejected(error)) localStorage.removeItem(TOKEN_KEY);
+        // logout callback). Any other failure says nothing about the session,
+        // so the token stays for the next try; only the gate cache goes.
         clearPhaseGateCache();
       } finally {
         if (isMounted) {
@@ -168,6 +166,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Background refresh failed — will retry next interval
         }
       }
+      // A valid access token means the session is live, whoever renewed it: a
+      // tab left open must not let its owner lapse.
+      const current = localStorage.getItem(TOKEN_KEY);
+      if (current && !isTokenExpired(current)) touchSessionOwner();
     }, REFRESH_CHECK_INTERVAL);
 
     return () => clearInterval(intervalId);
@@ -181,8 +183,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(TOKEN_KEY);
       clearPhaseGateCache();
       setUser(null);
-      if (hadSessionRef.current) setSessionExpired(true);
-      touchSessionOwner();
+      // A refused refresh also answers every signed-out page load; only a
+      // session this browser still held has ended here.
+      if (hadSessionRef.current) {
+        hadSessionRef.current = false;
+        setSessionExpired(true);
+        touchSessionOwner();
+      }
     };
 
     setLogoutCallback(handleApiClientLogout);
