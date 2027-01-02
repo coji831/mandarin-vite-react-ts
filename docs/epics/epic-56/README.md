@@ -135,7 +135,8 @@ The two limitations the code review carried to epic 57 are fixed, with one relat
 - An open log sheet closes with "Saved N minutes" once its queued entry is sent.
 - A token refresh signs out only when the server refuses it (400, 401, 403), not on a network or server failure.
 
-`npm run verify:pr` passed with these changes. Not checked: a real microphone, a phone, Safari, a screen reader.
+`npm run verify:pr` passed at `9b309275` (all 11 steps, run 2027-01-02). Not checked: a real microphone, a phone,
+Safari, a screen reader.
 
 The review of that fix (`91ca60ad`) rejected it: every signed-out page load renewed the stored id, so the 7 days never
 ran out. Now only a live session renews it, and a lapsed id stays lapsed until the next sign-in.
@@ -187,12 +188,13 @@ words are added to a commit body.
 
 ### Code review
 
-| Round  | Result                                                                                                                                  |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| First  | REJECTED: the audit seed failed (high); a browser-voice error was silent and some docs still described the old `/speak` (medium); 6 low |
-| Second | REJECTED: a Save with an expired session dropped the minutes                                                                            |
-| Third  | APPROVED at `81229014`                                                                                                                  |
-| Fourth | REJECTED at `91ca60ad` (post-close fix): a signed-out page load renewed the stored session owner                                        |
+| Round  | Result                                                                                                                                                                  |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First  | REJECTED: the audit seed failed (high); a browser-voice error was silent and some docs still described the old `/speak` (medium); 6 low                                 |
+| Second | REJECTED: a Save with an expired session dropped the minutes                                                                                                            |
+| Third  | APPROVED at `81229014`                                                                                                                                                  |
+| Fourth | REJECTED at `91ca60ad` (post-close fix): a signed-out page load renewed the stored session owner                                                                        |
+| Fifth  | APPROVED at `9b309275`: 3 low nits, not fixed, including: a second stale tab can renew the session owner again; no test covers the `hadSessionRef.current = false` line |
 
 ### Real-app frame check (local database)
 
