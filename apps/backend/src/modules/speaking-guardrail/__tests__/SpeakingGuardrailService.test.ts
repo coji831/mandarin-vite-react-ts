@@ -164,18 +164,23 @@ describe("SpeakingGuardrailService (Epic 37 / Story 37-2)", () => {
   });
 
   describe("target", () => {
-    it("maps no override to the 120 floor", async () => {
+    it("maps no override to the 60 floor", async () => {
+      expect(await service.getTarget("u1")).toBe(60);
+    });
+
+    it("keeps a stored 120 as 120", async () => {
+      repo.findTargetMinutes.mockResolvedValueOnce(120);
       expect(await service.getTarget("u1")).toBe(120);
     });
 
-    it("stores an override inside 120..1200", async () => {
+    it("stores an override inside 60..1200", async () => {
       expect(await service.setTarget("u1", { targetMinutes: 300 })).toBe(300);
       expect(await service.getTarget("u1")).toBe(300);
-      await expect(service.setTarget("u1", { targetMinutes: 120 })).resolves.toBe(120);
+      await expect(service.setTarget("u1", { targetMinutes: 60 })).resolves.toBe(60);
       await expect(service.setTarget("u1", { targetMinutes: 1200 })).resolves.toBe(1200);
     });
 
-    it.each([119, 1201, 0, -5, 150.5, Number.NaN])("rejects %s", async (value) => {
+    it.each([59, 1201, 0, -5, 150.5, Number.NaN])("rejects %s", async (value) => {
       await expect(service.setTarget("u1", { targetMinutes: value })).rejects.toBeInstanceOf(
         SpeakingValidationError,
       );
@@ -332,7 +337,7 @@ describe("SpeakingGuardrailService (Epic 37 / Story 37-2)", () => {
         consecutiveZeroWeeks: 0,
         paceMinutes: 0,
       });
-      expect(status.targetMinutes).toBe(120);
+      expect(status.targetMinutes).toBe(60);
       expect(repo.createNudge).not.toHaveBeenCalled();
       expect(record).not.toHaveBeenCalled();
     });

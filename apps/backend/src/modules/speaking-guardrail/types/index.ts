@@ -2,7 +2,12 @@
  * @file apps/backend/src/modules/speaking-guardrail/types/index.ts
  * @description Module-local types for the speaking guardrail (Epic 37 / Story 37-2).
  */
-import type { ActivityEventInput, SpeakingSessionType } from "@mandarin/shared-types";
+import type { SpeakingPhrasePrompt } from "@mandarin/shared-constants";
+import type {
+  ActivityEventInput,
+  SpeakingSessionType,
+  SpeakingWordAction,
+} from "@mandarin/shared-types";
 
 /** One persisted speaking log row, as the repository returns it. */
 export interface SpeakingLogRecord {
@@ -31,6 +36,12 @@ export interface LogSpeakingInput {
   sessionType: SpeakingSessionType;
   durationMinutes: number;
   completedAt: Date;
+}
+
+/** Validated heard/said input: the prompt is resolved from the server's own list. */
+export interface MarkSpeakingWordsInput {
+  prompt: SpeakingPhrasePrompt;
+  action: SpeakingWordAction;
 }
 
 /** Thrown by the controller-boundary validators; maps to 400 `VALIDATION_ERROR`. */

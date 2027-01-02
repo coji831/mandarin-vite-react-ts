@@ -39,20 +39,20 @@ function flag(occurredAt: Date, userId = USER): GuardrailEventRecord {
 }
 
 describe("resolveSpeakingTargetMinutes", () => {
-  it("returns the 120-minute floor when weeklyStudyHours is unset", () => {
+  it("returns the 60-minute floor when weeklyStudyHours is unset", () => {
     expect(resolveSpeakingTargetMinutes(null)).toBe(GUARDRAIL_DEFAULT_TARGET_MINUTES);
     expect(resolveSpeakingTargetMinutes(undefined)).toBe(SPEAKING_TARGET_FLOOR_MINUTES);
   });
 
   it("converts weeklyStudyHours to minutes and clamps to the floor and cap", () => {
-    expect(resolveSpeakingTargetMinutes(2)).toBe(SPEAKING_TARGET_FLOOR_MINUTES);
+    expect(resolveSpeakingTargetMinutes(1)).toBe(SPEAKING_TARGET_FLOOR_MINUTES);
     expect(resolveSpeakingTargetMinutes(3)).toBe(180);
     expect(resolveSpeakingTargetMinutes(7)).toBe(420);
     expect(resolveSpeakingTargetMinutes(30)).toBe(SPEAKING_TARGET_MAX_MINUTES);
   });
 
-  it("treats weeklyStudyHours as hours: clamp(2 x 60) is the 120-minute floor", () => {
-    expect(SPEAKING_TARGET_FLOOR_MINUTES).toBe(120);
+  it("treats weeklyStudyHours as hours: 2 hours are 120 minutes, above the 60-minute floor", () => {
+    expect(SPEAKING_TARGET_FLOOR_MINUTES).toBe(60);
     expect(resolveSpeakingTargetMinutes(2)).toBe(2 * 60);
     expect(resolveSpeakingTargetMinutes(2)).toBe(120);
   });
@@ -68,15 +68,15 @@ describe("computeWeeklySpeakingMinutes", () => {
   const target = GUARDRAIL_DEFAULT_TARGET_MINUTES;
 
   it("sums speaking minutes in the ISO week and compares them to the target", () => {
-    const events = [session(WEEK_START, 60), session(MID_WEEK, 45), session(PREVIOUS_WEEK, 200)];
+    const events = [session(WEEK_START, 30), session(MID_WEEK, 15), session(PREVIOUS_WEEK, 200)];
     const result = computeWeeklySpeakingMinutes(events, {
       userId: USER,
       weekOf: MID_WEEK,
       targetMinutes: target,
     });
-    expect(result.value).toBe(105);
+    expect(result.value).toBe(45);
     expect(result.targetMinutes).toBe(target);
-    expect(result.attainment).toBeCloseTo(105 / target);
+    expect(result.attainment).toBeCloseTo(45 / target);
     expect(result.belowTarget).toBe(true);
     expect(result.insufficient).toBe(false);
   });

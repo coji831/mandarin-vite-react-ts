@@ -71,8 +71,8 @@ describe("resolvePageMode", () => {
     expect(resolveArchetype("/start")).toBe("wizard");
     expect(resolvePageMode("/start/tone")).toBe("focus"); // Tone Gate = wizard
     expect(resolveArchetype("/start/tone")).toBe("wizard");
-    expect(resolvePageMode("/speak")).toBe("focus"); // Speaking practice = detail
-    expect(resolveArchetype("/speak")).toBe("detail");
+    expect(resolvePageMode("/speak")).toBe("browse"); // Speaking hub = overview
+    expect(resolveArchetype("/speak")).toBe("overview");
     expect(resolvePageMode("/speak/prompt")).toBe("focus"); // Speaking prompt = detail
     expect(resolveArchetype("/speak/prompt")).toBe("detail");
     expect(resolvePageMode("/read/p_00001")).toBe("focus"); // reading = detail
@@ -106,7 +106,7 @@ describe("resolvePageMode", () => {
     ["/test/results", "reports"],
     ["/read", "overview"],
     ["/read/p_00001", "detail"],
-    ["/speak", "detail"],
+    ["/speak", "overview"],
     ["/speak/prompt", "detail"],
     ["/hsk", "list"],
     ["/hsk/bridge", "wizard"],

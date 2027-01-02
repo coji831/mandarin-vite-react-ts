@@ -90,7 +90,12 @@ export interface AudioSnapshot {
  * backend. `AudioEngine` satisfies this; tests can inject fakes.
  */
 export interface AudioEngineLike {
-  playUrl(url: string, rate: number, signal: AbortSignal): Promise<PlaybackEndReason>;
+  playUrl(
+    url: string,
+    rate: number,
+    signal: AbortSignal,
+    onStart?: () => void,
+  ): Promise<PlaybackEndReason>;
   pause(): void;
   stop(): void;
   setRate(rate: number): void;
@@ -102,6 +107,6 @@ export interface AudioEngineLike {
 /** Minimal structural contract the AudioManager needs from a TTS backend. */
 export interface BrowserTTSLike {
   isAvailable(): boolean;
-  speak(text: string, rate: number, lang: string): Promise<void>;
+  speak(text: string, rate: number, lang: string, onStart?: () => void): Promise<void>;
   cancel(): void;
 }

@@ -9,7 +9,7 @@ import { HskPageView, type HskPageViewProps } from "./HskPageView";
 
 const SUMMARY: ProgressSummary = {
   level: 1,
-  words: { total: 300, read: 180, hear: null, say: null },
+  words: { total: 300, read: 180, hear: 0, say: 0 },
   characters: { total: 74, write: 20 },
   week: { days: 1, reviews: 4 },
   hasActivity: true,

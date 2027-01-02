@@ -5,9 +5,10 @@
  * MOVED from shared/lib/browserTTS.ts as part of the Audio Playback
  * consolidation (Phase A), with HARDENING:
  *   - Android-WebView absence: `speechSynthesis` absent from `window` OR
- *     present-but-broken (missing speak/cancel, or any call throws/no-ops) →
- *     `speak()` resolves immediately / reports unavailable. Never hangs, never
- *     loops, never throws.
+ *     present-but-broken (missing speak/cancel, or building the utterance
+ *     throws) → `speak()` resolves immediately / reports unavailable. A
+ *     `speechSynthesis.speak` that throws rejects, as a voice error does. Never
+ *     hangs, never loops, never throws synchronously.
  *   - `getVoices()` is async until `voiceschanged` (Safari 16+): we speak
  *     immediately with `utterance.lang` using the default voice, subscribe to
  *     `voiceschanged` once, and re-apply the zh voice when the list arrives.
@@ -15,6 +16,8 @@
  *     overlapping speech).
  *   - Keep utterances short (Chrome ~15s long-utterance pause guard) — matches
  *     current usage (single words / short sentences).
+ *   - A real voice error rejects, so the caller can say that nothing sounded.
+ *     `canceled` and `interrupted` are our own doing and resolve.
  */
 
 type SynthLike = Pick<SpeechSynthesis, "speak" | "cancel" | "getVoices"> &
@@ -35,10 +38,10 @@ export class BrowserTTS {
   }
 
   /**
-   * Speak `text`. Resolves on `onend`; also resolves on cancel/error so the
-   * caller never hangs. Resolves immediately when unavailable.
+   * Speak `text`. Resolves on `onend` and on cancel, rejects on a real voice
+   * error, so it always settles. Resolves immediately when unavailable.
    */
-  speak(text: string, rate: number, lang: string): Promise<void> {
+  speak(text: string, rate: number, lang: string, onStart?: () => void): Promise<void> {
     const synth = this.getSynth();
     if (!text || !synth) {
       return Promise.resolve();
@@ -65,24 +68,31 @@ export class BrowserTTS {
     this.activeUtterance = utterance;
     this.ensureVoiceSubscription(synth);
 
-    return new Promise<void>((resolve) => {
+    return new Promise<void>((resolve, reject) => {
       this.pendingResolve = resolve;
       let settled = false;
-      const finish = () => {
+      const finish = (failure?: Error) => {
         if (settled) return;
         settled = true;
         if (this.activeUtterance === utterance) this.activeUtterance = null;
         if (this.pendingResolve === resolve) this.pendingResolve = null;
+        utterance.onstart = null;
         utterance.onend = null;
         utterance.onerror = null;
-        resolve();
+        if (failure) reject(failure);
+        else resolve();
       };
-      utterance.onend = finish;
-      utterance.onerror = finish;
+      utterance.onstart = () => onStart?.();
+      utterance.onend = () => finish();
+      utterance.onerror = (event) => {
+        const code = event?.error;
+        const ownCancel = code === "canceled" || code === "interrupted";
+        finish(ownCancel ? undefined : new Error(`Failed to speak text: ${code ?? "unknown"}`));
+      };
       try {
         synth.speak(utterance);
-      } catch {
-        finish();
+      } catch (error) {
+        finish(new Error(`Failed to speak text: ${(error as Error)?.message ?? "unknown"}`));
       }
     });
   }

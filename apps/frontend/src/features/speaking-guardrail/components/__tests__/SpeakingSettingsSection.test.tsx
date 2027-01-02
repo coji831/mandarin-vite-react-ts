@@ -84,33 +84,33 @@ describe("SpeakingSettingsSection", () => {
     expect(await screen.findByLabelText(/speaking target/i)).toHaveValue(300);
   });
 
-  it("shows Not set for a null budget and the 120 default for no override", async () => {
+  it("shows Not set for a null budget and the 60 default for no override", async () => {
     useGate(null);
-    useStatus(120);
+    useStatus(60);
     renderSection(false);
     expect(await screen.findByText("Not set")).toBeInTheDocument();
-    expect(screen.getByLabelText(/speaking target/i)).toHaveValue(120);
+    expect(screen.getByLabelText(/speaking target/i)).toHaveValue(60);
   });
 
   it("offers the syllabus as read-only 2025 with no control", async () => {
     useGate(5);
-    useStatus(120);
+    useStatus(60);
     renderSection(false);
     const syllabus = (await screen.findByRole("heading", { name: "Syllabus" })).parentElement!;
     expect(syllabus).toHaveTextContent("2025");
     expect(syllabus.querySelector("input, select, button, [role='radio']")).toBeNull();
   });
 
-  it("rejects below 120 and above 1200 with an inline error and no request", async () => {
+  it("rejects below 60 and above 1200 with an inline error and no request", async () => {
     useGate(5);
-    useStatus(120);
+    useStatus(60);
     const puts = captureTargetPuts();
     renderSection(false);
     const input = await screen.findByLabelText(/speaking target/i);
-    for (const bad of ["119", "1201"]) {
+    for (const bad of ["59", "1201"]) {
       fireEvent.change(input, { target: { value: bad } });
       fireEvent.click(screen.getByRole("button", { name: "Save target" }));
-      const error = await screen.findByText(/from 120 to 1200/);
+      const error = await screen.findByText(/from 60 to 1200/);
       expect(input).toHaveAttribute("aria-describedby", error.id);
     }
     expect(puts).toHaveLength(0);
@@ -118,7 +118,7 @@ describe("SpeakingSettingsSection", () => {
 
   it("saves a valid target via PUT", async () => {
     useGate(5);
-    useStatus(120);
+    useStatus(60);
     const puts = captureTargetPuts();
     renderSection(false);
     const input = await screen.findByLabelText(/speaking target/i);
@@ -130,7 +130,7 @@ describe("SpeakingSettingsSection", () => {
 
   it("keeps the value and offers Retry when the save fails", async () => {
     useGate(5);
-    useStatus(120);
+    useStatus(60);
     captureTargetPuts(500);
     renderSection(false);
     const input = await screen.findByLabelText(/speaking target/i);
@@ -197,7 +197,7 @@ describe("SpeakingSettingsSection", () => {
     const requests: string[] = [];
     server.events.on("request:start", ({ request }) => requests.push(request.url));
     renderSection(true);
-    expect(await screen.findByText(/120 minutes per week \(read-only\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/60 minutes per week \(read-only\)/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sign in to set a target/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Save target" })).toBeNull();
     expect(screen.getByText("Not set")).toBeInTheDocument();

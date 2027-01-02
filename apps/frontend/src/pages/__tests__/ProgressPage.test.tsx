@@ -31,7 +31,7 @@ vi.mock("features/auth", () => ({ useAuth: () => authState }));
 
 const SUMMARY: ProgressSummary = {
   level: 1,
-  words: { total: 497, read: 3, hear: null, say: null },
+  words: { total: 497, read: 3, hear: 5, say: 2 },
   characters: { total: 74, write: 1 },
   week: { days: 1, reviews: 1 },
   hasActivity: true,
@@ -79,11 +79,13 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("draws the counts with the frame's wording, and the unmeasured skills as not counted", async () => {
+  it("draws the counts with the frame's wording, and a line each for Hear and Say", async () => {
     renderPage();
     expect(await screen.findByText("HSK 1, of 497 words:")).toBeInTheDocument();
     expect(screen.getByText("Read 3")).toBeInTheDocument();
-    expect(screen.getByText("Hear and Say not counted yet")).toBeInTheDocument();
+    expect(screen.getByText("Hear 5")).toBeInTheDocument();
+    expect(screen.getByText("Say 2")).toBeInTheDocument();
+    expect(screen.queryByText(/not counted yet/)).not.toBeInTheDocument();
     expect(screen.getByText("Write 1 of 74 writing-list characters")).toBeInTheDocument();
     expect(screen.getByText("This week: 1 day, 1 review")).toBeInTheDocument();
   });
@@ -92,11 +94,13 @@ describe("ProgressPage frames (Epic 53 / Story 53-3)", () => {
     fetchMock.mockResolvedValue({
       ...SUMMARY,
       week: { days: 2, reviews: 0 },
-      words: { ...SUMMARY.words, read: 0 },
+      words: { ...SUMMARY.words, read: 0, hear: 0, say: 0 },
     });
     renderPage();
     expect(await screen.findByText("This week: 2 days, 0 reviews")).toBeInTheDocument();
     expect(screen.getByText("Read 0")).toBeInTheDocument();
+    expect(screen.getByText("Hear 0")).toBeInTheDocument();
+    expect(screen.getByText("Say 0")).toBeInTheDocument();
   });
 
   it("shows the empty frame when there is no study activity", async () => {

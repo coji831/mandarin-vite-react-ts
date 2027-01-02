@@ -17,6 +17,7 @@ import type {
   SpeakingLogResponse,
   SpeakingStatus,
   SpeakingTargetRequest,
+  SpeakingWordsResponse,
 } from "@mandarin/shared-types";
 import type { SpeakingGuardrailRepository } from "../repositories/SpeakingGuardrailRepository.js";
 import {
@@ -24,6 +25,7 @@ import {
   type LearnerTrackReader,
   type LearningActivityReader,
   type LogSpeakingInput,
+  type MarkSpeakingWordsInput,
   type SpeakingActivityRecorder,
   type SpeakingGuardrailDependencies,
   type SpeakingLogRecord,
@@ -76,13 +78,27 @@ export class SpeakingGuardrailService {
     return toResponse(winner, true);
   }
 
-  /** The effective weekly target: the override, or the 120-minute floor. */
+  /**
+   * Mark the prompt's words as heard or said. Ids missing from the database are
+   * skipped; the time is the server's receipt time and only the first is kept.
+   */
+  async markWords(userId: string, input: MarkSpeakingWordsInput): Promise<SpeakingWordsResponse> {
+    const { prompt, action } = input;
+    const wordIds = await this.repository.findExistingWordIds(prompt.wordIds);
+    const marked = prompt.wordIds.filter((id) => wordIds.includes(id));
+    if (marked.length > 0) {
+      await this.repository.markWords(userId, marked, action, this.now());
+    }
+    return { promptId: prompt.id, action, wordIds: marked };
+  }
+
+  /** The effective weekly target: the override, or the 60-minute floor. */
   async getTarget(userId: string): Promise<number> {
     const stored = await this.repository.findTargetMinutes(userId);
     return stored ?? SPEAKING_TARGET_FLOOR_MINUTES;
   }
 
-  /** Store a target override; 120..1200 whole minutes only. */
+  /** Store a target override; 60..1200 whole minutes only. */
   async setTarget(userId: string, request: SpeakingTargetRequest): Promise<number> {
     const minutes = request.targetMinutes;
     if (

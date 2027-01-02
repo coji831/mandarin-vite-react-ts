@@ -48,6 +48,7 @@ export const ROUTE_PATTERNS = {
   speakingStatus: "/v1/speaking/status",
   speakingLog: "/v1/speaking/log",
   speakingTarget: "/v1/speaking/target",
+  speakingWords: "/v1/speaking/words",
   goalRouterDecisions: "/v1/goal-router/decisions",
   goalRouterPreview: "/v1/goal-router/preview",
   examPrepMockStart: "/v1/exam-prep/mocks/start",
@@ -303,10 +304,9 @@ export {
 // Speaking guardrail seam contract (Epic 37 / Story 37-1)
 export {
   SPEAKING_TARGET_FLOOR_MINUTES,
-  SPEAKING_PROMPT_MINUTES,
   SPEAKING_TARGET_MAX_MINUTES,
   SPEAKING_SESSION_TYPES,
-  SPEAKING_PROMPTS,
+  SPEAKING_PHRASE_PROMPTS,
   SPEAKING_TUTOR_LINKS,
   isoWeekKey,
 } from "./speaking-guardrail.js";

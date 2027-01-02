@@ -12,6 +12,8 @@ export type {
   SpeakingStatus,
   SpeakingTargetRequest,
   SpeakingTutorLink,
+  SpeakingWordAction,
+  SpeakingWordsRequest,
 } from "@mandarin/shared-types";
 
 /** Outcome of one log call: sent, kept for replay, guest-local, or rejected (not kept). */
@@ -38,4 +40,14 @@ export interface UseLogSpeakingResult {
   /** Entries waiting in the localStorage queue. */
   pendingCount: number;
   flush: () => Promise<void>;
+}
+
+/** Router state the speaking screens arrive with from each other (Epic 56 Story 56-5); read once. */
+export interface SpeakRouteState {
+  /** "Can't speak now" was pressed. */
+  speakLater?: boolean;
+  /** The prompt just finished with Done: the hub opens its log sheet. */
+  donePromptId?: string;
+  /** To `/speak/prompt`: the finished prompt the saved card shows, to be said again. */
+  redoPromptId?: string;
 }

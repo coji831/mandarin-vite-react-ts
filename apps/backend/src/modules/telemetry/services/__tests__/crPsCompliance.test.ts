@@ -46,7 +46,7 @@ function compliantInput(overrides: Partial<CrPsComplianceInput> = {}): CrPsCompl
         userId: "u1",
         type: SPEAKING_SESSION_EVENT_TYPE,
         occurredAt: IN_WEEK,
-        minutes: 120,
+        minutes: 60,
       },
     ],
     items: [item("a", true, true), item("b", true), item("c", false)],
@@ -173,7 +173,7 @@ describe("computeCrPsComplianceRows (Epic 47 / Story 47-8)", () => {
       expect(rowOf(rows, "CR-02")).toMatchObject({ value: 2 + 1, ratio: 0.5, compliant: false });
     });
 
-    it("CR-03 is compliant when the weekly minutes meet the default 120-minute target", () => {
+    it("CR-03 is compliant when the weekly minutes meet the default 60-minute target", () => {
       expect(rowOf(computeCrPsComplianceRows(compliantInput()), "CR-03")).toMatchObject({
         value: 1,
         compliant: true,

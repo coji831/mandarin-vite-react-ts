@@ -17,6 +17,10 @@ export const NOTE_FOCUS_TITLE = "Set what you are learning for, any time.";
 export const NOTE_FOCUS_LABEL = "Choose focus";
 export const NOTE_LISTENING_TITLE = "You skipped listening practice. It takes 2 minutes.";
 export const NOTE_LISTENING_LABEL = "Do it now";
+/** Everyday speaking card (Epic 56 / Story 56-7), frame `today-everyday`. */
+export const PRACTISE_SPEAKING_LABEL = "Practise speaking";
+export const speakingWeekLine = (minutes: number, target: number) =>
+  `Speaking this week: ${minutes} of ${target} minutes`;
 
 /** "N steps left", with the singular for one step. */
 export function resumeStepsLeft(count: number): string {

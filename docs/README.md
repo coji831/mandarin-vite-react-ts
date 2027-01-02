@@ -55,7 +55,7 @@ The per-class status vocabulary lives in
 **Last Updated:** December 15, 2026
 
 <!-- system-map:generated -->
-<!-- generated 2027-01-01 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
+<!-- generated 2027-01-02 by scripts/generate-system-map.mjs — DO NOT EDIT; run `npm run generate:system-map` -->
 
 ## The tree
 
@@ -136,7 +136,7 @@ Generated full tree — every tracked leaf (purpose · status · link), nested l
 | Epic 53 plan: Progress counts what the learner did, and past exams and quizzes are listed | ratified | [docs/planning/epics/epic-53.md](planning/epics/epic-53.md) |
 | Epic 54 plan: reading with tappable words, meanings, word and character sheets, and Pinyin typing | ratified | [docs/planning/epics/epic-54.md](planning/epics/epic-54.md) |
 | Epic 55 plan: HSK goal and level page, writing from memory, mock exam, quick test and grammar by level | draft | [docs/planning/epics/epic-55.md](planning/epics/epic-55.md) |
-| Epic 56 plan: speaking hub with timed prompts, a speaking log, a weekly target and audio drills | draft | [docs/planning/epics/epic-56.md](planning/epics/epic-56.md) |
+| Epic 56 plan: speaking hub with short phrase prompts, a speaking log and a weekly target | draft | [docs/planning/epics/epic-56.md](planning/epics/epic-56.md) |
 | Epic 57 plan: library, settings, assistant and feedback move to the new design and replaced screens are removed | draft | [docs/planning/epics/epic-57.md](planning/epics/epic-57.md) |
 | Epic 58 plan: account export and deletion, security scan, alerts, load test and launch sign-off | draft | [docs/planning/epics/epic-58.md](planning/epics/epic-58.md) |
 
@@ -502,7 +502,7 @@ Full-system documentation coverage per area. Detail + doc-debt queue live in the
 
 ## Flags
 
-- ⚠️ shared/components/README.md lists 7 of 45 shared components — stale
+- ⚠️ shared/components/README.md lists 7 of 46 shared components — stale
 - ⚠️ A1 auth: review (2026-07-20 > 6 weeks)
 - ⚠️ A1 character-hub: review (2026-07-22 > 6 weeks)
 - ⚠️ A1 foundations: review (2026-10-30 > 6 weeks)

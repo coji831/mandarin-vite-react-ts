@@ -11,6 +11,8 @@
  */
 export interface AudioEventMap {
   playing: { type: "playing"; index: number };
+  /** Sound has begun: the media element or the utterance reported it. `playing` is only the intent. */
+  started: { type: "started"; index: number };
   paused: { type: "paused"; index: number | null };
   stopped: { type: "stopped" };
   indexchange: { type: "indexchange"; index: number | null };

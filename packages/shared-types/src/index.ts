@@ -831,6 +831,21 @@ export interface SpeakingTargetRequest {
   targetMinutes: number;
 }
 
+// Epic 56 / Story 56-2: per-word heard/said marks (`POST /v1/speaking/words`)
+export type SpeakingWordAction = "heard" | "said";
+
+export interface SpeakingWordsRequest {
+  promptId: string;
+  action: SpeakingWordAction;
+}
+
+export interface SpeakingWordsResponse {
+  promptId: string;
+  action: SpeakingWordAction;
+  /** The prompt's words that are now marked; ids missing from the database are left out. */
+  wordIds: string[];
+}
+
 /** Readiness diagnostic of the pivot status (Epic 40 / Story 40-5). Diagnostic, never a score. */
 export interface PivotReadiness {
   /** Trailing-7-day reveal taps / reader tokens opened; `null` when the denominator is 0. */

@@ -28,6 +28,7 @@ import { clearPhaseGateCache, purgeLegacyPhaseGateResidue } from "shared/service
 import type { AuthContextValue, LoginCredentials, RegisterData, User } from "../types";
 import { authService } from "../services";
 import { readAuthError } from "../utils/authErrors";
+import { forgetSessionOwner, rememberSessionOwner, touchSessionOwner } from "../utils/sessionOwner";
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -60,6 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => {
+    if (user) rememberSessionOwner(user.id);
+  }, [user]);
   // True while this browser believes it is signed in: a stored token or a user.
   // A guest's failed boot refresh must not read as an expired session.
   const hadSessionRef = useRef(!!localStorage.getItem(TOKEN_KEY));
@@ -128,10 +132,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           hadSessionRef.current = true;
         }
       } catch {
-        // Refresh failed — the shared refresh already cleared the token and
-        // user (via the logout callback). Just ensure no stale local token,
-        // and no gate cached for the identity that was just lost.
-        localStorage.removeItem(TOKEN_KEY);
+        // A refused session was already cleared by the shared refresh (via the
+        // logout callback). Any other failure says nothing about the session,
+        // so the token stays for the next try; only the gate cache goes.
         clearPhaseGateCache();
       } finally {
         if (isMounted) {
@@ -163,6 +166,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Background refresh failed — will retry next interval
         }
       }
+      // A valid access token means the session is live, whoever renewed it: a
+      // tab left open must not let its owner lapse.
+      const current = localStorage.getItem(TOKEN_KEY);
+      if (current && !isTokenExpired(current)) touchSessionOwner();
     }, REFRESH_CHECK_INTERVAL);
 
     return () => clearInterval(intervalId);
@@ -176,7 +183,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(TOKEN_KEY);
       clearPhaseGateCache();
       setUser(null);
-      if (hadSessionRef.current) setSessionExpired(true);
+      // A refused refresh also answers every signed-out page load; only a
+      // session this browser still held has ended here.
+      if (hadSessionRef.current) {
+        hadSessionRef.current = false;
+        setSessionExpired(true);
+        touchSessionOwner();
+      }
     };
 
     setLogoutCallback(handleApiClientLogout);
@@ -262,6 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearPhaseGateCache();
       setUser(null);
       hadSessionRef.current = false;
+      forgetSessionOwner();
       setSessionExpired(false);
       setIsLoading(false);
     }

@@ -84,6 +84,6 @@ export const TAB_HIDDEN_SCREENS: TabHiddenScreen[] = [
   { path: quick_test_intro, closeTo: hsk_page, ownExit: true },
   { path: quick_test_question, closeTo: hsk_page, ownExit: true },
   { path: quick_test_result, closeTo: hsk_page, ownExit: true },
-  { path: speak_prompt, closeTo: speak_page },
+  { path: speak_prompt, closeTo: speak_page, ownExit: true },
   { path: auth_page, closeTo: dashboard_page, subPages: true, ownExit: true },
 ];

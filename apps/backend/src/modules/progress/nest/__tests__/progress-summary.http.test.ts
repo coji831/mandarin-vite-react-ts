@@ -19,7 +19,7 @@ vi.mock("../../../../shared/utils/logger.js", () => ({
 
 const SUMMARY = {
   level: 1,
-  words: { total: 497, read: 3, hear: null, say: null },
+  words: { total: 497, read: 3, hear: 5, say: 2 },
   characters: { total: 72, write: 1 },
   week: { days: 2, reviews: 9 },
   hasActivity: true,

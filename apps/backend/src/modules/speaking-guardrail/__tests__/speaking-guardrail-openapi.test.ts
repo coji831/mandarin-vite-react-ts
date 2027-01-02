@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
-import { ROUTE_PATTERNS } from "@mandarin/shared-constants";
+import { ROUTE_PATTERNS, SPEAKING_TARGET_FLOOR_MINUTES } from "@mandarin/shared-constants";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const doc = yaml.load(
@@ -21,10 +21,22 @@ describe("speaking guardrail openapi (Epic 37 / Story 37-2)", () => {
     [ROUTE_PATTERNS.speakingStatus, "get"],
     [ROUTE_PATTERNS.speakingLog, "post"],
     [ROUTE_PATTERNS.speakingTarget, "put"],
+    [ROUTE_PATTERNS.speakingWords, "post"],
   ])("declares %s %s with bearer auth", (route, method) => {
     const op = doc.paths[route]?.[method];
     expect(op).toBeDefined();
     expect(op.security).toEqual([{ bearerAuth: [] }]);
+  });
+
+  it("declares a 60-minute minimum for the target", () => {
+    const put = doc.paths[ROUTE_PATTERNS.speakingTarget].put as unknown as {
+      requestBody: {
+        content: Record<string, { schema: { properties: { targetMinutes: { minimum: number } } } }>;
+      };
+    };
+    expect(
+      put.requestBody.content["application/json"].schema.properties.targetMinutes.minimum,
+    ).toBe(SPEAKING_TARGET_FLOOR_MINUTES);
   });
 
   it("keeps the Epic 31 attempts path", () => {

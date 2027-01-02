@@ -21,25 +21,21 @@ describe("parseLogBody", () => {
     expect(parsed.completedAt).toEqual(new Date(valid.completedAt));
   });
 
-  it("accepts the 1 and 240 external bounds, rejects 0 and 241", () => {
-    expect(parseLogBody({ ...valid, durationMinutes: 1 }, NOW).durationMinutes).toBe(1);
-    expect(parseLogBody({ ...valid, durationMinutes: 240 }, NOW).durationMinutes).toBe(240);
-    expect(() => parseLogBody({ ...valid, durationMinutes: 0 }, NOW)).toThrow(
-      SpeakingValidationError,
-    );
-    expect(() => parseLogBody({ ...valid, durationMinutes: 241 }, NOW)).toThrow(
-      SpeakingValidationError,
-    );
-  });
-
-  it("requires a prompt log to be exactly 15 minutes", () => {
-    expect(
-      parseLogBody({ ...valid, sessionType: "prompt", durationMinutes: 15 }, NOW),
-    ).toBeTruthy();
-    expect(() =>
-      parseLogBody({ ...valid, sessionType: "prompt", durationMinutes: 14 }, NOW),
-    ).toThrow(SpeakingValidationError);
-  });
+  it.each(["external", "prompt"])(
+    "accepts 1, 5, 7 and 240 minutes and rejects 0 and 241 for a %s log",
+    (sessionType) => {
+      for (const durationMinutes of [1, 5, 7, 240]) {
+        expect(parseLogBody({ ...valid, sessionType, durationMinutes }, NOW).durationMinutes).toBe(
+          durationMinutes,
+        );
+      }
+      for (const durationMinutes of [0, 241]) {
+        expect(() => parseLogBody({ ...valid, sessionType, durationMinutes }, NOW)).toThrow(
+          SpeakingValidationError,
+        );
+      }
+    },
+  );
 
   it("rejects a completedAt in the future but tolerates 60 s of skew", () => {
     expect(() => parseLogBody({ ...valid, completedAt: "2026-12-14T08:05:00.000Z" }, NOW)).toThrow(

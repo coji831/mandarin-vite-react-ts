@@ -104,9 +104,9 @@ export const learnRoutes = (
         </RegisteredOnlyRoute>
       }
     />
-    {/* Speaking practice (Epic 31 Story 31-7) — unguarded (A25); format via ?format= */}
+    {/* Speaking hub (Epic 56 Story 56-4) — unguarded (A25); a guest's minutes stay on the device. */}
     <Route path={speak_page} element={<SpeakingPage />} />
-    {/* Speaking guardrail prompt (Epic 37 Story 37-6) — unguarded; guest logs stay local. */}
+    {/* Speaking prompt screen (Epic 56 Story 56-5) — unguarded; guest logs stay local. */}
     <Route path={speak_prompt} element={<SpeakingPromptPage />} />
     {/* Writing practice trace canvas (Epic 36 Story 36-3) — unguarded; rating needs auth. */}
     <Route path={write_page} element={<WritingPracticePage />} />

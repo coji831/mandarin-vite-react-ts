@@ -1,0 +1,12 @@
+/**
+ * @file features/speaking-guardrail/components/SpeakPromptView.css
+ * @description The prompt screen fills the screen so its last two buttons sit at the bottom (wireframe).
+ */
+.speak-prompt,
+.speak-prompt > .page-stack {
+  flex: 1 0 auto;
+}
+
+.speak-prompt__push {
+  margin-top: auto;
+}

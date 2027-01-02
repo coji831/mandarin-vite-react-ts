@@ -476,6 +476,50 @@ describe("AudioManager", () => {
     expect(manager.getSnapshot().currentIndex).toBe(1);
   });
 
+  it("a TTS voice error is reported as skipped, not as a normal end", async () => {
+    const tts = createFakeTts();
+    tts.speak.mockRejectedValue(new Error("Failed to speak text: synthesis-failed"));
+    const items: PlayableItem[] = [
+      { id: "i0", candidates: [{ kind: "tts", text: "你好", lang: "zh-CN" }] },
+    ];
+    const manager = createAudioManager({
+      engine: createFakeEngine(),
+      tts,
+      behavior: singleBehavior(items),
+      autoplayPolicy: () => "allowed",
+    });
+    const skipped = collect(manager, "skipped");
+
+    await manager.load(items);
+    manager.play(0);
+
+    await vi.waitFor(() => expect(skipped).toHaveLength(1));
+    expect(manager.getSnapshot().status).toBe("stopped");
+  });
+
+  it("drops a started reported by a playback that has been replaced", async () => {
+    const engine = createFakeEngine();
+    const manager = createAudioManager({
+      engine,
+      tts: createFakeTts(),
+      behavior: singleBehavior(urlItems3),
+      autoplayPolicy: () => "allowed",
+    });
+    const started = collect(manager, "started");
+
+    await manager.load(urlItems3);
+    manager.play(0);
+    manager.play(1);
+    await vi.waitFor(() => expect(engine.playUrl).toHaveBeenCalledTimes(2));
+    const onStart = (call: number) =>
+      (engine.playUrl.mock.calls[call] as unknown[])[3] as () => void;
+
+    onStart(0)();
+    expect(started).toHaveLength(0);
+    onStart(1)();
+    expect(started).toHaveLength(1);
+  });
+
   it("a TTS candidate speaks with the right text/lang and advances", async () => {
     const engine = createFakeEngine();
     const tts = createFakeTts();

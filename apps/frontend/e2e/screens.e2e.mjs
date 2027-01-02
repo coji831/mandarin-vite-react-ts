@@ -49,10 +49,10 @@ const JOBS = Number(process.env.SCREEN_JOBS ?? 4);
 const [SHARD, SHARDS] = (process.env.SCREEN_SHARD ?? "1/1").split("/").map(Number);
 assert.ok(SHARD >= 1 && SHARD <= SHARDS, `SCREEN_SHARD must be like 1/3`);
 /**
- * The epic being built, from `EPIC=<n>` (default 54). Entries waiting for a later epic fail until that epic is built,
+ * The epic being built, from `EPIC=<n>` (default 56). Entries waiting for a later epic fail until that epic is built,
  * so the run is always the one for the epic named.
  */
-const EPIC = Number(process.env.EPIC ?? 54);
+const EPIC = Number(process.env.EPIC ?? 56);
 assert.ok(Number.isInteger(EPIC), `EPIC must be an epic number, got "${process.env.EPIC}"`);
 const SPINE_ISSUE = /^https:\/\/github\.com\/coji831\/spine\/issues\/\d+$/;
 /** A guest page taller than a phone screen, ending in a focusable control. */
@@ -86,7 +86,6 @@ const SCREENS = [
     id: "today-everyday",
     address: "/",
     state: { auth: "user" },
-    textDiffers: [{ text: "Speaking this week", epic: 56 }],
   },
   // Guest Today (epic 52 / story 52-5) is built: the guest `/` is compared with its frame.
   { id: "today-guest", address: "/", state: { auth: "guest" } },
@@ -408,13 +407,46 @@ const SCREENS = [
       characterText: "No card for this character yet",
     },
   },
+  // Epic 56 / Story 56-4: the speaking hub. The week reads 20 minutes until the log sheet saves the suggested 5.
+  { id: "speak", address: "/speak", state: { auth: "user" } },
+  { id: "speak-guest", address: "/speak", state: { auth: "guest" } },
+  // Both reached through Done on the prompt screen: the sheet opens over the hub (its week line is behind the sheet),
+  // and after Save the card keeps the finished prompt.
   {
-    id: "speak",
-    address: "/speak",
-    state: { auth: "guest" },
-    rebuiltIn: 56,
-    // With no backend the page is its error state, which has no heading.
-    differs: { menuOnTitleRow: { built: false, epic: 56, why: "the error state has no title" } },
+    id: "speak-log",
+    address: "/speak/prompt",
+    state: {
+      auth: "user",
+      press: ["Done"],
+      waitForButton: "Save",
+      waitForText: "This week: 20 of 60 minutes",
+    },
+  },
+  {
+    id: "speak-saved",
+    address: "/speak/prompt",
+    state: {
+      auth: "user",
+      press: ["Done", "Save"],
+      waitForText: "This week: 25 of 60 minutes",
+    },
+  },
+  // Stories 56-5 and 56-6: the prompt screen, the blocked microphone (Record is refused) and "Can't speak now".
+  { id: "speak-prompt", address: "/speak/prompt", state: { auth: "user" } },
+  {
+    id: "speak-nomic",
+    address: "/speak/prompt",
+    state: {
+      auth: "user",
+      micDenied: true,
+      press: ["Record"],
+      waitForText: "The microphone is blocked.",
+    },
+  },
+  {
+    id: "speak-later",
+    address: "/speak/prompt",
+    state: { auth: "user", press: ["Can't speak now"], waitForText: "Kept for later." },
   },
   { id: "hsk", address: "/hsk", state: { auth: "user" } },
   { id: "hsk-guest", address: "/hsk", state: { auth: "guest" } },
@@ -452,7 +484,13 @@ const SCREENS = [
     address: "/hsk/quick-test",
     state: { auth: "user", press: ["Begin"], answer: { count: 10, heading: "7 of 10" } },
   },
-  { id: "progress", address: "/progress", state: { auth: "user", progress: "numbers" } },
+  // Epic 56 / Story 56-8: the frame's one "not counted yet" line is now "Hear {n}" and "Say {n}" (owner decision).
+  {
+    id: "progress",
+    address: "/progress",
+    state: { auth: "user", progress: "numbers" },
+    textDiffers: [{ text: "Hear and Say not counted yet", signedOff: "2027-01-01" }],
+  },
   { id: "progress-empty", address: "/progress", state: { auth: "user", progress: "empty" } },
   { id: "progress-guest", address: "/progress", state: { auth: "guest" } },
   { id: "progress-loading", address: "/progress", state: { auth: "user", progress: "loading" } },
@@ -692,18 +730,18 @@ const DUE_ITEMS = [
 
 /**
  * The Progress summary a signed-in learner gets (Epic 53). The numbers are the wireframe frame's own, so the frame's
- * copy compares line for line; `state.progress` picks the empty, loading or error variant.
+ * copy compares line for line (the frame has no Hear and Say numbers, so those two are samples); `state.progress` picks the empty, loading or error variant.
  */
 const PROGRESS_SUMMARY = {
   level: 1,
-  words: { total: 300, read: 180, hear: null, say: null },
+  words: { total: 300, read: 180, hear: 42, say: 17 },
   characters: { total: 74, write: 20 },
   week: { days: 5, reviews: 48 },
   hasActivity: true,
 };
 const PROGRESS_EMPTY = {
   level: 1,
-  words: { total: 300, read: 0, hear: null, say: null },
+  words: { total: 300, read: 0, hear: 0, say: 0 },
   characters: { total: 74, write: 0 },
   week: { days: 0, reviews: 0 },
   hasActivity: false,
@@ -881,6 +919,8 @@ function savedRun(state) {
  */
 async function stubApi(page, state) {
   const auth = state.auth;
+  // Speaking minutes of the week, as the `speak` frame reads them; a logged session adds to them.
+  let speakingMinutes = 20;
   await page.route(/\/v1\//, async (route) => {
     const req = route.request();
     if (!["fetch", "xhr"].includes(req.resourceType())) return route.continue();
@@ -984,6 +1024,14 @@ async function stubApi(page, state) {
       if (path.endsWith("/v1/quick-test/last"))
         return json(200, { success: true, data: { markedCount: 0 } });
       if (path.endsWith("/v1/grammar/patterns")) return json(200, GRAMMAR_LIST);
+      // Speaking hub (Epic 56): the week against the 60-minute target, and the session the log sheet saves.
+      if (path.endsWith("/v1/speaking/status"))
+        return json(200, { weekMinutes: speakingMinutes, targetMinutes: 60 });
+      if (path.endsWith("/v1/speaking/log")) {
+        const body = req.postDataJSON();
+        speakingMinutes += body.durationMinutes;
+        return json(200, { ...body, id: "sl-1", replayed: false });
+      }
       // Progress (Epic 53): `state.progress` picks the variant; the summary read is the only one the page makes.
       if (path.endsWith("/v1/progress/summary")) {
         // An ended sign-in: the read is refused, the refresh is refused too, so the page shows the expired frame.
@@ -1093,6 +1141,13 @@ async function openScreen(browser, viewport, address, state) {
         "mandarin:run-summary:v1:u-e2e",
         JSON.stringify({ reviewed: 14, movedUp: 3, date: new Date().toDateString() }),
       );
+    });
+  }
+  // The learner refuses the microphone when Record asks for it.
+  if (state.micDenied) {
+    await context.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = () =>
+        Promise.reject(new DOMException("denied", "NotAllowedError"));
     });
   }
   const page = await context.newPage();
@@ -1261,7 +1316,10 @@ function readApp(page) {
     return {
       tabs: tabs.map(text),
       currentTab: current ? text(current) : null,
-      menuButton: all(document, "header button").some((el) => text(el) === "Menu"),
+      // Under a sheet the title row is covered: like the tabs, the Menu then counts only when it can be hit.
+      menuButton: all(document, "header button").some(
+        (el) => text(el) === "Menu" && (!dialog || hit(el)),
+      ),
       menu: dialog && {
         entries: all(dialog, "nav a").map(text),
         // An empty line (the sheet's live region for save status) is not a note.

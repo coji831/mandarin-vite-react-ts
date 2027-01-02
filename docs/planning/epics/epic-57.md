@@ -1,7 +1,7 @@
 ---
 purpose: "Epic 57 plan: library, settings, assistant and feedback move to the new design and replaced screens are removed"
 status: draft
-last-verified: 2026-12-31
+last-verified: 2027-01-02
 type: planning
 epic-status: planned
 dependencies: [50, 51, 52, 53, 54, 55, 56]
@@ -33,12 +33,15 @@ dependencies: [50, 51, 52, 53, 54, 55, 56]
 - From 50: add the Feedback menu entry; give Settings, Profile and the library pages their Back control; remove the unused `TopNav`.
 - From 51 and 53: the due-word review that "See everything waiting" opens moves with the review screens; "Report" on an answer.
 - From 54: "Report" on the word sheet; remove the lexical hub sheet and its invalid `animation` (`HubSheet.css:15`).
+- From 56: delete the epic 31 shadowing code (`apps/frontend/src/features/speaking` and `POST /v1/speaking/attempts`), keeping any scoring service the tone gate still uses.
+- From 56: remove the unused `DashboardSections`, and the `guardrail_nudges_enabled` flag key, which gates nothing.
 
 **Open questions for the plan:**
 
 - Where feedback and reports are stored and who reads them.
 - What happens to the Profile page: no frame draws it.
 - Which screens are removed; list them with the callers of each.
+- From 56: keep or move the weekly speaking-target control on Settings (56 keeps it, minimum 60).
 
 **Close criteria:** the [closure contract](../README.md#closure-contract-epics-2749); `EPIC=57` in the screen check with
 no Must or Should open; the wireframe audit before the PR merges.

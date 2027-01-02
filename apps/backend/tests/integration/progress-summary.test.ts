@@ -2,7 +2,8 @@
  * @file apps/backend/tests/integration/progress-summary.test.ts
  * @description DB-backed proof for Epic 53 / Story 53-2: the Progress summary over the real seed and real rows. A study
  *   action just before Monday 00:00 local is last week and one just after is this week; "reviews" counts ratings only;
- *   counts match the seed, and a word tagged at two levels is counted once. The expected totals are read from the
+ *   counts match the seed, and a word tagged at two levels is counted once. Story 56-3:
+ *   heard and said records count within the asked level, for this learner only. The expected totals are read from the
  *   seeded database here, not hard-coded.
  */
 import crypto from "node:crypto";
@@ -102,7 +103,7 @@ describe("Progress summary on the real database (Epic 53 / Story 53-2)", () => {
       const summary = await service.summary(fresh, OFFSET, NOW);
       expect(summary).toEqual({
         level: 1,
-        words: { total: expectedWords, read: 0, hear: null, say: null },
+        words: { total: expectedWords, read: 0, hear: 0, say: 0 },
         characters: { total: expectedWriting, write: 0 },
         week: { days: 0, reviews: 0 },
         hasActivity: false,
@@ -136,7 +137,7 @@ describe("Progress summary on the real database (Epic 53 / Story 53-2)", () => {
 
     const summary = await service.summary(userId, OFFSET, NOW);
 
-    expect(summary.words).toEqual({ total: expectedWords, read: 1, hear: null, say: null });
+    expect(summary.words).toEqual({ total: expectedWords, read: 1, hear: 0, say: 0 });
     expect(summary.characters).toEqual({ total: expectedWriting, write: 1 });
   });
 
@@ -182,5 +183,71 @@ describe("Progress summary on the real database (Epic 53 / Story 53-2)", () => {
 
     // Local days this week: Monday (the rating at Mon 00:00), Tuesday (listening), Wednesday (rating): 3 days.
     expect(summary.week).toEqual({ days: 3, reviews: 2 });
+  });
+});
+
+describe("Progress Hear and Say on the real database (Epic 56 / Story 56-3)", () => {
+  const speaker = `${userId}-speaker`;
+  const other = `${userId}-other`;
+  const at = new Date("2026-12-29T03:00:00.000Z");
+  let shared: string[] = [];
+  let level1 = "";
+  let level2Only = "";
+  let outside = "";
+
+  beforeAll(async () => {
+    for (const id of [speaker, other]) {
+      await prisma.user.create({
+        data: { id, email: `${id}@fixture.invalid`, passwordHash: "fixture-not-a-real-hash" },
+      });
+    }
+    const repository = new ProgressSummaryRepository();
+    const one = await repository.wordIds(1);
+    const two = await repository.wordIds(2);
+    level2Only = two.find((id) => !one.includes(id)) ?? "";
+    shared = one.filter((id) => !two.includes(id)).slice(0, 2);
+    level1 = shared[0] ?? "";
+    const beyond = await prisma.word.findFirst({
+      where: { wordHskLevels: { none: { hskLevel: { in: [1, 2] } } } },
+      select: { id: true },
+    });
+    outside = beyond?.id ?? "";
+    if (shared.length < 2 || !level2Only || !outside)
+      throw new Error("Failed to find seeded words for the Story 56-3 level cases");
+  });
+
+  afterAll(async () => {
+    // The speaking records cascade with their user.
+    await prisma.user.deleteMany({ where: { id: { in: [speaker, other] } } });
+  });
+
+  it("a learner with only a heard record has activity", async () => {
+    await prisma.speakingWordRecord.create({
+      data: { userId: speaker, wordId: level1, heardAt: at },
+    });
+
+    const summary = await service.summary(speaker, OFFSET, NOW);
+
+    expect(summary.words).toMatchObject({ read: 0, hear: 1, say: 0 });
+    expect(summary.week).toEqual({ days: 0, reviews: 0 });
+    expect(summary.hasActivity).toBe(true);
+  });
+
+  it("counts each time set, within the asked level and for this learner only", async () => {
+    await prisma.speakingWordRecord.createMany({
+      data: [
+        { userId: speaker, wordId: shared[1]!, heardAt: at, saidAt: at },
+        { userId: speaker, wordId: level2Only, saidAt: at },
+        { userId: speaker, wordId: outside, heardAt: at, saidAt: at },
+        { userId: other, wordId: level1, heardAt: at, saidAt: at },
+        { userId: other, wordId: level2Only, heardAt: at },
+      ],
+    });
+
+    const first = await service.summary(speaker, OFFSET, NOW, 1);
+    const second = await service.summary(speaker, OFFSET, NOW, 2);
+
+    expect(first.words).toMatchObject({ hear: 2, say: 1 });
+    expect(second.words).toMatchObject({ hear: 0, say: 1 });
   });
 });

@@ -101,6 +101,23 @@ describe("BrowserTTS", () => {
     await expect(p).resolves.toBeUndefined();
   });
 
+  it("rejects when the utterance fails, which is not a normal end", async () => {
+    const synth = installFakeSpeechSynthesis([zhVoice]);
+    const tts = new BrowserTTS();
+    const p = tts.speak("你好", 1, "zh-CN");
+    synth.emitError("synthesis-failed");
+    await expect(p).rejects.toThrow("Failed to speak text: synthesis-failed");
+  });
+
+  it("rejects when speechSynthesis.speak throws", async () => {
+    const synth = installFakeSpeechSynthesis([zhVoice]);
+    synth.speak.mockImplementation(() => {
+      throw new Error("broken");
+    });
+    const tts = new BrowserTTS();
+    await expect(tts.speak("你好", 1, "zh-CN")).rejects.toThrow("Failed to speak text");
+  });
+
   it("resolves immediately when no text is provided", async () => {
     installFakeSpeechSynthesis([zhVoice]);
     const tts = new BrowserTTS();

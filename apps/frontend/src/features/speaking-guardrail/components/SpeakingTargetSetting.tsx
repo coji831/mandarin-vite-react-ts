@@ -1,7 +1,7 @@
 /**
  * @file components/SpeakingTargetSetting.tsx
  * @description The weekly speaking target editor (Epic 37 Story 37-7). A number
- * field bounded 120..1200 and a primary "Save target" button. Out-of-range input
+ * field bounded 60..1200 and a primary "Save target" button. Out-of-range input
  * shows an inline field error and makes no request. A failed save keeps the typed
  * value and shows `role="alert"` with a Retry. Guests see the read-only default
  * and a sign-in hint; they never reach the service. Draft and outcome state live in
@@ -17,7 +17,7 @@ import { useSpeakingTargetSetting } from "../hooks/useSpeakingTargetSetting";
 
 export interface SpeakingTargetSettingProps {
   isGuest: boolean;
-  /** Saved override in minutes; null or undefined shows the 120 default. */
+  /** Saved override in minutes; null or undefined shows the 60 default. */
   targetMinutes: number | null | undefined;
   /** The saved value could not be read: the field is blank and nothing can be written. */
   disabled?: boolean;

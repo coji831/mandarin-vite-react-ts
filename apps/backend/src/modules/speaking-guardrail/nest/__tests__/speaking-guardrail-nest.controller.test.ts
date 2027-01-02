@@ -44,6 +44,7 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
     getStatus: vi.fn(),
     log: vi.fn(),
     setTarget: vi.fn(),
+    markWords: vi.fn(),
   };
   const jwt = { verifyAccessToken: vi.fn() };
 
@@ -53,9 +54,8 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
       providers: [
         { provide: SpeakingGuardrailService, useValue: service },
         { provide: JwtService, useValue: jwt },
-        // Hermetic: the guardrail flag is ON; the flag is proved against the database in
-        // tests/integration/release-flag-gated-surfaces.test.ts.
-        { provide: ReleaseFlagEvaluator, useValue: { isEnabled: async () => true } },
+        // Every flag is OFF: the speaking routes must answer anyway.
+        { provide: ReleaseFlagEvaluator, useValue: { isEnabled: async () => false } },
         RequireAuthGuard,
         ReleaseFlagGuard,
       ],
@@ -77,13 +77,14 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
     vi.clearAllMocks();
   });
 
-  it("declares RequireAuthGuard on the controller and the three paths match ROUTE_PATTERNS", () => {
+  it("declares RequireAuthGuard on the controller and the four paths match ROUTE_PATTERNS", () => {
     const guards = Reflect.getMetadata(GUARDS_METADATA, SpeakingGuardrailNestController);
     expect(guards).toContain(RequireAuthGuard);
-    expect(guards).toContain(ReleaseFlagGuard);
+    expect(guards).not.toContain(ReleaseFlagGuard);
     expect(ROUTE_PATTERNS.speakingStatus).toBe("/v1/speaking/status");
     expect(ROUTE_PATTERNS.speakingLog).toBe("/v1/speaking/log");
     expect(ROUTE_PATTERNS.speakingTarget).toBe("/v1/speaking/target");
+    expect(ROUTE_PATTERNS.speakingWords).toBe("/v1/speaking/words");
   });
 
   it("rejects unauthenticated requests with the guard envelope", async () => {
@@ -93,14 +94,67 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
     expect(service.getStatus).not.toHaveBeenCalled();
   });
 
+  it("POST /words answers 401 without sign-in", async () => {
+    const res = await request(app.getHttpServer())
+      .post("/v1/speaking/words")
+      .send({ promptId: "ask-name", action: "heard" });
+    expect(res.status).toBe(401);
+    expect(service.markWords).not.toHaveBeenCalled();
+  });
+
   describe("authenticated", () => {
     beforeEach(() => {
       jwt.verifyAccessToken.mockReturnValue({ userId: "user-1", email: "a@b.c" });
     });
     const auth = (r: request.Test) => r.set("Authorization", "Bearer token");
 
+    it("POST /words passes the server's own prompt to the service", async () => {
+      const response = { promptId: "ask-name", action: "heard", wordIds: ["w_00271"] };
+      service.markWords.mockResolvedValue(response);
+      const res = await auth(request(app.getHttpServer()).post("/v1/speaking/words")).send({
+        promptId: "ask-name",
+        action: "heard",
+        wordIds: ["w_client"],
+      });
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual(response);
+      const [userId, input] = service.markWords.mock.calls[0];
+      expect(userId).toBe("user-1");
+      expect(input.action).toBe("heard");
+      expect(input.prompt.wordIds).toEqual(["w_00271", "w_00176", "w_00328", "w_00245"]);
+    });
+
+    it.each([
+      { promptId: "nope", action: "heard" },
+      { promptId: "ask-name", action: "seen" },
+      { action: "said" },
+      { promptId: "ask-name" },
+      [],
+    ])("POST /words rejects %j with 400", async (body) => {
+      const res = await auth(request(app.getHttpServer()).post("/v1/speaking/words")).send(body);
+      expect(res.status).toBe(400);
+      expect(res.body).toMatchObject({
+        code: "VALIDATION_ERROR",
+        message: "Failed to save speaking words",
+      });
+      expect(service.markWords).not.toHaveBeenCalled();
+    });
+
+    it("POST /words failure -> 500 SAVE_FAILED envelope", async () => {
+      service.markWords.mockRejectedValue(new Error("db down"));
+      const res = await auth(request(app.getHttpServer()).post("/v1/speaking/words")).send({
+        promptId: "ask-name",
+        action: "said",
+      });
+      expect(res.status).toBe(500);
+      expect(res.body).toMatchObject({
+        code: "SAVE_FAILED",
+        message: "Failed to save speaking words",
+      });
+    });
+
     it("GET /status returns the service status", async () => {
-      const status = { isoWeekKey: "2026-W51", weekMinutes: 0, targetMinutes: 120 };
+      const status = { isoWeekKey: "2026-W51", weekMinutes: 0, targetMinutes: 60 };
       service.getStatus.mockResolvedValue(status);
       const res = await auth(request(app.getHttpServer()).get("/v1/speaking/status"));
       expect(res.status).toBe(200);
@@ -132,6 +186,36 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
       );
     });
 
+    it.each([5, 7])("POST /log accepts a prompt of %i minutes", async (durationMinutes) => {
+      service.log.mockResolvedValue({ ...LOG_RESPONSE, sessionType: "prompt", durationMinutes });
+      const res = await auth(request(app.getHttpServer()).post("/v1/speaking/log")).send({
+        ...validBody(),
+        sessionType: "prompt",
+        durationMinutes,
+      });
+      expect(res.status).toBe(200);
+      expect(service.log).toHaveBeenCalledWith(
+        "user-1",
+        expect.objectContaining({ sessionType: "prompt", durationMinutes }),
+      );
+    });
+
+    it("PUT /target answers 400 for 59 and 200 for 60 with the real target rule", async () => {
+      const repository = { upsertTargetMinutes: vi.fn(async (_u: string, m: number) => m) };
+      const real = new SpeakingGuardrailService(repository as never, {} as never);
+      service.setTarget.mockImplementation((userId: string, body: { targetMinutes: number }) =>
+        real.setTarget(userId, body),
+      );
+      const put = (targetMinutes: number) =>
+        auth(request(app.getHttpServer()).put("/v1/speaking/target")).send({ targetMinutes });
+
+      expect((await put(59)).status).toBe(400);
+      expect(repository.upsertTargetMinutes).not.toHaveBeenCalled();
+      const ok = await put(60);
+      expect(ok.status).toBe(200);
+      expect(ok.body).toEqual({ targetMinutes: 60 });
+    });
+
     it("POST /log replay returns success with replayed true", async () => {
       service.log.mockResolvedValue({ ...LOG_RESPONSE, replayed: true });
       const res = await auth(request(app.getHttpServer()).post("/v1/speaking/log")).send(
@@ -143,7 +227,7 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
 
     it.each([
       ["duration 241", { durationMinutes: 241 }],
-      ["prompt not 15", { sessionType: "prompt", durationMinutes: 10 }],
+      ["prompt 241", { sessionType: "prompt", durationMinutes: 241 }],
       ["future completedAt", { completedAt: new Date(Date.now() + 3_600_000).toISOString() }],
       ["missing clientLogId", { clientLogId: undefined }],
     ])("POST /log %s -> 400 VALIDATION_ERROR", async (_name, patch) => {
@@ -184,7 +268,7 @@ describe("SpeakingGuardrailNestController (Epic 37 / Story 37-2)", () => {
       const { SpeakingValidationError } = await import("../../types/index.js");
       service.setTarget.mockRejectedValue(new SpeakingValidationError("out of range"));
       const res = await auth(request(app.getHttpServer()).put("/v1/speaking/target")).send({
-        targetMinutes: 119,
+        targetMinutes: 59,
       });
       expect(res.status).toBe(400);
       expect(res.body).toMatchObject({

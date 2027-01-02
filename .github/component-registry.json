@@ -496,6 +496,54 @@
         ]
       }
     },
+    "SpeakHubView": {
+      "description": "The speaking hub at /speak (Epic 56 / Story 56-4): week card, prompt card, tutor card or saved line, and loading, offline, load-error and guest states. Props only; SpeakHub wires useSpeakHub.",
+      "importPath": "features/speaking-guardrail/components/SpeakHubView",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/speaking-guardrail/components/SpeakHubView.stories.tsx",
+        "states": ["signed-in", "signed-in-saved", "guest", "loading", "load-error", "edge"]
+      }
+    },
+    "SpeakPromptView": {
+      "description": "The body of the prompt screen at /speak/prompt (Epic 56 / Story 56-5): the sentence, Model, Record and Mine, the audio-failure notice, and Can't speak now above Done; with the microphone blocked (56-6), the message, Model and Done. Props only; SpeakPrompt wires useSpeakPrompt.",
+      "importPath": "features/speaking-guardrail/components/SpeakPromptView",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/speaking-guardrail/components/SpeakPromptView.stories.tsx",
+        "states": ["default", "error", "edge"]
+      }
+    },
+    "SpeakLaterView": {
+      "description": "What /speak shows after Can't speak now (Epic 56 / Story 56-5): the kept-for-later notice, Back to Speak and Read something.",
+      "importPath": "features/speaking-guardrail/components/SpeakLaterView",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/speaking-guardrail/components/SpeakLaterView.stories.tsx",
+        "states": ["default"]
+      }
+    },
+    "FrameLayout": {
+      "description": "The layout pieces the wireframes repeat: TitleWithBack, ButtonRow, CentredWords and PickRow.",
+      "importPath": "shared/components",
+      "storybook": {
+        "storyFile": "apps/frontend/src/shared/components/FrameLayout/FrameLayout.stories.tsx",
+        "states": ["default"]
+      }
+    },
+    "SpeakingLogSheet": {
+      "description": "The Log speaking sheet (Epic 56 / Story 56-4): minutes prefilled from the caller's suggestion, Save, and invalid, saving, queued and rejected states. The caller passes sessionType, suggestedMinutes and useLogSpeaking's log.",
+      "importPath": "features/speaking-guardrail/components/SpeakingLogSheet",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/speaking-guardrail/components/SpeakingLogSheet.stories.tsx",
+        "states": ["default", "loading", "error"]
+      }
+    },
+    "TutorSheet": {
+      "description": "The Talk with a tutor sheet (Epic 56 / Story 56-4): iTalki and Preply, each opening in a new tab. The caller owns isOpen and onClose.",
+      "importPath": "features/speaking-guardrail/components/TutorSheet",
+      "storybook": {
+        "storyFile": "apps/frontend/src/features/speaking-guardrail/components/TutorSheet.stories.tsx",
+        "states": ["default"]
+      }
+    },
     "ReadList": {
       "description": "The read list at /read (Epic 54 / Story 54-2): HSK 1-6 chips, text cards with the known share (signed-in) or title only (guest), and loading, error, offline and empty-level states. Props only; the page wires the data.",
       "importPath": "features/readers/components/ReadList",

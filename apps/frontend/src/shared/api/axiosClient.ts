@@ -25,7 +25,7 @@ import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "ax
 
 import type { NormalizedError } from "@mandarin/shared-types";
 import { API_CONFIG } from "config";
-import { isAuthFailure } from "./errors";
+import { isAuthFailure, isSessionRejected } from "./errors";
 
 /**
  * Extend axios request config with an opt-out flag for the automatic
@@ -97,7 +97,7 @@ function readHeader(headers: unknown, name: string): string | undefined {
 
 /**
  * Register logout callback (called by AuthContext)
- * Triggered when token refresh fails (refresh token expired)
+ * Triggered when the server refuses a token refresh (refresh token expired)
  */
 export function setLogoutCallback(callback: () => void) {
   logoutCallback = callback;
@@ -134,7 +134,8 @@ function isTokenExpired(token: string): boolean {
  * 401 INVALID_TOKEN — without this dedupe the losing racer is treated as
  * fatal and the user is wrongly logged out.
  *
- * Failure side effects happen EXACTLY ONCE here: the localStorage access token
+ * When the server refuses the session (`isSessionRejected`), failure side effects
+ * happen EXACTLY ONCE here: the localStorage access token
  * is removed and the registered logout callback (AuthContext → setUser(null))
  * is invoked. Callers must NOT duplicate these side effects.
  */
@@ -155,9 +156,11 @@ export function requestAccessToken(): Promise<string> {
       localStorage.setItem(TOKEN_KEY, accessToken);
       return accessToken;
     } catch (error) {
-      localStorage.removeItem(TOKEN_KEY);
-      if (logoutCallback) {
-        logoutCallback();
+      if (isSessionRejected(error)) {
+        localStorage.removeItem(TOKEN_KEY);
+        if (logoutCallback) {
+          logoutCallback();
+        }
       }
       throw error;
     } finally {

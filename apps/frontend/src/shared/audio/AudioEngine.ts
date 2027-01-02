@@ -32,8 +32,14 @@ export class AudioEngine {
    * @param url    media URL
    * @param rate   playback rate
    * @param signal abort token — aborting resolves "aborted"
+   * @param onStart called when the element reports that sound is playing
    */
-  playUrl(url: string, rate: number, signal: AbortSignal): Promise<PlaybackEndReason> {
+  playUrl(
+    url: string,
+    rate: number,
+    signal: AbortSignal,
+    onStart?: () => void,
+  ): Promise<PlaybackEndReason> {
     // Tear down any previous playback first (resolves its promise "aborted").
     this.settleCurrent("aborted");
 
@@ -61,6 +67,7 @@ export class AudioEngine {
       this.signalHandler = signalHandler;
       signal.addEventListener("abort", signalHandler);
 
+      audio.onplaying = () => onStart?.();
       audio.onended = () => this.settleCurrent("ended");
       audio.onerror = () => this.settleCurrent("error");
 
@@ -126,6 +133,7 @@ export class AudioEngine {
     const resolve = this.resolveEnd;
     this.detachSignal();
     if (this.audio) {
+      this.audio.onplaying = null;
       this.audio.onended = null;
       this.audio.onerror = null;
       if (reason === "paused") {
@@ -151,6 +159,7 @@ export class AudioEngine {
     this.rejectPlay = null;
     this.detachSignal();
     if (this.audio) {
+      this.audio.onplaying = null;
       this.audio.onended = null;
       this.audio.onerror = null;
       this.audio.pause();

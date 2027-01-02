@@ -6,7 +6,7 @@ info:
     Production backend API for Mandarin vocabulary learning and AI-powered
     conversation generation. All endpoints are versioned under /api/v1.
 
-    This reference documents the full NestJS 11 route surface: 97 route paths
+    This reference documents the full NestJS 11 route surface: 98 route paths
     across the 30 backend modules (activity, ai, assistant, audio, auth, characters,
     chengyu, exam-prep, foundations, goal-router, grammar, health, hsk-goal, mnemonics,
     observability, phonetic-clusters, preferences, progress, progression, quick-test, quiz, radicals,
@@ -6233,10 +6233,11 @@ paths:
       security:
         - bearerAuth: []
       description: |
-        Current UTC ISO-week minutes, the weekly target (the 120-minute floor
+        Current UTC ISO-week minutes, the weekly target (the 60-minute floor
         unless overridden), the zero-week count, the guardrail and below-pace
         flags, the pace minutes and the plain outbound tutor links. Required
-        auth (`RequireAuthGuard`); gates no tier or route.
+        auth (`RequireAuthGuard`); gates no tier or route and sits behind no
+        release flag.
       responses:
         "200":
           description: Speaking status (camelCase)
@@ -6253,7 +6254,7 @@ paths:
                     minimum: 0
                   targetMinutes:
                     type: integer
-                    minimum: 120
+                    minimum: 60
                     maximum: 1200
                   consecutiveZeroWeeks:
                     type: integer
@@ -6310,8 +6311,8 @@ paths:
       security:
         - bearerAuth: []
       description: |
-        Records one in-app prompt (exactly 15 minutes) or one external session
-        (1 to 240 minutes). The server computes the UTC ISO week key from
+        Records one in-app prompt or one external session, each 1 to 240 whole
+        minutes. The server computes the UTC ISO week key from
         `completedAt`; `completedAt` must not be in the future. Idempotent on
         `clientLogId` per user: a replay returns the first row with
         `replayed: true` and creates no second row. Required auth.
@@ -6397,6 +6398,64 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /v1/speaking/words:
+    post:
+      summary: Record a prompt's words as heard or said
+      tags:
+        - Speaking
+      security:
+        - bearerAuth: []
+      description: |
+        Marks every word of one speaking prompt as heard or said. The word ids
+        come from the prompt on the server, never from the request; ids missing
+        from the database are skipped. Only the first time per word and action
+        is kept, so a replay changes nothing. Required auth; an admin account is
+        refused.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                promptId:
+                  type: string
+                action:
+                  type: string
+                  enum: [heard, said]
+              required:
+                - promptId
+                - action
+      responses:
+        "200":
+          description: The words now marked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  promptId:
+                    type: string
+                  action:
+                    type: string
+                    enum: [heard, said]
+                  wordIds:
+                    type: array
+                    items:
+                      type: string
+                required:
+                  - promptId
+                  - action
+                  - wordIds
+        "400":
+          description: Unknown prompt or action (VALIDATION_ERROR)
+        "401":
+          description: Not signed in (AUTH_REQUIRED)
+        "403":
+          description: Admin account (FORBIDDEN)
+        "500":
+          description: Unexpected failure (SAVE_FAILED)
+
   /v1/speaking/target:
     put:
       summary: Set the weekly speaking target override
@@ -6405,8 +6464,8 @@ paths:
       security:
         - bearerAuth: []
       description: |
-        Stores a weekly target override of 120 to 1200 whole minutes. The
-        fixed 120-minute floor applies when no override exists. Required auth.
+        Stores a weekly target override of 60 to 1200 whole minutes. The
+        fixed 60-minute floor applies when no override exists. Required auth.
       requestBody:
         required: true
         content:
@@ -6416,7 +6475,7 @@ paths:
               properties:
                 targetMinutes:
                   type: integer
-                  minimum: 120
+                  minimum: 60
                   maximum: 1200
               required:
                 - targetMinutes
@@ -6430,12 +6489,12 @@ paths:
                 properties:
                   targetMinutes:
                     type: integer
-                    minimum: 120
+                    minimum: 60
                     maximum: 1200
                 required:
                   - targetMinutes
         "400":
-          description: Target below 120, above 1200 or not a whole number (VALIDATION_ERROR)
+          description: Target below 60, above 1200 or not a whole number (VALIDATION_ERROR)
           content:
             application/json:
               schema:
@@ -7450,7 +7509,8 @@ paths:
       description: |
         Guarded by `RequireAuthGuard`: a guest gets 401. `tzOffsetMinutes` is minutes east of UTC (UTC+7 is 420) and
         must be a whole number from -840 to 840; a missing or out-of-range value is 400. The week starts Monday 00:00 in
-        that offset. `hear` and `say` are null until epic 56 records them. A failed read is 500 and shows no counts.
+        that offset. `hear` and `say` count the level's words the learner has
+        heard and said. A failed read is 500 and shows no counts.
       parameters:
         - name: tzOffsetMinutes
           in: query
@@ -7491,8 +7551,8 @@ paths:
                         properties:
                           total: { type: integer }
                           read: { type: integer }
-                          hear: { type: "null" }
-                          say: { type: "null" }
+                          hear: { type: integer }
+                          say: { type: integer }
                       characters:
                         type: object
                         required: [total, write]

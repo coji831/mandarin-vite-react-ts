@@ -4,7 +4,8 @@
  *   screen: loading, error and done are the state views in `TodayStateViews`; offline and ready draw the everyday or
  *   HSK frame: the title row (the global Menu sits in `AppTopBar`), the offline notice when offline, the focus toggle,
  *   the plan card when steps are due, the full-width primary Start (to `session_page`), then the secondary block:
- *   "Practise speaking" for everyday, "HSK shortcuts" for HSK. A saved daily run shows the resume screen instead
+ *   "Practise speaking" for everyday under this week's minutes in a card (Epic 56 / Story
+ *   56-7; only the button until the speaking status is read, or when it cannot be), "HSK shortcuts" for HSK. A saved daily run shows the resume screen instead
  *   (`TodayResumeView`, story 51-9). A guest sample rating still waiting for the account shows the carry-failed notice
  *   above the plan card, with Try again (Epic 52 / Story 52-6). A skipped first-visit step shows one note above the plan
  *   card, on the plan view only: the focus note after the start question was skipped (no focus toggle), or the
@@ -16,6 +17,7 @@
 import { useAuth } from "features/auth";
 import { useGuestSampleCarry } from "features/first-visit";
 import { readRunSummary } from "features/session";
+import { useSpeakingStatus } from "features/speaking-guardrail";
 import { useNavigate } from "react-router-dom";
 import { Alert, Box } from "@coji831/spine-react";
 import type { DailyStepList, Focus } from "@mandarin/shared-types";
@@ -38,6 +40,8 @@ import {
   NOTE_LISTENING_LABEL,
   NOTE_LISTENING_TITLE,
   OFFLINE_TITLE,
+  PRACTISE_SPEAKING_LABEL,
+  speakingWeekLine,
 } from "../constants/copy";
 import { useTodayView } from "../hooks/useTodayView";
 import { resolveTodayScreen } from "../utils/todayScreen";
@@ -187,9 +191,7 @@ function TodayPlanView({
       {offline ? null : focus === "everyday" ? (
         // The note frames draw Start as the last control.
         carryFailed || note !== null ? null : (
-          <Button variant="secondary" onClick={() => navigate(speak_page)}>
-            Practise speaking
-          </Button>
+          <TodaySpeakingBlock />
         )
       ) : (
         <Box as="section" variant="card" padding="lg" aria-labelledby="today-hsk-shortcuts-title">
@@ -229,6 +231,28 @@ function TodayPlanView({
         </Box>
       )}
     </PageStack>
+  );
+}
+
+/** The everyday speaking block (frame `today-everyday`). Mounted only where it shows, so no other view reads status. */
+function TodaySpeakingBlock() {
+  const navigate = useNavigate();
+  const { status } = useSpeakingStatus({ isGuest: false });
+
+  const button = (
+    <Button variant="secondary" onClick={() => navigate(speak_page)}>
+      {PRACTISE_SPEAKING_LABEL}
+    </Button>
+  );
+  if (!status) return button;
+
+  return (
+    <Box variant="card" padding="md" className="flex-col gap-sm w-full">
+      <p className="font-md text-primary m-0">
+        {speakingWeekLine(status.weekMinutes, status.targetMinutes)}
+      </p>
+      {button}
+    </Box>
   );
 }
 

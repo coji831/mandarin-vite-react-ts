@@ -1,6 +1,6 @@
 /**
  * @file router/__tests__/LearnRoutes.speakingPrompt.test.tsx
- * @description Route test for `/speak/prompt` (Epic 37 Story 37-6):
+ * @description Route test for `/speak/prompt` (Epic 37 Story 37-6; prompt screen Epic 56 56-5):
  * the constant, the unguarded render for guest and signed-in visitors, and the
  * detail archetype shell with exactly one h1.
  */
@@ -39,10 +39,10 @@ describe("learnRoutes - /speak/prompt", () => {
       const { container } = renderAt(auth);
       expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
       expect(
-        screen.getByRole("heading", { level: 1, name: "15-minute speaking prompt" }),
+        screen.getByRole("heading", { level: 1, name: "Meet the family" }),
       ).toBeInTheDocument();
       expect(container.querySelector(".page-shell--detail")).not.toBeNull();
-      expect(screen.getByRole("timer")).toHaveTextContent("15:00");
+      expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
     },
   );
 });

@@ -18,6 +18,7 @@ import { BridgeConfirmService } from "../../src/modules/bridge/services/BridgeCo
 import { HskGoalRepository } from "../../src/modules/hsk-goal/repositories/HskGoalRepository.js";
 import { LearnerTrackService } from "../../src/modules/progression/services/LearnerTrackService.js";
 import { QuickTestRepository } from "../../src/modules/quick-test/repositories/QuickTestRepository.js";
+import { SpeakingGuardrailRepository } from "../../src/modules/speaking-guardrail/repositories/SpeakingGuardrailRepository.js";
 import { prisma } from "../../src/shared/infrastructure/database/client.js";
 import { TEST_DB_WRAPPER_MARKER } from "./test-database-target.js";
 
@@ -35,6 +36,8 @@ export const AUDIT_ACCOUNTS = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DUE_REVIEW_COUNT = 20;
 const PASSAGES_IN_PROGRESS = 2;
+const HEARD_WORD_COUNT = 5;
+const SAID_WORD_COUNT = 3;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /** Throws unless the run targets a disposable database. Error text names no connection value. */
@@ -139,6 +142,24 @@ async function startPassages(userId: string): Promise<void> {
   await prisma.readingSession.createMany({
     data: passages.map((passage) => ({ userId, passageId: passage.id, currentSentence: 1 })),
   });
+}
+
+/** Heard and said words of the goal level, through the product's writer, so Progress counts them. */
+async function markSpokenWords(userId: string, level: number): Promise<void> {
+  const rows = await prisma.wordHskLevel.findMany({
+    where: { hskLevel: level },
+    select: { wordId: true },
+    orderBy: { wordId: "asc" },
+    take: HEARD_WORD_COUNT,
+  });
+  if (rows.length < HEARD_WORD_COUNT) {
+    throw new Error("Failed to seed audit accounts: run the database seed first");
+  }
+  const ids = rows.map((row) => row.wordId);
+  const repository = new SpeakingGuardrailRepository();
+  const now = new Date();
+  await repository.markWords(userId, ids, "heard", now);
+  await repository.markWords(userId, ids.slice(0, SAID_WORD_COUNT), "said", now);
 }
 
 /** Enough mastered spoken words to reach the pivot threshold. */
@@ -272,6 +293,7 @@ export async function resetAuditAccounts(): Promise<void> {
   await buildReviewState(standard.id);
   await buildHistory(standard.id);
   await new HskGoalRepository().save(standard.id, 1);
+  await markSpokenWords(standard.id, 1);
   await new QuickTestRepository().recordSubmit(standard.id, await wordIds(2));
 
   const casual = await createAccount(AUDIT_ACCOUNTS.fastCasual);

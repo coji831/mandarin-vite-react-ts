@@ -1,11 +1,13 @@
 /**
  * @file apps/backend/src/modules/speaking-guardrail/repositories/SpeakingGuardrailRepository.ts
  * @description Prisma data access for the speaking guardrail (Epic 37 / Story 37-2):
- * the weekly minutes sum, the idempotent log insert and the target override.
+ * the weekly minutes sum, the idempotent log insert, the target override and
+ * the per-word heard/said marks (Epic 56 / Story 56-2).
  * The only file in the module that touches Prisma.
  */
 import { Prisma } from "@prisma/client";
 import { prisma } from "../../../shared/infrastructure/database/client.js";
+import type { SpeakingWordAction } from "@mandarin/shared-types";
 import type {
   CreateSpeakingLogInput,
   SpeakingLogRecord,
@@ -75,6 +77,40 @@ export class SpeakingGuardrailRepository {
       select: { targetMinutes: true },
     });
     return row.targetMinutes;
+  }
+
+  /** The subset of `wordIds` that exist in the `Word` table. */
+  async findExistingWordIds(wordIds: readonly string[]): Promise<string[]> {
+    const rows = await prisma.word.findMany({
+      where: { id: { in: [...wordIds] } },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+  /**
+   * Record `action` at `at` for each word, keeping the first time per word and
+   * action: new rows are inserted with it, and an existing row is filled only
+   * while that column is still null.
+   */
+  async markWords(
+    userId: string,
+    wordIds: readonly string[],
+    action: SpeakingWordAction,
+    at: Date,
+  ): Promise<void> {
+    const time = action === "heard" ? { heardAt: at } : { saidAt: at };
+    const unset = action === "heard" ? { heardAt: null } : { saidAt: null };
+    await prisma.$transaction([
+      prisma.speakingWordRecord.createMany({
+        data: wordIds.map((wordId) => ({ userId, wordId, ...time })),
+        skipDuplicates: true,
+      }),
+      prisma.speakingWordRecord.updateMany({
+        where: { userId, wordId: { in: [...wordIds] }, ...unset },
+        data: time,
+      }),
+    ]);
   }
 
   /**

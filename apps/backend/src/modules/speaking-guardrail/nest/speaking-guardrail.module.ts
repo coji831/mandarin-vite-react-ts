@@ -12,7 +12,6 @@ import { SpeakingGuardrailNestController } from "./speaking-guardrail-nest.contr
 import { SpeakingGuardrailRepository } from "../repositories/SpeakingGuardrailRepository.js";
 import { SpeakingGuardrailService } from "../services/SpeakingGuardrailService.js";
 import { GuardsModule } from "../../../nest/guards/guards.module.js";
-import { ReleaseFlagsModule } from "../../release-flags/index.js";
 import { ActivityService } from "../../activity/index.js";
 import { ActivityModule } from "../../activity/nest/activity.module.js";
 import { LearnerTrackService } from "../../progression/index.js";
@@ -23,7 +22,7 @@ import { ReadingSessionTimeReader } from "../../readers/index.js";
 import { StudyActivityReader } from "../../progress/index.js";
 
 @Module({
-  imports: [GuardsModule, ProgressionModule, ActivityModule, ReleaseFlagsModule],
+  imports: [GuardsModule, ProgressionModule, ActivityModule],
   controllers: [SpeakingGuardrailNestController],
   providers: [
     { provide: SpeakingGuardrailRepository, useFactory: () => new SpeakingGuardrailRepository() },

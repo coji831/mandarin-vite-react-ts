@@ -1,22 +1,44 @@
 /**
  * @file pages/learn/speaking-prompt/SpeakingPromptPage.tsx
- * @description Thin route container for `/speak/prompt` (Epic 37 Story
- * 37-6; `detail` archetype, Focus). It only resolves guest versus signed-in and
- * delegates to the feature surface. Unguarded: a guest runs the timer and logs
- * on this device only. `/speak` is untouched.
+ * @description Route container for `/speak/prompt` (Epic 56 Story 56-5; `detail` archetype, Focus): Close beside the
+ *   prompt's title, then the prompt screen once the sign-in state is known. Unguarded: a guest's minutes stay on the
+ *   device and no word is marked. From the saved card it opens the prompt that card shows, not the next one.
  */
+import { useNavigate } from "react-router-dom";
+import { Skeleton } from "@coji831/spine-react";
 import { useAuth } from "features/auth";
-import { SpeakingPromptSurface } from "features/speaking-guardrail";
-import { LoadingScreen, PageShell } from "shared/components";
+import {
+  CLOSE_LABEL,
+  SpeakPrompt,
+  useCurrentPrompt,
+  useSpeakArrival,
+} from "features/speaking-guardrail";
+import { PageHeader, PageShell, PageStack, TitleWithBack } from "shared/components";
+import { speak_page } from "shared/constants";
 
 export function SpeakingPromptPage() {
+  const navigate = useNavigate();
   const { isAuthenticated, isLoading, user } = useAuth();
-  if (isLoading) {
-    return (
-      <PageShell archetype="detail">
-        <LoadingScreen message="Loading" />
-      </PageShell>
-    );
-  }
-  return <SpeakingPromptSurface isGuest={!isAuthenticated} userId={user?.id ?? null} />;
+  const arrived = useSpeakArrival();
+  const { prompt, markDone } = useCurrentPrompt(arrived?.redoPromptId);
+
+  return (
+    <PageShell archetype="detail" className="speak-prompt flex-col" aria-busy={isLoading}>
+      <PageStack>
+        <TitleWithBack backLabel={CLOSE_LABEL} onBack={() => navigate(speak_page)}>
+          <PageHeader title={prompt.title} />
+        </TitleWithBack>
+        {isLoading ? (
+          <Skeleton variant="card" />
+        ) : (
+          <SpeakPrompt
+            prompt={prompt}
+            onDone={markDone}
+            isGuest={!isAuthenticated}
+            userId={user?.id ?? null}
+          />
+        )}
+      </PageStack>
+    </PageShell>
+  );
 }

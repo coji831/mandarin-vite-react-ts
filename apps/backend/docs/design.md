@@ -64,7 +64,7 @@ src/
 │   ├── retrieval/                ← Retriever seam, its types and the v1 deterministic implementation (Epic 42, Story 42-1); service code only, no Nest module
 │   ├── review/                   ← Clean Architecture (SRS review)
 │   ├── session-run/              ← The learner's saved daily run: GET, PUT and DELETE /v1/session/run, one SessionRun row per learner (55)
-│   ├── speaking-guardrail/       ← Speaking guardrail: weekly speaking target + study budget, GET /v1/speaking/status, POST /v1/speaking/log, GET/PUT /v1/speaking/target, nudge evaluation + speaking activity events (37)
+│   ├── speaking-guardrail/       ← Speaking guardrail: weekly speaking target + study budget, GET /v1/speaking/status, POST /v1/speaking/log, GET/PUT /v1/speaking/target, POST /v1/speaking/words (heard and said, 56-2), nudge evaluation + speaking activity events (37)
 │   ├── speech-scoring/           ← Scoring seam + fixture scorer (M1), idempotent ToneGateAttempt store, guest attempt budget, POST /v1/speaking/attempts (31-2..31-5)
 │   ├── study/                    ← Standard HSK study queue: guarded GET /v1/study/queue, band allocator + AC5 rebalancer, candidate pools (recognition reachability, writing subset, grammar order), PS-02 suppression, confusable interleaving, chunk frames (35-5..35-7)
 │   ├── telemetry/                ← Telemetry KPI reports: week-2 retention, pivot, switch and compliance rows behind GET /v1/admin/telemetry/kpis (Epic 47)

@@ -37,6 +37,7 @@ export function readLayout(root) {
       label in boxes
         ? null
         : {
+            heading: el.tagName === "H1",
             top: box.top,
             bottom: box.bottom,
             width: box.width,
@@ -61,7 +62,9 @@ export function compareLayout(wanted, built) {
           `layout: "${first}" and "${second}" ${frame ? "share a row" : "are on separate rows"} in the frame`,
         );
       } else if (frame && sameWidth(wanted[first], wanted[second])) {
-        if (!sameWidth(built[first], built[second]))
+        // Equal widths are a property of controls: a title's words matching a button's width is chance.
+        const heading = wanted[first].heading || wanted[second].heading;
+        if (!heading && !sameWidth(built[first], built[second]))
           failures.push(`layout: "${first}" and "${second}" are equal in width in the frame`);
       }
     }

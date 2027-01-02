@@ -6,8 +6,11 @@
  * counts as success and leaves the queue. The queue is per user (the storage key
  * carries the user id) so one account's entries never flush under another's
  * session on a shared browser. A replay the server rejects for good (a
- * non-retryable 4xx) leaves the queue; a network error, 5xx, 408 or 429 stays.
+ * non-retryable 4xx) leaves the queue; a network error, 5xx, 408, 429 or an
+ * expired session stays.
+ * A replay stops once its account is no longer the signed-in one.
  */
+import { isAuthFailure } from "shared/api";
 import type { SpeakingLogRequest, SpeakingLogResponse } from "../types";
 
 export const PENDING_LOG_STORAGE_KEY = "speakingGuardrail.pendingLogs";
@@ -19,22 +22,17 @@ export function pendingLogStorageKey(userId: string): string {
 
 /**
  * A failed send is worth retrying unless the server rejected it for good: any
- * 4xx other than 408 (timeout) and 429 (rate limit). No status (network error),
- * 5xx and everything else retry.
+ * 4xx other than an expired session (401, or 403 `INVALID_TOKEN`; it is sent
+ * after sign-in), 408 (timeout) and 429 (rate limit). No status (network
+ * error), 5xx and everything else retry.
  */
 export function isRetryableLogError(error: unknown): boolean {
+  if (isAuthFailure(error)) return true;
   const status =
     error && typeof error === "object" ? (error as { status?: unknown }).status : undefined;
   if (typeof status !== "number") return true;
   if (status === 408 || status === 429) return true;
   return !(status >= 400 && status < 500);
-}
-
-/** A first-attempt validation rejection (400/422): show the error, never queue. */
-export function isValidationRejection(error: unknown): boolean {
-  const status =
-    error && typeof error === "object" ? (error as { status?: unknown }).status : undefined;
-  return status === 400 || status === 422;
 }
 
 function read(userId: string): SpeakingLogRequest[] {
@@ -77,18 +75,22 @@ export function removePendingLog(userId: string, clientLogId: string): void {
  * Replay every entry in this user's queue through `send`. A resolved send
  * (including a `replayed: true` duplicate) removes the entry, and so does a
  * non-retryable rejection; a retryable failure keeps it for the next flush.
+ * `isCurrent` turns false when the account changes: nothing more is sent, and a
+ * failure that arrives then keeps its entry.
  * Returns the number of entries still pending.
  */
 export async function flushPendingLogs(
   userId: string,
   send: (entry: SpeakingLogRequest) => Promise<SpeakingLogResponse>,
+  isCurrent: () => boolean = () => true,
 ): Promise<number> {
   for (const entry of read(userId)) {
+    if (!isCurrent()) break;
     try {
       await send(entry);
       removePendingLog(userId, entry.clientLogId);
     } catch (error) {
-      if (!isRetryableLogError(error)) removePendingLog(userId, entry.clientLogId);
+      if (isCurrent() && !isRetryableLogError(error)) removePendingLog(userId, entry.clientLogId);
     }
   }
   return read(userId).length;
