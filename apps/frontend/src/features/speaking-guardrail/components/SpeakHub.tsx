@@ -46,6 +46,8 @@ export function SpeakHub({ isGuest, userId, donePromptId = null }: SpeakHubProps
         sessionType={hub.logging ?? SPEAKING_SESSION_TYPES.EXTERNAL}
         suggestedMinutes={prompt.minutes}
         log={hub.log}
+        pendingCount={hub.pendingCount}
+        isPending={hub.isPending}
         isSubmitting={hub.isSubmitting}
         onSaved={hub.onSaved}
       />

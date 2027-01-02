@@ -124,12 +124,17 @@ now" do not advance.
 Known limitations (not planned work): the speaking week is the server's UTC ISO week, while the Progress week starts on
 local Monday; a mark replayed after being offline carries the replay time; audio drills are not built (owner).
 
-Known limitations found by the code review, carried to [epic 57](../../planning/epics/epic-57.md):
+### After the close: wireframe audit (2027-01-02)
 
-- If the session is already dead when Done is pressed, the app signs the learner out first, so Save takes the guest
-  path: the minutes stay in `sessionStorage` and are not sent after sign-in (`hooks/useLogSpeaking.ts`, the `isGuest`
-  branch).
-- After a queued entry has been sent, a log sheet that is still open keeps saying it will be sent later.
+The two limitations the code review carried to epic 57 are fixed, with one related sign-out fault:
+
+- Minutes logged after the session expired, including after a reload, are queued under that learner and sent after they
+  sign in. The signed-in user's id is kept in `localStorage` (`auth.sessionOwner`), removed on sign-out and ignored after
+  7 days. On a shared device, a later guest's minutes wait for the previous learner within that time.
+- An open log sheet closes with "Saved N minutes" once its queued entry is sent.
+- A token refresh signs out only when the server refuses it (400, 401, 403), not on a network or server failure.
+
+`npm run verify:pr` passed with these changes. Not checked: a real microphone, a phone, Safari, a screen reader.
 
 ## Launch preconditions
 

@@ -77,5 +77,4 @@ The hub takes `/speak`. Depends on 56-1 and 56-2.
   log replay stops when the account changes; a Save answered with an expired session (401, or 403 `INVALID_TOKEN`) keeps the
   minutes in the queue, sent after sign-in; `TutorSheet` has a story and a registry entry; the barrel no longer exports
   `useLogSpeaking` or `SpeakingLogSheet`.
-- Known limitation: if the session is already dead at Done, the app signs the learner out first, so Save takes the guest
-  path. The minutes stay in `sessionStorage` and are not sent after sign-in. Carried to epic 57.
+- Fixed after the close (see the epic README): minutes saved on an already expired session are kept for the learner.

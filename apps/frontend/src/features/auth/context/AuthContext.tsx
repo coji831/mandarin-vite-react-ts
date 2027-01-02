@@ -24,10 +24,12 @@ import {
 
 import { API_CONFIG } from "config";
 import { clearLogoutCallback, requestAccessToken, setLogoutCallback } from "services";
+import { isSessionRejected } from "shared/api";
 import { clearPhaseGateCache, purgeLegacyPhaseGateResidue } from "shared/services";
 import type { AuthContextValue, LoginCredentials, RegisterData, User } from "../types";
 import { authService } from "../services";
 import { readAuthError } from "../utils/authErrors";
+import { forgetSessionOwner, rememberSessionOwner, touchSessionOwner } from "../utils/sessionOwner";
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -60,6 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => {
+    if (user) rememberSessionOwner(user.id);
+  }, [user]);
   // True while this browser believes it is signed in: a stored token or a user.
   // A guest's failed boot refresh must not read as an expired session.
   const hadSessionRef = useRef(!!localStorage.getItem(TOKEN_KEY));
@@ -127,11 +132,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(user);
           hadSessionRef.current = true;
         }
-      } catch {
-        // Refresh failed — the shared refresh already cleared the token and
-        // user (via the logout callback). Just ensure no stale local token,
-        // and no gate cached for the identity that was just lost.
-        localStorage.removeItem(TOKEN_KEY);
+      } catch (error) {
+        // A refused session was already cleared by the shared refresh (via the
+        // logout callback); make sure of it here. A network or server failure
+        // says nothing about the session, so the token stays for the next try.
+        if (isSessionRejected(error)) localStorage.removeItem(TOKEN_KEY);
         clearPhaseGateCache();
       } finally {
         if (isMounted) {
@@ -177,6 +182,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearPhaseGateCache();
       setUser(null);
       if (hadSessionRef.current) setSessionExpired(true);
+      touchSessionOwner();
     };
 
     setLogoutCallback(handleApiClientLogout);
@@ -262,6 +268,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearPhaseGateCache();
       setUser(null);
       hadSessionRef.current = false;
+      forgetSessionOwner();
       setSessionExpired(false);
       setIsLoading(false);
     }

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SPEAKING_SESSION_TYPES, SPEAKING_TARGET_FLOOR_MINUTES } from "@mandarin/shared-constants";
 import { useOnlineStatus } from "features/audio-first";
 import type { SpeakingSessionType } from "../types";
+import { listPendingLogs } from "../stores/pendingLogQueue";
 import { findPrompt } from "../utils/nextPrompt";
 import { speakHubView } from "../utils/speakHubView";
 import { useLogSpeaking } from "./useLogSpeaking";
@@ -32,6 +33,12 @@ export function useSpeakHub({
     isGuest,
   });
   const { log, isSubmitting, pendingCount } = useLogSpeaking({ isGuest, userId });
+  // With nobody signed in there is no queue to look in: an expired learner's entry is still waiting.
+  const isPending = useCallback(
+    (clientLogId: string) =>
+      userId === null || listPendingLogs(userId).some((e) => e.clientLogId === clientLogId),
+    [userId],
+  );
   // The hub marks nothing; it only replays the marks the prompt screen could not send.
   useSpeakingWords({ isGuest, userId });
   const [donePrompt, setDonePrompt] = useState(() => findPrompt(donePromptId) ?? null);
@@ -95,6 +102,8 @@ export function useSpeakHub({
     savedMinutes,
     retry: refresh,
     log,
+    pendingCount,
+    isPending,
     isSubmitting,
     onSaved,
     donePrompt,

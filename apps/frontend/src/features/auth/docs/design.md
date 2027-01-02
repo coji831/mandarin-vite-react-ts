@@ -59,6 +59,8 @@ Both pages are centered-card layouts with a clean, minimal design.
 - API calls via native `fetch()` in `features/auth/context/AuthContext.tsx`
 - JWT tokens stored as httpOnly cookies (refresh token) and localStorage (access token)
 - Auth state managed by React Context (`AuthContext`)
+- A failed token refresh ends the session only when the server refuses it (400, 401, 403); network and server errors keep it
+- `utils/sessionOwner.ts` keeps the signed-in user id until sign-out (7 days at most), so work done after an expiry is kept for that learner
 
 ---
 

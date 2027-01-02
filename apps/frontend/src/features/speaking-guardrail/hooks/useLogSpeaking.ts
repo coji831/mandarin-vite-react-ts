@@ -8,8 +8,11 @@
  * retryable, so the minutes are kept for after sign-in. A refusal not worth
  * retrying (400, or an admin's 403) is not queued: the outcome is `failed`.
  * A signed-in session with no user id has no queue to write to.
+ * A learner whose session has expired reads as a guest to the caller; their
+ * minutes still go to their own queue, sent once they sign in again.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readSessionOwner } from "features/auth";
 import { postSpeakingLog } from "../services/speakingGuardrailService";
 import { addGuestSpeakingLog } from "../stores/guestSpeakingStore";
 import {
@@ -73,6 +76,12 @@ export function useLogSpeaking({
         durationMinutes: input.durationMinutes,
         completedAt: input.completedAt ?? new Date().toISOString(),
       };
+      const expiredUserId = isGuest ? readSessionOwner() : null;
+      if (expiredUserId) {
+        enqueuePendingLog(expiredUserId, entry);
+        setPendingCount(listPendingLogs(expiredUserId).length);
+        return "queued";
+      }
       if (isGuest) {
         addGuestSpeakingLog(entry);
         return "guest";

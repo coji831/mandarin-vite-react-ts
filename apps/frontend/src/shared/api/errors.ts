@@ -38,6 +38,16 @@ export function isAuthFailure(error: unknown): boolean {
 }
 
 /**
+ * Whether a failed `/auth/refresh` means the server refused the session: 400 (no
+ * cookie), 401 or 403. No status (network), 5xx, 408 and 429 say nothing about
+ * it, so the session is kept for the next try. Reads the raw axios error.
+ */
+export function isSessionRejected(error: unknown): boolean {
+  const status = (error as { response?: { status?: number } } | null)?.response?.status;
+  return status === 400 || status === 401 || status === 403;
+}
+
+/**
  * Coerce an unknown thrown value into the canonical `NormalizedError` shape.
  *
  * `apiClient` already rejects with a `NormalizedError`; this helper guarantees

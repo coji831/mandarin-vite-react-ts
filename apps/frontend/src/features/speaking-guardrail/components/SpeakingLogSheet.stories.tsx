@@ -17,6 +17,8 @@ const meta: Meta<SpeakingLogSheetProps> = {
     suggestedMinutes: 5,
     isSubmitting: false,
     log: async () => "saved",
+    pendingCount: 0,
+    isPending: () => true,
     onSaved: noop,
   },
 };
